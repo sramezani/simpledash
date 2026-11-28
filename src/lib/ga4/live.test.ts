@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLive, parseLiveCount } from "./live";
+import { parseLive, parseLiveCount, publicLiveEvents } from "./live";
 
 const res = (dims: string[], rows: (string | number)[][], metric = "activeUsers") => ({
   dimensionHeaders: dims.map((name) => ({ name })),
@@ -130,6 +130,18 @@ describe("parseLive", () => {
       devices: [],
       perMinute: Array.from({ length: 60 }, () => 0),
       events: {},
+    });
+  });
+});
+
+describe("publicLiveEvents", () => {
+  it("keeps Google's event names and the shown signup, never a site's own names", () => {
+    const events = { page_view: 40, click: 3, admin_export: 2, trial_started: 1 };
+    expect(publicLiveEvents(events, null)).toEqual({ page_view: 40, click: 3 });
+    expect(publicLiveEvents(events, "trial_started")).toEqual({
+      page_view: 40,
+      click: 3,
+      trial_started: 1,
     });
   });
 });

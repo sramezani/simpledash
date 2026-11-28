@@ -3,9 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { UpgradePanel } from "@/components/dashboard/upgrade-panel";
-import { RevenueSettings } from "@/components/settings/revenue-settings";
-import { SaleSettings } from "@/components/settings/sale-settings";
+import { GoalPicker } from "@/components/cards/goal-picker";
+import {
+  AssistantLinkSettings,
+  ConnectedAssistantsSettings,
+} from "@/components/settings/assistants-settings";
+import { pickerEvents } from "@/lib/ga4/event-rows";
+import { rangeWindow } from "@/lib/ga4/ranges";
+import { sampleReports } from "@/lib/ga4/sample/sample";
 import { SearchConsoleSettings } from "@/components/settings/search-console-settings";
 import { SettingsNav } from "@/components/settings/settings-nav";
 import {
@@ -26,7 +31,7 @@ import {
 } from "@/components/settings/settings-shell";
 import { SiteIcon } from "@/components/shared/site-icon";
 import { defaultPublicCardIds } from "@/config/cards";
-import type { PlanState } from "@/lib/billing/plan";
+import type { Access } from "@/lib/billing/plan";
 import { uiKitEnabled } from "@/lib/env";
 import { settingsNavGroups } from "@/lib/settings-nav";
 
@@ -36,14 +41,16 @@ export const metadata: Metadata = {
 };
 
 const STATES = [
-  "free",
+  "trial",
+  "trial-ending",
+  "ended",
   "pro",
   "pro-yearly",
   "cancelling",
   "past-due",
   "errors",
   "public-on",
-  "free-sites",
+  "trial-sites",
   "search-off",
   "search-pick",
 ] as const;
@@ -58,9 +65,16 @@ async function noopSave() {
   return { saved: true };
 }
 
-async function noopKey() {
+async function noopPick() {
   "use server";
-  return { error: "This is a preview: no key was checked." };
+  return { saved: true };
+}
+
+/** The sample site's last 30 days of events, for the pickers. */
+function previewEvents() {
+  return pickerEvents(
+    sampleReports(rangeWindow("30d", "Europe/Amsterdam"), ["actions"]).actions.data,
+  );
 }
 
 async function noopBrand() {
@@ -83,35 +97,36 @@ export default function SettingsPreviewPage({ searchParams }: PageProps<"/ui-kit
   );
 }
 
-/** A plan for each preview state, relative to now. */
+/** The account's access for each preview state, relative to now ("pro": subscribed). */
 function previewPlans() {
   const now = Date.now();
   const day = 24 * 60 * 60 * 1000;
-  const pro = (over: Partial<Extract<PlanState, { kind: "paid" }>> = {}): PlanState => ({
+  const pro = (over: Partial<Extract<Access, { kind: "paid" }>> = {}): Access => ({
     kind: "paid",
-    plan: "pro",
     interval: "month",
     renewsAt: new Date(now + 20 * day),
     cancelAtPeriodEnd: false,
     pastDue: false,
     ...over,
   });
-  const free: PlanState = { kind: "free" };
+  const trial: Access = { kind: "trial", endsAt: new Date(now + 12 * day), daysLeft: 12 };
   return {
-    free,
+    trial,
+    "trial-ending": { kind: "trial", endsAt: new Date(now + 2 * day), daysLeft: 2 },
+    ended: { kind: "ended", endedAt: new Date(now - 3 * day) },
     pro: pro(),
     "pro-yearly": pro({ interval: "year", renewsAt: new Date(now + 300 * day) }),
     cancelling: pro({ cancelAtPeriodEnd: true }),
     "past-due": pro({ renewsAt: new Date(now + 3 * day), pastDue: true }),
-    errors: free,
-    "public-on": free,
-    "free-sites": free,
+    errors: trial,
+    "public-on": trial,
+    "trial-sites": trial,
     "search-off": pro(),
     "search-pick": pro({ interval: "year", renewsAt: new Date(now + 200 * day) }),
-  } satisfies Record<(typeof STATES)[number], PlanState>;
+  } satisfies Record<(typeof STATES)[number], Access>;
 }
 
-const PAGES = ["account", "billing", "email", "site"] as const;
+const PAGES = ["account", "billing", "email", "assistants", "site"] as const;
 type PreviewPage = (typeof PAGES)[number];
 
 // Two share an address (a blog with its own property): the smaller line tells them apart.
@@ -139,16 +154,15 @@ const PREVIEW_SITES = [
 async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/settings">, "searchParams">) {
   await connection(); // renewal dates depend on the current time
   const params = await searchParams;
-  const state = STATES.find((s) => s === params.state) ?? "free";
+  const state = STATES.find((s) => s === params.state) ?? "trial";
   // A site ID (the site menu's gear) opens that site's page.
   const siteParam = typeof params.site === "string" ? params.site : null;
   const page: PreviewPage = siteParam
     ? "site"
     : (PAGES.find((p) => p === params.page) ?? "account");
   const plan = previewPlans()[state];
-  const paid = plan.kind === "paid";
-  // Sites have no limit on any plan: "free-sites" is Free with three of them.
-  const several = state === "pro" || state === "free-sites";
+  // Sites have no limit: "trial-sites" is a trial with three of them.
+  const several = state === "pro" || state === "trial-sites";
   const sites = PREVIEW_SITES.slice(0, several ? 3 : 1);
   const site = sites.find((s) => s.id === siteParam) ?? sites[0]!;
 
@@ -162,6 +176,7 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/settings">, "se
     account: href("account"),
     billing: href("billing"),
     email: href("email"),
+    assistants: href("assistants"),
     site: (id) => href("site", id),
   });
   const activeHref = page === "site" ? href("site", site.id) : href(page);
@@ -203,12 +218,39 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/settings">, "se
           </>
         ) : page === "billing" ? (
           <>
-            <SettingsHeader title="Plan & billing" description="Your plan, and Stripe." />
+            <SettingsHeader
+              title="Plan & billing"
+              description="The free trial, your subscription, and Stripe."
+            />
             <BillingSettings
-              plan={plan}
+              access={plan}
               error={state === "errors"}
               upgrade={noop}
               manageBilling={noop}
+            />
+          </>
+        ) : page === "assistants" ? (
+          <>
+            <SettingsHeader
+              title="AI assistants"
+              description="Ask Claude, ChatGPT and other assistants about your Google Analytics and Search Console, with one link."
+            />
+            <AssistantLinkSettings url="https://simpledash.app/mcp" />
+            <ConnectedAssistantsSettings
+              assistants={
+                state === "pro"
+                  ? [
+                      {
+                        id: "c1",
+                        name: "Claude",
+                        host: "claude.ai",
+                        connectedAt: new Date("2026-11-20T10:00:00Z"),
+                      },
+                    ]
+                  : []
+              }
+              disconnect={noop}
+              removed={false}
             />
           </>
         ) : page === "email" ? (
@@ -218,7 +260,7 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/settings">, "se
               description="Last week's numbers in your inbox, every Monday afternoon in your site's time zone."
             />
             <EmailSettings
-              plan={plan}
+              access={plan}
               on
               email="alex@yoursite.com"
               siteCount={sites.length}
@@ -243,62 +285,56 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/settings">, "se
                 indexable: true,
                 cards: [...defaultPublicCardIds],
               }}
-              hasSignupEvent={state !== "free"}
+              hasSignupEvent={state !== "trial"}
               action={noopSave}
             />
-            {paid ? (
-              <>
-                <SettingsSection id="search" title="Google Search Console">
-                  <SearchConsoleSettings
-                    label={site.label}
-                    granted={state !== "search-off"}
-                    property={state === "pro" ? PROPERTIES[0]! : null}
-                    properties={state === "search-off" ? null : PROPERTIES}
-                    brand={{
-                      fromDomain: ["yoursite"],
-                      extra: state === "pro" ? ["your site"] : [],
-                    }}
-                    result={state === "search-pick" ? "no_match" : null}
-                    actions={{
-                      connect: noop,
-                      choose: noop,
-                      disconnect: noop,
-                      saveBrand: noopBrand,
-                    }}
-                  />
-                </SettingsSection>
-                <SettingsSection id="revenue" title="Revenue from Stripe">
-                  <RevenueSettings
-                    connection={
-                      state === "pro"
-                        ? {
-                            keyHint: "x9Qa",
-                            livemode: true,
-                            status: "ok",
-                            synced: "Synced 12 minutes ago",
-                            coversFrom: "1 Sep 2024",
-                          }
-                        : null
-                    }
-                    save={noopKey}
-                    remove={noop}
-                  />
-                </SettingsSection>
-                <SettingsSection id="sales" title="What counts as a sale?">
-                  <SaleSettings
-                    saleEvent={state === "pro" ? "purchase" : null}
-                    salePage={null}
-                    keyEvents={["purchase", "sign_up", "trial_started"]}
-                    result={null}
-                    action={noop}
-                  />
-                </SettingsSection>
-              </>
-            ) : (
-              <div id="search" className="scroll-mt-20">
-                <UpgradePanel feature="search" upgrade={noop} />
-              </div>
-            )}
+            <>
+              <SettingsSection id="search" title="Google Search Console">
+                <SearchConsoleSettings
+                  label={site.label}
+                  granted={state !== "search-off"}
+                  property={state === "pro" ? PROPERTIES[0]! : null}
+                  properties={state === "search-off" ? null : PROPERTIES}
+                  brand={{
+                    fromDomain: ["yoursite"],
+                    extra: state === "pro" ? ["your site"] : [],
+                  }}
+                  result={state === "search-pick" ? "no_match" : null}
+                  actions={{
+                    connect: noop,
+                    choose: noop,
+                    disconnect: noop,
+                    saveBrand: noopBrand,
+                  }}
+                />
+              </SettingsSection>
+              <SettingsSection
+                id="signups"
+                title="What counts as a signup?"
+                description="The Signups number, the Monday email and What brings customers count this event."
+              >
+                <GoalPicker
+                  kind="signup"
+                  layout="section"
+                  events={previewEvents()}
+                  current={{ event: state === "pro" ? "sign_up" : null }}
+                  action={noopPick}
+                />
+              </SettingsSection>
+              <SettingsSection
+                id="sales"
+                title="What counts as a sale?"
+                description="The Sales number and What brings customers count this: an event, or views of the page people see after paying."
+              >
+                <GoalPicker
+                  kind="sale"
+                  layout="section"
+                  events={previewEvents()}
+                  current={{ event: state === "pro" ? "purchase" : null, page: null }}
+                  action={noopPick}
+                />
+              </SettingsSection>
+            </>
             {sites.length > 1 ? (
               <RemoveSiteSettings label={site.label} siteId={site.id} action={noop} />
             ) : null}

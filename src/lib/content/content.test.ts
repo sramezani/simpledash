@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { plans } from "@/config/plans";
+import { plan } from "@/config/plans";
 import { formatPrice } from "@/lib/format";
 
 /**
@@ -109,7 +109,7 @@ describe("content pages", () => {
   });
 
   it("never type a SimpleDash price or use the section sign", () => {
-    const typedPrices = [plans.pro.prices.month, plans.pro.prices.year].map((p) => formatPrice(p));
+    const typedPrices = [plan.prices.month, plan.prices.year].map((p) => formatPrice(p));
     for (const page of pages) {
       for (const price of typedPrices) {
         expect(

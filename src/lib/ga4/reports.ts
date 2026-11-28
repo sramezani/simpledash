@@ -64,6 +64,13 @@ export const EXTRA_REPORTS = [
   "change_paths",
   "change_goals",
   "change_sale_page",
+  // Sales from a thank-you page, for the Sales number (section 11.2).
+  "sale_page_total",
+  // One event's detail, when its row in Actions is opened (section 11.9).
+  "event_days",
+  "event_pages",
+  "event_sources",
+  "event_extra",
 ] as const;
 export const ALL_REPORTS = [...REPORTS, ...EXTRA_REPORTS] as const;
 export type ReportName = (typeof ALL_REPORTS)[number];
@@ -77,14 +84,20 @@ export const DAYS_LIMIT = 10_000;
 /** The most rows asked for in What changed's reports (rows of both periods together). */
 export const CHANGE_LIMIT = 500;
 
-/** Events counted by the Actions card. The signup event is added when one is chosen. */
-export const ACTION_EVENTS = ["file_download", "click", "form_submit"] as const;
+/** The most event rows asked for: every event of both periods, busiest first. */
+export const EVENTS_LIMIT = 500;
+/** The most rows in an event's detail lists. */
+export const EVENT_DETAIL_LIMIT = 50;
 
 export type ReportParams = {
   signupEvent: string | null;
-  /** What counts as a sale (Pro): a key event or a thank-you page path. */
+  /** What counts as a sale: an event or a thank-you page path. */
   saleEvent?: string | null;
   salePage?: string | null;
+  /** The event whose detail is asked for (event_* reports). */
+  detailEvent?: string | null;
+  /** The extra breakdown for that event (event_extra), e.g. linkDomain for outbound clicks. */
+  detailDimension?: string | null;
 };
 
 // ── Payloads: aggregated rows only, never visitor-level data ──────────────
@@ -112,7 +125,19 @@ export type Payloads = {
   landing: { rows: { path: string; visitors: number }[] };
   countries: { rows: { code: string; name: string; visitors: number }[] };
   devices: { rows: { device: Device; label: string; visitors: number }[] };
-  actions: { current: Record<string, number>; previous: Record<string, number> };
+  /**
+   * Every event GA4 recorded (docs/SPEC.md section 11.9): times in each period, and the
+   * people (active users) who did it in this period.
+   */
+  actions: {
+    current: Record<string, number>;
+    previous: Record<string, number>;
+    people: Record<string, number>;
+    /** The events marked as key events in GA4 (GA4's `isKeyEvent`), this period. */
+    keyEvents: string[];
+    /** False when GA4 had more events than were asked for. */
+    complete: boolean;
+  };
   ai_sources: { rows: { assistant: string; visitors: number }[] };
   ai_pages: { rows: { path: string; visitors: number }[] };
   browsers: { rows: { browser: string; label: string; visitors: number }[] };
@@ -153,8 +178,18 @@ export type Payloads = {
   };
   /** Thank-you page views per source and landing page, then and now. */
   change_sale_page: { rows: ChangeCell[]; complete: boolean };
+  /** Views of the thank-you page, then and now. */
+  sale_page_total: { current: number; previous: number };
+  /** One event: times per hour, day or month (the chart's points). */
+  event_days: { points: { key: string; count: number }[] };
+  event_pages: { rows: { path: string; count: number; people: number }[] };
+  event_sources: { rows: { source: string; label: string; count: number }[] };
+  /** The event's own breakdown, e.g. the sites outbound clicks went to. */
+  event_extra: { dimension: string; rows: { value: string; count: number }[] };
 };
 export type Payload<R extends ReportName> = Payloads[R];
+/** Event counts in both periods: all the Signups and Sales numbers need from `actions`. */
+export type EventCounts = Pick<Payloads["actions"], "current" | "previous">;
 
 // ── Requests ──────────────────────────────────────────────────────────────
 
@@ -211,12 +246,6 @@ export const aiFilter: FilterExpression = {
   },
 };
 
-export function actionEvents(params: ReportParams): string[] {
-  const events: string[] = [...ACTION_EVENTS];
-  if (params.signupEvent && !events.includes(params.signupEvent)) events.push(params.signupEvent);
-  return events;
-}
-
 /** The events the sales reports count: the signup event and the sale event. */
 export function goalEvents(params: ReportParams): string[] {
   return [...new Set([params.signupEvent, params.saleEvent].filter((e): e is string => !!e))];
@@ -244,6 +273,20 @@ const goalFilter = (params: ReportParams): FilterExpression => ({
   filter: { fieldName: "eventName", inListFilter: { values: goalEvents(params) } },
 });
 
+const detailFilter = (params: ReportParams): FilterExpression => ({
+  filter: {
+    fieldName: "eventName",
+    stringFilter: { matchType: "EXACT", value: params.detailEvent ?? "" },
+  },
+});
+
+const EVENT_DETAIL_REPORTS = new Set<ReportName>([
+  "event_days",
+  "event_pages",
+  "event_sources",
+  "event_extra",
+]);
+
 const salePageFilter = (params: ReportParams): FilterExpression => ({
   filter: {
     fieldName: "pagePath",
@@ -253,8 +296,14 @@ const salePageFilter = (params: ReportParams): FilterExpression => ({
 
 /** The cache key part for a report's extra inputs (docs/SPEC.md section 9). */
 export function paramsKey(report: ReportName, params: ReportParams): string {
-  if (report === "actions" || report === "search_signups")
-    return `signup=${params.signupEvent ?? ""}`;
+  // Every event, whichever is the signup: one row per range ("v2": before Nov 28, 2026 the
+  // report held four events only).
+  if (report === "actions") return "events=v2";
+  if (report === "search_signups") return `signup=${params.signupEvent ?? ""}`;
+  if (report === "sale_page_total") return `page=${params.salePage ?? ""}`;
+  if (report === "event_extra")
+    return `event=${params.detailEvent ?? ""}&by=${params.detailDimension ?? ""}`;
+  if (EVENT_DETAIL_REPORTS.has(report)) return `event=${params.detailEvent ?? ""}`;
   if (GOAL_REPORTS.has(report)) return `goals=${goalEvents(params).join(",")}`;
   if (SALE_PAGE_REPORTS.has(report)) return `page=${params.salePage ?? ""}`;
   if (report === "ai_sources" || report === "ai_pages") return `ai=v${AI_LIST_VERSION}`;
@@ -355,11 +404,52 @@ export function buildRequest(
     case "actions":
       return {
         dateRanges: dateRanges(window, "both"),
-        dimensions: [dimension("eventName")],
+        dimensions: [dimension("eventName"), dimension("isKeyEvent")],
+        metrics: [metric("eventCount"), metric("activeUsers")],
+        orderBys: [desc("eventCount")],
+        limit: EVENTS_LIMIT,
+      };
+    case "sale_page_total":
+      return {
+        dateRanges: dateRanges(window, "both"),
+        metrics: [metric("screenPageViews")],
+        dimensionFilter: salePageFilter(params),
+      };
+    case "event_days":
+      return {
+        dateRanges: dateRanges(window, "current"),
+        dimensions: [dimension(window.granularity)],
         metrics: [metric("eventCount")],
-        dimensionFilter: {
-          filter: { fieldName: "eventName", inListFilter: { values: actionEvents(params) } },
-        },
+        dimensionFilter: detailFilter(params),
+        orderBys: [{ dimension: { dimensionName: window.granularity } }],
+        limit: 1000,
+      };
+    case "event_pages":
+      return {
+        dateRanges: dateRanges(window, "current"),
+        dimensions: [dimension("pagePath")],
+        metrics: [metric("eventCount"), metric("activeUsers")],
+        dimensionFilter: detailFilter(params),
+        orderBys: [desc("eventCount")],
+        limit: EVENT_DETAIL_LIMIT,
+      };
+    case "event_sources":
+      return {
+        dateRanges: dateRanges(window, "current"),
+        dimensions: [dimension("sessionSource")],
+        metrics: [metric("eventCount")],
+        dimensionFilter: detailFilter(params),
+        orderBys: [desc("eventCount")],
+        limit: EVENT_DETAIL_LIMIT,
+      };
+    case "event_extra":
+      return {
+        dateRanges: dateRanges(window, "current"),
+        dimensions: [dimension(params.detailDimension ?? "eventName")],
+        metrics: [metric("eventCount")],
+        dimensionFilter: detailFilter(params),
+        orderBys: [desc("eventCount")],
+        limit: EVENT_DETAIL_LIMIT,
       };
     case "ai_sources":
       return {
@@ -651,13 +741,60 @@ const parsers: { [R in ReportName]: (rows: Row[], window: RangeWindow) => Payloa
   },
 
   actions(rows) {
+    const name = (r: Row) => r.dims.eventName ?? "";
     return {
-      current: Object.fromEntries(
-        sumBy(rows, (r) => r.dims.eventName ?? "", "eventCount", "current"),
-      ),
-      previous: Object.fromEntries(
-        sumBy(rows, (r) => r.dims.eventName ?? "", "eventCount", "previous"),
-      ),
+      current: Object.fromEntries(sumBy(rows, name, "eventCount", "current")),
+      previous: Object.fromEntries(sumBy(rows, name, "eventCount", "previous")),
+      people: Object.fromEntries(sumBy(rows, name, "activeUsers", "current")),
+      keyEvents: [...new Set(rows.filter((r) => r.dims.isKeyEvent === "true").map(name))].sort(),
+      complete: rows.length < EVENTS_LIMIT,
+    };
+  },
+
+  sale_page_total(rows) {
+    return {
+      current: rows
+        .filter((r) => r.period === "current")
+        .reduce((a, r) => a + (r.metrics.screenPageViews ?? 0), 0),
+      previous: rows
+        .filter((r) => r.period === "previous")
+        .reduce((a, r) => a + (r.metrics.screenPageViews ?? 0), 0),
+    };
+  },
+
+  event_days(rows, window) {
+    const values = sumBy(rows, (r) => r.dims[window.granularity] ?? "", "eventCount");
+    // GA4 leaves out hours and days without the event: those are real zeros here.
+    return { points: seriesKeys(window).map((key) => ({ key, count: values.get(key) ?? 0 })) };
+  },
+
+  event_pages(rows) {
+    const counts = sumBy(rows, (r) => plainValue(r.dims.pagePath), "eventCount");
+    const people = sumBy(rows, (r) => plainValue(r.dims.pagePath), "activeUsers");
+    return {
+      rows: [...counts]
+        .map(([path, count]) => ({ path, count, people: people.get(path) ?? 0 }))
+        .sort((a, b) => b.count - a.count),
+    };
+  },
+
+  event_sources(rows) {
+    const counts = sumBy(rows, (r) => r.dims.sessionSource ?? "", "eventCount");
+    return {
+      rows: [...counts]
+        .map(([source, count]) => ({ source, label: sourceLabel(source), count }))
+        .sort((a, b) => b.count - a.count),
+    };
+  },
+
+  event_extra(rows) {
+    const dimension = Object.keys(rows[0]?.dims ?? {}).find((k) => k !== "dateRange") ?? "";
+    const counts = sumBy(rows, (r) => plainValue(r.dims[dimension]), "eventCount");
+    return {
+      dimension,
+      rows: [...counts]
+        .map(([value, count]) => ({ value, count }))
+        .sort((a, b) => b.count - a.count),
     };
   },
 

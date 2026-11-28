@@ -8,7 +8,7 @@ import {
   type RangePreset,
   type RangeType,
 } from "@/lib/ga4/ranges";
-import type { Payloads } from "@/lib/ga4/reports";
+import type { Payloads, EventCounts } from "@/lib/ga4/reports";
 
 /**
  * The summary line (docs/SPEC.md section 11.1), built only from the numbers.
@@ -19,7 +19,7 @@ export type SummaryInput = {
   range: RangeType;
   totals: Payloads["totals"] | null;
   sources: Payloads["sources"] | null;
-  actions: Payloads["actions"] | null;
+  actions: EventCounts | null;
   /** The chosen signup event, or null. Pass null too when Signups is hidden (public page). */
   signupEvent: string | null;
   /** False when the previous period started before the property existed. */

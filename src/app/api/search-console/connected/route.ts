@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { findOpenSite, getApiUser } from "@/lib/auth/session";
 import { autoConnect } from "@/lib/search-console/connect";
+import { hasAccess } from "@/lib/billing/plan";
 import { getSiteContext } from "@/lib/sites/sites";
 
 /**
@@ -18,8 +19,8 @@ export async function GET(request: Request) {
   const back = search.get("back") === "dashboard" ? "dashboard" : "settings";
   const site = await findOpenSite(user.id, search.get("site"));
   if (!site) redirect("/settings");
-  const { ent } = await getSiteContext(user.id);
-  const result = ent.searchConsole ? await autoConnect(site) : "upgrade";
+  const { access } = await getSiteContext(user.id);
+  const result = hasAccess(access) ? await autoConnect(site) : "upgrade";
   redirect(
     (back === "dashboard"
       ? `/dashboard?site=${site.id}&search=${result}`

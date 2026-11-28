@@ -15,7 +15,7 @@ export const legal = {
   country: "the Netherlands" as string | null,
   contactEmail: brand.supportEmail,
   /** YYYY-MM-DD. Shown at the top of both pages and used in the sitemap. Update it whenever either page changes. */
-  lastUpdated: "2026-10-22",
+  lastUpdated: "2026-11-28",
   /** Yearly plans: a full refund if asked within this many days of a yearly payment. */
   yearlyRefundDays: 14,
   /** The most we owe someone who never paid (terms, "Liability"), in the plan currency. */

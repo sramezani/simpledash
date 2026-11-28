@@ -1,4 +1,3 @@
-import { SearchIcon, SparklesIcon } from "lucide-react";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SearchProblem } from "@/lib/search-console/client";
 import { cn } from "@/lib/utils";
-import { plans } from "@/config/plans";
 
 /** The Google search card's frame for states without numbers. */
 function Frame({
@@ -45,7 +43,7 @@ function Title({ children = "Google search" }: { children?: ReactNode }) {
   );
 }
 
-/** Pro without Search Console: what it shows, and one button (docs/SPEC.md section 28.2). */
+/** No Search Console yet: what it shows, and one button (docs/SPEC.md section 28.2). */
 export function SearchConnect({ connect }: { connect: (formData: FormData) => Promise<void> }) {
   return (
     <Frame dashed>
@@ -58,33 +56,6 @@ export function SearchConnect({ connect }: { connect: (formData: FormData) => Pr
       <form action={connect}>
         <GoogleButton>Connect Search Console</GoogleButton>
       </form>
-    </Frame>
-  );
-}
-
-/** Free: Google search insights are part of Pro. */
-export function SearchTeaser({ href }: { href: string }) {
-  return (
-    <Frame dashed className="sm:flex-row sm:items-center sm:gap-4">
-      <div className="flex flex-1 gap-3">
-        <SearchIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-        <div className="flex flex-col gap-1">
-          <h2 id="search-title" className="text-sm font-semibold">
-            See what really brings your customers
-          </h2>
-          <p className="text-sm text-pretty text-muted-foreground">
-            {plans.pro.name} shows where the people behind your signups and sales first found you,
-            which Google searches lead to signups, one page to work on each week, and revenue from
-            Stripe next to your visitors.
-          </p>
-        </div>
-      </div>
-      <Button asChild variant="outline" className="h-9 shrink-0 gap-1.5 pointer-coarse:h-11">
-        <Link href={href as Route}>
-          <SparklesIcon aria-hidden="true" />
-          See {plans.pro.name}
-        </Link>
-      </Button>
     </Frame>
   );
 }

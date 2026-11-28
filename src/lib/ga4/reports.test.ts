@@ -48,17 +48,22 @@ describe("buildRequest", () => {
     expect(buildRequest("series", monthly, params).dimensions).toEqual([{ name: "yearMonth" }]);
   });
 
-  it("counts the chosen signup event in Actions, using eventCount (not keyEvents)", () => {
+  it("asks for every event in Actions, with eventCount (not keyEvents) and the people", () => {
     const req = buildRequest("actions", window, params);
-    expect(req.metrics).toEqual([{ name: "eventCount" }]);
-    expect(req.dimensionFilter?.filter?.inListFilter?.values).toEqual([
-      "file_download",
-      "click",
-      "form_submit",
-      "sign_up",
-    ]);
-    const without = buildRequest("actions", window, { signupEvent: null });
-    expect(without.dimensionFilter?.filter?.inListFilter?.values).toHaveLength(3);
+    expect(req.metrics).toEqual([{ name: "eventCount" }, { name: "activeUsers" }]);
+    expect(req.dimensionFilter).toBeUndefined();
+    expect(req.limit).toBe(500);
+  });
+
+  it("filters an event's detail to that event", () => {
+    const req = buildRequest("event_pages", window, { ...params, detailEvent: "click" });
+    expect(req.dimensionFilter?.filter?.stringFilter?.value).toBe("click");
+    const extra = buildRequest("event_extra", window, {
+      ...params,
+      detailEvent: "click",
+      detailDimension: "linkDomain",
+    });
+    expect(extra.dimensions).toEqual([{ name: "linkDomain" }]);
   });
 
   it("filters AI traffic by channel OR the domain list", () => {
@@ -69,8 +74,14 @@ describe("buildRequest", () => {
   });
 
   it("keys the cache on the inputs that change a report", () => {
-    expect(paramsKey("actions", { signupEvent: "sign_up" })).toBe("signup=sign_up");
-    expect(paramsKey("actions", { signupEvent: null })).toBe("signup=");
+    expect(paramsKey("actions", { signupEvent: "sign_up" })).toBe("events=v2");
+    expect(paramsKey("actions", { signupEvent: null })).toBe("events=v2");
+    expect(paramsKey("event_days", { signupEvent: null, detailEvent: "click" })).toBe(
+      "event=click",
+    );
+    expect(paramsKey("sale_page_total", { signupEvent: null, salePage: "/thanks" })).toBe(
+      "page=/thanks",
+    );
     expect(paramsKey("ai_sources", params)).toBe("ai=v1");
     expect(paramsKey("totals", params)).toBe("-");
   });
@@ -273,19 +284,22 @@ describe("parseReport", () => {
     ]);
   });
 
-  it("counts actions per period", () => {
+  it("counts every event per period, with the people this period", () => {
     const res = response(
-      ["eventName", "dateRange"],
-      ["eventCount"],
+      ["eventName", "isKeyEvent", "dateRange"],
+      ["eventCount", "activeUsers"],
       [
-        ["sign_up", "current", 12],
-        ["sign_up", "previous", 8],
-        ["file_download", "current", 3],
+        ["sign_up", "true", "current", 12, 11],
+        ["sign_up", "true", "previous", 8, 8],
+        ["file_download", "false", "current", 3, 2],
       ],
     );
     expect(parseReport("actions", res, window)).toEqual({
       current: { sign_up: 12, file_download: 3 },
       previous: { sign_up: 8 },
+      people: { sign_up: 11, file_download: 2 },
+      keyEvents: ["sign_up"],
+      complete: true,
     });
   });
 

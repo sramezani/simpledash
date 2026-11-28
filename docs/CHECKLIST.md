@@ -409,6 +409,59 @@ What's done and what's next, in plain words.
 - [ ] Siamak: ask the authors of the lists in `docs/KEYWORD-RESEARCH.md` section 8.3 to consider SimpleDash
 - [ ] Lighthouse on the landing page after deploy
 
+## One plan, real events and SimpleDash in AI assistants (Siamak's list, 28 Nov; `docs/SPEC.md` sections 11.9, 16 and 32)
+
+### Revenue from Stripe removed
+
+- [x] Removed the Stripe key, daily totals, Revenue and New customers tiles, chart bars, settings section, `revenue-sync` job and its cron line; sales moved to their own action (28 Nov)
+- [x] `/docs/revenue` and `/guides/stripe-restricted-key` move with a permanent redirect (also their `.md` copies), from one list in `src/config/redirects.ts` with a test; other pages keep their address with the Stripe parts rewritten (28 Nov)
+- [x] Landing, FAQ, privacy, terms, `llms.txt`, docs, guides and comparisons updated (28 Nov)
+
+### One plan with a 30-day free trial
+
+- [x] One plan, $4.90 a month or $49 a year, from `plans.ts`; Free, Pro, plan limits and the 30-day history limit are gone (28 Nov)
+- [x] The trial starts at sign-up with no card (migration 0009); one `access()` rule for every gate; `ADMIN_EMAILS` always have access (28 Nov)
+- [x] When the trial ends: the dashboard shows Subscribe, and the Monday email, public pages, live, CSV and assistants pause; Settings stays open (28 Nov)
+- [x] A trial chip in the top bar, stronger in the last 3 days; Checkout keeps the free days left (`trial_end`) (28 Nov)
+- [x] Emails: 3 days before the end, on the day, and a one-off for accounts from before the change (`trial-emails` job hourly, `plan-change-email` by hand) (28 Nov)
+- [x] Pricing section, hero, footer, FAQ, sign-in, terms, structured data, admin page and content say "30 days free", with prices from components (28 Nov)
+
+### Events from Google Analytics
+
+- [x] The events report reads every event, people per event and which are key events; plain names and Google's descriptions in `src/config/events.ts` (28 Nov)
+- [x] The Actions card: grouped list (your goals, key events, what people did, your own events, automatic events behind a button), with change, people and "none this period" (28 Nov)
+- [x] A row opens a detail view: days, pages, sources and one breakdown per event, with "Use as signup" and "Use as sale" (28 Nov)
+- [x] One picker for signups and sales lists every recent event with search, suggestions first, and a typed name for events with no recent hits; it's on the dashboard and in Settings → site → Signups and sales (28 Nov)
+- [x] Sales takes Revenue's place in the top numbers; public pages get only the signup and sale counts (28 Nov)
+
+### SimpleDash in Claude, ChatGPT and other assistants
+
+- [x] Sign-in for assistants: OAuth 2.1 with discovery, client metadata documents and registration, a consent page at `/connect`, and Google sign-in carrying the request through (migration 0010) (28 Nov)
+- [x] The `/mcp` endpoint with 10 read-only tools and a weekly review prompt, through the report cache, with limits per user and a daily call count (28 Nov)
+- [x] Settings → AI assistants: the link, steps per app, connected assistants and Disconnect, which works at once (28 Nov)
+- [x] Landing section "Ask Claude about your Google Analytics", FAQ, `llms.txt`, a docs page and three guides (28 Nov)
+- [x] Checked on a local database: registration, sign-in, consent, token, tools, usage count, Disconnect and the ended trial (28 Nov)
+
+### Checks
+
+- [x] Unit tests for access, prices, trial emails, redirects, events, event rows, the assistant tools' shapes and limits; `npm run check` passes (28 Nov)
+- [x] Checked in the browser at 1440 and 375 px: dashboard previews (trial chip, Sales, Actions card, detail, picker), trial-ended screen, pricing, Settings → AI assistants, landing (28 Nov)
+- [ ] The tools against a real GA4 property (the local test account has no Google connection, so only `list_sites` and the errors ran)
+- [ ] Stripe test mode: Checkout during the trial keeps `trial_end`, the webhook sets `trialing`
+- [ ] Retake the docs screenshots of the dashboard, the signup picker and sales (`npm run content:screenshots`)
+- [ ] Lighthouse on the landing page and a legal page after deploy, in light and dark
+
+**Siamak's part**
+
+- [x] Create the $4.90 monthly and $49 yearly prices (tax included) in Stripe live mode, rename the product "SimpleDash", and put the IDs in `deploy/secrets/app.env` (Claude, 28 Nov)
+- [ ] After the new code is deployed, run `deploy/setup.sh` so the server gets the new price IDs; add the new prices to the Customer Portal's plan switching; archive the old $9 and $90 prices
+- [x] Migrations 0009 and 0010: production applies them on deploy. Not run locally: the Supabase dev project isn't reachable, and Siamak deploys straight to the server for now (28 Nov)
+- [ ] After the deploy, run `simpledash job plan-change-email` once
+- [ ] Read the new free trial clause in the terms
+- [ ] Cloudflare: a rate-limit rule for `/mcp` and `/api/auth/oauth2/*`, no caching on `/mcp` and `/.well-known/*`, and bot rules that let Claude in (`160.79.104.0/21`)
+- [ ] After the deploy, add `https://simpledash.app/mcp` in Claude (Settings → Connectors) and ChatGPT, and ask a few questions
+- [ ] Update `docs/ROADMAP.md`: one plan at $4.90 / $49 with a 30-day trial, no Stripe revenue, and the assistants link
+
 ## V3: later (postponed 13 Oct; `docs/SPEC.md` section 29)
 
 - X mentions on the chart · Ask your data in plain English · Milestone images · Hacker News and Product Hunt markers · "Tracking looks broken" alert

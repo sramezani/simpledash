@@ -1,4 +1,4 @@
-import { FREE_HISTORY_DAYS, plans, type PlanId } from "@/config/plans";
+import { plan, TRIAL_DAYS } from "@/config/plans";
 import { monthsFreeOnYearly } from "@/lib/billing/prices";
 import { formatPrice } from "@/lib/format";
 
@@ -7,14 +7,14 @@ import { formatPrice } from "@/lib/format";
  * page can never show an old price. A test fails if content types a price itself.
  */
 
-/** "$9", "$90" or "$0". */
-export function Price({ plan, interval }: { plan: PlanId; interval: "month" | "year" }) {
-  return <>{formatPrice(plans[plan].prices[interval])}</>;
+/** "$4.90" or "$49". */
+export function Price({ interval }: { interval: "month" | "year" }) {
+  return <>{formatPrice(plan.prices[interval])}</>;
 }
 
-/** How many days Free shows: "30". */
-export function FreeDays() {
-  return <>{FREE_HISTORY_DAYS}</>;
+/** How long the free trial is: "30". */
+export function TrialDays() {
+  return <>{TRIAL_DAYS}</>;
 }
 
 /** "2": the months a yearly plan saves against monthly. */
@@ -22,11 +22,11 @@ export function MonthsFree() {
   return <>{monthsFreeOnYearly()}</>;
 }
 
-/** A plan's feature list, exactly as the pricing section shows it. */
-export function PlanFeatures({ plan }: { plan: PlanId }) {
+/** The plan's feature list, exactly as the pricing section shows it. */
+export function PlanFeatures() {
   return (
     <ul>
-      {plans[plan].features.map((feature) => (
+      {plan.features.map((feature) => (
         <li key={feature}>{feature}</li>
       ))}
     </ul>

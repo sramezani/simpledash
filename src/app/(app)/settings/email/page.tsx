@@ -29,7 +29,7 @@ async function Email() {
         description="Last week's numbers in your inbox, every Monday afternoon in your site's time zone."
       />
       <EmailSettings
-        plan={ctx.plan}
+        access={ctx.access}
         on={settings.weeklyEmail}
         email={user.email}
         siteCount={ctx.sites.length}

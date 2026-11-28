@@ -4,7 +4,7 @@ How sign-in works. The plan is in `docs/SPEC.md` section 6.
 
 ## Better Auth
 
-`src/lib/auth/auth.ts` sets up Better Auth 1.7:
+`src/lib/auth/auth.ts` sets up Better Auth 1.7.28:
 
 - **Google only**, no email and password.
 - **Scopes:** `openid`, `email`, `profile` (Better Auth's defaults) plus `analytics.readonly` (`src/lib/auth/scopes.ts`).
@@ -13,7 +13,8 @@ How sign-in works. The plan is in `docs/SPEC.md` section 6.
 - `updateAccountOnSignIn`: the newest tokens replace the old ones at every sign-in.
 - **Sessions:** in the database, 30 days, renewed daily, with a 5-minute cookie cache. Secure cookies when `APP_URL` is https.
 - A **database hook** sets sites from `needs_reconnect` back to `ok` whenever new Google tokens are stored.
-- `nextCookies()` lets server actions set Better Auth's cookies.
+- `nextCookies()` lets server actions set Better Auth's cookies. It stays the last plugin.
+- Since Nov 28, 2026 it is also the **sign-in server for AI assistants** (`jwt`, `mcp` and `cimd` plugins; see "AI assistants" below and `docs/mcp.md`).
 
 The instance is created on first use (`lazyObject` in `src/lib/lazy.ts`), so `next build` doesn't need the secrets.
 
@@ -25,6 +26,9 @@ The instance is created on first use (`lazyObject` in `src/lib/lazy.ts`), so `ne
 | "Continue with Google", "Allow access", "Reconnect Google" | `signInWithGoogle` server action (`src/app/actions/auth.ts`), a plain form post, no JavaScript needed |
 | Sign out | `signOut` server action |
 | Signed-out visitors to `/dashboard` or `/settings` | `src/proxy.ts` sends them to `/signin` (an optimistic cookie check) |
+| Which Better Auth endpoints answer over HTTP | `src/lib/auth/routes.ts` (`isPublicAuthPath`): Google's callback, the error page, and the OAuth endpoints assistants call (authorize, token, register, revoke, userinfo, `jwks`). Everything else is a 404, so Google tokens never reach a browser |
+| An assistant asking for access | `/connect` (`src/app/connect/page.tsx`) and the `answerConsent` server action (`src/app/actions/connect.ts`) |
+| Discovery documents | `src/app/.well-known/[...path]/route.ts` (protected resource and authorization server, open to every origin) and `src/app/api/auth/.well-known/openid-configuration/route.ts` |
 
 After Google, the callback goes to `/dashboard`. Errors go to `/signin?error=…`, which shows a short message.
 
@@ -62,6 +66,19 @@ Tokens never leave the server and are never logged.
 - **Disconnect Google:** sign out this browser, revoke the grant at Google, clear the tokens on the `account` row, set every site to `needs_reconnect`, delete cached reports no other user's site needs, and end every session of the user. Settings, notes, the signup event and the public page's slug stay. Signing in again stores new tokens, and the database hook sets the sites back to `ok`.
 - **Delete account** (type DELETE): cancel the Stripe subscription first and stop if that fails, revoke Google, delete the `user` row (every table cascades), delete unneeded caches, drop the public page's cached copy, sign out, and show `/account-deleted`.
 - `endCurrentSession()` (`src/lib/auth/session.ts`) signs out through Better Auth. Only when that fails (the session row is already gone) does it expire the cookies by hand, with `Secure` for the `__Secure-` ones; otherwise the 5-minute session cookie cache could keep a deleted account looking signed in.
+
+## AI assistants
+
+SimpleDash is an OAuth 2.1 authorization server for its own MCP endpoint (`docs/SPEC.md` section 32). The rest of sign-in is unchanged: people still sign in with Google only.
+
+- **Plugins:** `jwt({ disableSettingJwtHeader: true })` (signing keys in `jwks`, encrypted with `BETTER_AUTH_SECRET`; its `/token` endpoint is disabled), `mcp({ loginPage: "/signin", consentPage: "/connect", resource: APP_URL + "/mcp", scopes })` and `cimd({ metadataProfile: "mcp-2026-07-28" })`.
+- **Scopes:** `openid`, `offline_access` and `mcp:read`. Nothing can write.
+- **How an assistant finds us:** `/mcp` answers 401 with `resource_metadata` → `/.well-known/oauth-protected-resource/mcp` → `/.well-known/oauth-authorization-server/api/auth` (S256 only, public clients, `iss` in the redirect, metadata documents supported).
+- **Clients:** a Client ID Metadata Document (an `https` URL as the client ID, fetched by `fetchClientMetadataResource`), or open dynamic registration limited to `mcp:read` and the `/mcp` resource. The `cleanup` job deletes registrations that never got a consent within 30 days.
+- **Signed out:** `/api/auth/oauth2/authorize` sends people to `/signin` with a signed `oauth_query`. The sign-in form carries it as a hidden field through Google (`signInWithGoogle(formData)`), and Better Auth continues to `/connect` afterwards.
+- **Consent:** `/connect` names the assistant and its return address, says what it can read, and posts Allow or Cancel to `answerConsent` (`auth.api.oauth2Consent`). Repeated query keys are kept, so the signed query still checks.
+- **Tokens:** a signed access token (JWT, an hour, bound to the `/mcp` resource) and a rotating refresh token (`refreshTokenReuseInterval: 0`). `/mcp` checks them with `requireMcpAuth`, then that the consent row still exists, so Disconnect in Settings → AI assistants works at once.
+- **Disconnect** (`disconnectAssistant` in `src/lib/mcp/connections.ts`) deletes the consent and that assistant's access and refresh tokens. Deleting the account removes every assistant row (they cascade from `user`).
 
 ## Scope check
 

@@ -2,22 +2,17 @@ import "server-only";
 import { and, eq, isNotNull, or } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import type { CardId } from "@/config/cards";
-import { getBilling } from "@/lib/billing/billing";
-import { entitlements, planState, type Entitlements } from "@/lib/billing/plan";
+import { getAccess } from "@/lib/billing/billing";
+import { hasAccess, showsPoweredBy } from "@/lib/billing/plan";
 import { db } from "@/lib/db/client";
 import { publicPage, site, type PublicPage, type Site } from "@/lib/db/schema";
 import { getReports } from "@/lib/ga4/cache";
 import { cacheDeps } from "@/lib/ga4/data";
 import { allowPublicCustomRange } from "@/lib/ga4/limiter";
-import {
-  comparisonGap,
-  customDays,
-  rangeForPlan,
-  type RangeType,
-  type RangeWindow,
-} from "@/lib/ga4/ranges";
+import { comparisonGap, customDays, type RangeType, type RangeWindow } from "@/lib/ga4/ranges";
 import { REPORTS, type Payloads, type ReportName } from "@/lib/ga4/reports";
 import { reportError } from "@/lib/report-error";
+import { publicActions } from "./public-data";
 import { getUserSites } from "@/lib/sites/sites";
 
 /**
@@ -46,10 +41,8 @@ export type PublicView =
       comparisonGap: string | null;
       /** Too many new custom ranges were asked for this hour: only cached numbers are shown. */
       customLimited: boolean;
-      /** "Powered by SimpleDash" at the bottom (Free owners, and the demo). */
+      /** "Powered by SimpleDash" at the bottom (owners on the free trial, and the demo). */
       poweredBy: boolean;
-      /** Any range; false for Free owners, whose page stops at 30 days like their dashboard. */
-      fullHistory: boolean;
     };
 
 export const publicTag = (slug: string) => `public:${slug}`;
@@ -60,15 +53,19 @@ export const publicTag = (slug: string) => `public:${slug}`;
  */
 export async function publicSiteOf(
   page: Pick<PublicPage, "siteId" | "userId">,
-): Promise<{ site: Site; paused: boolean; ent: Entitlements } | null> {
-  const [billingRow, ownerSites] = await Promise.all([
-    getBilling(page.userId),
+): Promise<{ site: Site; paused: boolean; poweredBy: boolean } | null> {
+  const [granted, ownerSites] = await Promise.all([
+    getAccess(page.userId),
     getUserSites(page.userId),
   ]);
   const owned = ownerSites.find((s) => s.id === page.siteId);
   if (!owned) return null;
-  const ent = entitlements(planState(billingRow));
-  return { site: owned, paused: owned.status !== "ok", ent };
+  // A site Google can't reach, or an account whose free trial ended, pauses its pages.
+  return {
+    site: owned,
+    paused: owned.status !== "ok" || !hasAccess(granted),
+    poweredBy: showsPoweredBy(granted),
+  };
 }
 
 /** Which reports a set of public cards needs. */
@@ -101,14 +98,12 @@ export async function getPublicView(
   if (!page || !page.enabled) return { kind: "missing" };
   const resolved = await publicSiteOf(page);
   if (!resolved) return { kind: "missing" };
-  const { site: owned, paused, ent } = resolved;
+  const { site: owned, paused, poweredBy } = resolved;
   const label = owned.domain ?? owned.displayName;
   if (paused) return { kind: "paused", label };
 
   const cards = page.cards as CardId[];
-  // A Free owner's page shows the last 30 days at most, like their dashboard.
-  const fullHistory = ent.fullHistory || demo;
-  const { range } = rangeForPlan(requested, fullHistory, owned.timeZone);
+  const range = requested;
   // after() isn't available inside a cache scope: a stale report refreshes in the background here.
   const deps = {
     ...cacheDeps,
@@ -131,13 +126,23 @@ export async function getPublicView(
     range,
     window: result.window,
     reports: Object.fromEntries(
-      Object.entries(result.reports).map(([r, v]) => [r, { data: v.data }]),
+      Object.entries(result.reports).map(([r, v]) => [
+        r,
+        {
+          data:
+            r === "actions"
+              ? publicActions(
+                  v.data as Payloads["actions"] | null,
+                  cards.includes("signups") ? owned.signupEvent : null,
+                )
+              : v.data,
+        },
+      ]),
     ),
     signupEvent: cards.includes("signups") ? owned.signupEvent : null,
     comparisonGap: comparisonGap(result.window, owned.propertyCreatedAt),
     customLimited,
-    poweredBy: ent.poweredBy || demo,
-    fullHistory,
+    poweredBy: poweredBy || demo,
   };
 }
 

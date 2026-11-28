@@ -1,5 +1,5 @@
 import { plainWords } from "@/config/plain-words";
-import { FREE_HISTORY_DAYS, plans, type PlanId } from "@/config/plans";
+import { plan, TRIAL_DAYS } from "@/config/plans";
 import { brand } from "@/config/theme";
 import { ANALYTICS_SCOPE, SEARCH_CONSOLE_SCOPE } from "@/lib/auth/scopes";
 import { monthsFreeOnYearly } from "@/lib/billing/prices";
@@ -12,22 +12,19 @@ import {
   type FreshnessKind,
 } from "@/lib/ga4/freshness";
 
-const isPlan = (value: string): value is PlanId => value in plans;
-
 /** The facts our content components show (from the code), as plain text. */
 function planFact(name: string, attrs: Record<string, string>): string | null {
-  const plan = attrs.plan ?? "";
   switch (name) {
     case "Price": {
       const interval = attrs.interval === "year" ? "year" : "month";
-      return isPlan(plan) ? formatPrice(plans[plan].prices[interval]) : null;
+      return formatPrice(plan.prices[interval]);
     }
-    case "FreeDays":
-      return String(FREE_HISTORY_DAYS);
+    case "TrialDays":
+      return String(TRIAL_DAYS);
     case "MonthsFree":
       return String(monthsFreeOnYearly());
     case "PlanFeatures":
-      return isPlan(plan) ? plans[plan].features.map((f) => `- ${f}`).join("\n") : null;
+      return plan.features.map((f) => `- ${f}`).join("\n");
     case "Freshness": {
       const kind = attrs.kind as FreshnessKind;
       const audience = attrs.audience === "public" ? "public" : "owner";

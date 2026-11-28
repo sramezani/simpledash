@@ -18,13 +18,14 @@ import {
   saveBrandTerms,
 } from "@/lib/search-console/connect";
 import { loadWeeklyPick } from "@/lib/search-console/data";
+import { hasAccess } from "@/lib/billing/plan";
 import { getSiteContext } from "@/lib/sites/sites";
 import { settingsRoutes } from "@/lib/settings-routes";
 
 /**
  * Google Search Console for one site (docs/SPEC.md section 28.2). Each action is
  * bound to a site ID on the page; `requireSite` checks it is the user's own and open
- * on their plan, and Search Console is Pro only.
+ * on their account, while its free trial runs or it pays.
  */
 
 type Back = "dashboard" | "settings";
@@ -34,10 +35,11 @@ const backTo = (siteId: string, back: Back, result: string) =>
     ? `/dashboard?site=${siteId}&search=${result}`
     : `/settings/sites/${siteId}?search=${result}#search`) as Route;
 
-async function requireProSite(siteId: string) {
+/** The user's own site, while the free trial runs or the account pays (else: Billing). */
+async function requireActiveSite(siteId: string) {
   const found = await requireSite(siteId);
-  const { ent } = await getSiteContext(found.user.id);
-  if (!ent.searchConsole) redirect(settingsRoutes.site(siteId, "search") as Route);
+  const { access } = await getSiteContext(found.user.id);
+  if (!hasAccess(access)) redirect(settingsRoutes.billing as Route);
   return found;
 }
 
@@ -46,7 +48,7 @@ async function requireProSite(siteId: string) {
  * isn't granted yet (one more consent screen), then picks the property that matches.
  */
 export async function connectSearchConsoleAction(siteId: string, back: Back) {
-  const { user, site } = await requireProSite(siteId);
+  const { user, site } = await requireActiveSite(siteId);
   const account = await getGoogleAccount(user.id);
   if (!hasSearchConsoleScope(account?.scope)) {
     const done = `/api/search-console/connected?site=${site.id}&back=${back}`;
@@ -57,7 +59,7 @@ export async function connectSearchConsoleAction(siteId: string, back: Back) {
 
 /** Settings: use another of the user's Search Console properties for this site. */
 export async function chooseSearchPropertyAction(siteId: string, formData: FormData) {
-  const { site } = await requireProSite(siteId);
+  const { site } = await requireActiveSite(siteId);
   const siteUrl = formData.get("property");
   const result =
     typeof siteUrl === "string" && siteUrl.length <= 300
@@ -68,7 +70,7 @@ export async function chooseSearchPropertyAction(siteId: string, formData: FormD
 
 /** Settings: stop using Search Console for this site. */
 export async function disconnectSearchConsoleAction(siteId: string) {
-  const { site } = await requireProSite(siteId);
+  const { site } = await requireActiveSite(siteId);
   await disconnectProperty(site);
   redirect(backTo(site.id, "settings", "disconnected"));
 }
@@ -81,7 +83,7 @@ export async function saveBrandTermsAction(
   _state: BrandState,
   formData: FormData,
 ): Promise<BrandState> {
-  const { site } = await requireProSite(siteId);
+  const { site } = await requireActiveSite(siteId);
   const input = formData.get("terms");
   if (typeof input !== "string" || input.length > 1000) return { error: "That's too long." };
   await saveBrandTerms(site, readBrandTerms(input));
@@ -101,7 +103,7 @@ export async function markSearchActionDoneAction(
   _state: SearchActionState,
   formData: FormData,
 ): Promise<SearchActionState> {
-  const { site } = await requireProSite(siteId);
+  const { site } = await requireActiveSite(siteId);
   const page = formData.get("page");
   const pick = await loadWeeklyPick(site).catch(() => null);
   const action = pick?.actions.find((a) => a.page === page);

@@ -134,8 +134,8 @@ type Reports = {
 };
 
 /**
- * The card's metrics: Visitors always; Signups and Sales on Pro when they're set up and
- * GA4 answered. Visitors' sources come from the Sources report (visitors don't add up
+ * The card's metrics: Visitors always; Signups and Sales when asked for (`goals`; the Monday
+ * email leaves them out), set up and GA4 answered. Visitors' sources come from the Sources report (visitors don't add up
  * across rows); events add up, so their sources are sums of the source-and-page cells.
  */
 export function metricChanges(
@@ -144,7 +144,7 @@ export function metricChanges(
     signupEvent: string | null;
     saleEvent: string | null;
     salePage: string | null;
-    pro: boolean;
+    goals: boolean;
     search: { rising: ChangedPage[]; falling: ChangedPage[] } | null;
   },
 ): MetricChange[] {
@@ -173,7 +173,7 @@ export function metricChanges(
       ),
     );
   }
-  if (!options.pro || !reports.goals) return out;
+  if (!options.goals || !reports.goals) return out;
   const goals = reports.goals;
   const cells = (event: string): Cell[] =>
     goals.rows.map((r) => ({

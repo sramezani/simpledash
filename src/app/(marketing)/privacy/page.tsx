@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { LegalPage, LegalSection } from "@/components/marketing/legal-page";
 import { CookieSettingsButton } from "@/components/shared/consent";
 import { legal, operator } from "@/config/legal";
-import { plans } from "@/config/plans";
 import { brand } from "@/config/theme";
 
 export const metadata: Metadata = {
@@ -53,10 +52,8 @@ export default function PrivacyPage() {
           </li>
           <li>Your billing status (plan and renewal date). Card details stay with Stripe.</li>
           <li>
-            If you connect your own Stripe account ({plans.pro.name}): the restricted read-only key
-            you paste, encrypted, and daily totals per site: money charged, refunds, the number of
-            new customers and monthly recurring revenue. Never your customers&apos; names, emails,
-            card details or IDs. Removing Stripe in Settings deletes the key and the totals.
+            If you connect an AI assistant: its name and address, your consent, its access tokens,
+            and how many questions it asked each day (a count, never the questions or answers).
           </li>
         </ul>
         <p>
@@ -83,9 +80,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Search Console, read-only</strong> (the <code>webmasters.readonly</code> scope),
-            only if you connect it on {plans.pro.name}: to list your Search Console properties and
-            fetch the search reports shown in the Google search card. It is asked for only when you
-            connect it, and we can&apos;t change anything in Search Console.
+            only if you connect it: to list your Search Console properties and fetch the search
+            reports shown in the Google search card. It is asked for only when you connect it, and
+            we can&apos;t change anything in Search Console.
           </li>
         </ul>
         <p>
@@ -112,8 +109,8 @@ export default function PrivacyPage() {
             <strong>What it records:</strong> the pages you open, where you came from, your browser
             and device type, and your approximate location (city or country). Google uses your IP
             address to work out the location and doesn&apos;t store it. It also notes four moments:
-            signing up, signing in, starting a checkout and buying {plans.pro.name}, with the plan
-            and price but never your name, email or account.
+            signing up, signing in, starting a checkout and subscribing, with the plan and price but
+            never your name, email or account.
           </li>
           <li>
             <strong>Cookies:</strong> <code>_ga</code> and <code>_ga_…</code>, which tell your
@@ -136,12 +133,13 @@ export default function PrivacyPage() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="Your own Stripe account">
+      <LegalSection title="AI assistants you connect">
         <p>
-          On {plans.pro.name} you can paste a restricted Stripe key with read access, to see revenue
-          next to your visitors. {brand.name} uses it only to read charges, refunds, customers&apos;
-          creation dates and subscription prices, adds them up per day, and keeps only those totals.
-          It can&apos;t change anything in your Stripe account, and we refuse keys that could.
+          If you connect an AI assistant (such as Claude or ChatGPT) to {brand.name}, it can read
+          the same numbers as your dashboard when you ask it, and they reach the assistant&apos;s
+          provider, under that provider&apos;s terms and privacy policy. Access is read-only: an
+          assistant can&apos;t change anything. You can disconnect it at any time in Settings → AI
+          assistants, and it&apos;s cut off at once.
         </p>
       </LegalSection>
 
@@ -179,7 +177,7 @@ export default function PrivacyPage() {
             public pages you turn on, and billing): it&apos;s needed for our agreement with you.
           </li>
           <li>
-            <strong>Connections you choose</strong> (Google Analytics, Search Console, Stripe) and{" "}
+            <strong>Connections you choose</strong> (Google Analytics, Search Console) and{" "}
             <strong>Google Analytics on simpledash.app</strong>: your consent, which you can take
             back at any time by disconnecting or in cookie settings.
           </li>
@@ -196,10 +194,9 @@ export default function PrivacyPage() {
 
       <LegalSection title="How we protect it">
         <p>
-          Everything travels over HTTPS. Google tokens and Stripe keys are stored encrypted, Google
-          access is read-only, and backups are kept private. No system is perfectly secure, but if a
-          breach ever affects your data, we&apos;ll tell you and the authorities as the law
-          requires.
+          Everything travels over HTTPS. Google tokens are stored encrypted, Google access is
+          read-only, and backups are kept private. No system is perfectly secure, but if a breach
+          ever affects your data, we&apos;ll tell you and the authorities as the law requires.
         </p>
       </LegalSection>
 

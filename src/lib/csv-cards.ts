@@ -1,3 +1,4 @@
+import { eventInfo } from "@/config/events";
 import type { CardId } from "@/config/cards";
 import type { RangeWindow } from "@/lib/ga4/ranges";
 import type { Payloads, ReportName } from "@/lib/ga4/reports";
@@ -120,8 +121,20 @@ export function csvTable(
         ...new Set([...Object.keys(actions.current), ...Object.keys(actions.previous)]),
       ].sort();
       return {
-        header: ["Event", "Count", "Count in the previous period"],
-        rows: names.map((n) => [n, actions.current[n] ?? 0, actions.previous[n] ?? 0]),
+        header: [
+          "Action",
+          "Google Analytics event",
+          "Count",
+          "People",
+          "Count in the previous period",
+        ],
+        rows: names.map((n) => [
+          eventInfo(n).label,
+          n,
+          actions.current[n] ?? 0,
+          actions.people?.[n] ?? 0,
+          actions.previous[n] ?? 0,
+        ]),
       };
     }
     default:

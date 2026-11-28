@@ -37,12 +37,12 @@ Revenue is money that came in during a period, including one-off payments, minus
 Stripe's **Billing** overview shows MRR and subscription numbers for your account, calculated its own way. Small differences from your own calculation usually come from discounts, past-due subscriptions or currency conversion.
 
 <InSimpleDash>
-  With Pro and Stripe connected, SimpleDash shows **MRR** under Revenue: the monthly list price of
-  active and past-due subscriptions, before discounts, at the last sync. Usage-based prices can't be
-  counted, so they're named rather than guessed. Other currencies are listed, never converted.
+  MRR lives in Stripe; SimpleDash shows where paying customers come from. Send GA4 a `purchase`
+  event (or count a thank-you page), pick it as what counts as a sale, and **What brings customers**
+  shows where your buyers first found you and the visit they bought on.
 </InSimpleDash>
 
 ## Related
 
-- [Create a read-only Stripe key](/guides/stripe-restricted-key)
-- [Revenue from Stripe in SimpleDash](/docs/revenue)
+- [Track purchases and revenue in GA4](/guides/track-purchases-ga4)
+- [What brings customers](/docs/what-brings-customers)

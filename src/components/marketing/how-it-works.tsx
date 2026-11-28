@@ -10,13 +10,12 @@ import {
 import type { CSSProperties, ReactNode } from "react";
 import { Container } from "@/components/shared/container";
 import { LogoMark } from "@/components/shared/logo";
-import { FREE_HISTORY_DAYS, plans } from "@/config/plans";
 import { SAMPLE_DOMAIN } from "@/lib/ga4/sample/sample";
 import { cn } from "@/lib/utils";
 
 /**
- * The section's three pastel tones, from the theme's own colours: violet is the brand, mint the
- * product's revenue green, sky its visitors line. Only shapes are tinted; text stays neutral so
+ * The section's three pastel tones, from the theme's own colours: violet is the brand, mint a
+ * fresh green, sky its visitors line. Only shapes are tinted; text stays neutral so
  * it keeps its contrast.
  */
 const TONES = {
@@ -56,7 +55,7 @@ const steps: { title: string; body: string; tone: Tone; visual: ReactNode }[] = 
   },
   {
     title: "See it on one page",
-    body: `Your visitors, sources and top pages, in plain words. On ${plans.pro.name}, a short email every Monday too.`,
+    body: "Your visitors, sources and top pages, in plain words, and a short email every Monday too.",
     tone: "sky",
     visual: <OnePageVisual />,
   },
@@ -73,7 +72,7 @@ const reasons: { icon: typeof PlugZapIcon; title: string; body: string; tone: To
     icon: HistoryIcon,
     tone: "sky",
     title: "Full charts from day one",
-    body: `Google already stores your visits, so nothing starts empty: the last ${FREE_HISTORY_DAYS} days on ${plans.free.name}, years on ${plans.pro.name}.`,
+    body: "Google already stores your visits, so nothing starts empty: years of history, from the first day.",
   },
   {
     icon: TagIcon,

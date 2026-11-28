@@ -11,7 +11,7 @@ A page shows its screenshot as soon as the file exists; until then the slot rend
 
 Screens of SimpleDash itself (the ones whose instructions start with "From /ui-kit") are retaken in one go from the dev previews: start `npm run dev`, then run `npm run content:screenshots` (or `npm run content:screenshots -- <id>` for one). Do it whenever one of those screens changes.
 
-**12 of 32 added.**
+**12 of 31 added.**
 
 ## The SimpleDash dashboard, card by card
 
@@ -29,7 +29,7 @@ Page: `/docs/getting-started`
   - **Shows:** Google's consent screen for SimpleDash, asking for read-only access to Google Analytics
   - **Capture:** Sign in to simpledash.app with a test Google account and capture Google's consent screen (the one listing "See and download your Google Analytics data"). Crop to the dialog. Blur the email address.
 - [x] `dashboard-overview` → `public/content/dashboard-overview.webp`
-  - **Shows:** The SimpleDash dashboard on Last 7 days: Visitors, Page views, Avg. time, Signups, Revenue and New customers, the visitors chart with revenue bars, and What changed
+  - **Shows:** The SimpleDash dashboard on Last 7 days: Visitors, Page views, Avg. time and Signups, the visitors chart, and What changed
   - **Capture:** From /ui-kit/dashboard?state=pro&range=7d at 1440 px wide (npm run content:screenshots): from the top bar down to the What changed card.
 
 ## Google search insights
@@ -69,10 +69,10 @@ Page: `/docs/settings-and-billing`
 Page: `/docs/signups`
 
 - [x] `signups-picker` → `public/content/signups-picker.webp`
-  - **Shows:** The Signups number with its picker open: Which action means a signup?, with sign_up chosen and a Use this button
+  - **Shows:** The Signups number with its picker open: Which event means a signup?, with sign_up chosen and a Save button
   - **Capture:** From /ui-kit/dashboard?state=no-signup-event (npm run content:screenshots): the Signups number with Choose your signup event open and sign_up picked.
 
-## Switch between your Google Analytics sites
+## All your Google Analytics sites in one place
 
 Page: `/docs/sites`
 
@@ -101,7 +101,7 @@ Page: `/docs/what-changed`
 Page: `/docs/what-counts-as-a-sale`
 
 - [x] `what-counts-as-a-sale` → `public/content/what-counts-as-a-sale.webp`
-  - **Shows:** The What counts as a sale? setting with A key event selected and purchase chosen, next to Nothing yet and Views of a page
+  - **Shows:** The What counts as a sale? setting with An event selected and purchase chosen, next to Nothing yet and Views of a page
   - **Capture:** From /ui-kit/settings?state=pro&page=site (npm run content:screenshots): the What counts as a sale? section.
 
 ## How to add Google Analytics 4 to a Carrd site
@@ -240,21 +240,13 @@ Page: `/guides/keywords-close-to-page-1`
   - **Shows:** Search Console's queries table filtered to average position between 7.5 and 15.5, sorted by impressions
   - **Capture:** In Search Console's Performance report, add the two position filters on the Queries table and sort by impressions. Capture the table (blur queries if they're private).
 
-## How to share your website stats publicly
+## How to share your Google Analytics stats publicly
 
 Page: `/guides/public-analytics-page`
 
 - [x] `public-stats-page` → `public/content/public-stats-page.webp`
   - **Shows:** A SimpleDash public stats page on Last 30 days: Visitors and Page views, the visitors chart, and the Sources and Top pages lists
   - **Capture:** From /ui-kit/public?range=30d at 1280 px wide (npm run content:screenshots): from the date menu to the first row of lists.
-
-## How to create a read-only restricted key in Stripe
-
-Page: `/guides/stripe-restricted-key`
-
-- [ ] `stripe-restricted-key-permissions` → `public/content/stripe-restricted-key-permissions.webp`
-  - **Shows:** Stripe's restricted key form with Charges, Refunds, Customers and Subscriptions set to Read
-  - **Capture:** In the Stripe Dashboard (a sandbox is fine), Developers → API keys → Create secret key → custom permissions. Name it SimpleDash, set Charges, Refunds, Customers and Subscriptions to Read, and capture the permissions list. Don't show a real key.
 
 ## How to track signups in Google Analytics 4
 

@@ -21,7 +21,6 @@ import {
   freshnessNote,
   isPreset,
   previousPeriodWords,
-  freeFirstDay,
   rangeMenu,
   type RangeType,
 } from "@/lib/ga4/ranges";
@@ -105,14 +104,7 @@ export function PublicView({
         <Container className="flex flex-col gap-4 pt-5 sm:pt-6">
           <OverviewToolbar
             site={<SiteChip as="h1" domain={view.label} label={view.label} />}
-            menu={rangeMenu(
-              range,
-              window,
-              basePath,
-              query,
-              defaultRange,
-              view.fullHistory ? null : { firstDay: freeFirstDay(window.today) },
-            )}
+            menu={rangeMenu(range, window, basePath, query, defaultRange)}
             period={isPreset(range) ? period : null}
             note={freshnessNote(window)}
           />
@@ -181,7 +173,7 @@ export function PublicView({
   );
 }
 
-/** The "Powered by SimpleDash" link on Free owners' public pages. Inside the demo frame it opens the whole page. */
+/** The "Powered by SimpleDash" link on public pages of owners who don't pay (trial). Inside the demo frame it opens the whole page. */
 export function PoweredBy({ embedded = false }: { embedded?: boolean }) {
   return (
     <footer className="border-t">
@@ -199,7 +191,7 @@ export function PoweredBy({ embedded = false }: { embedded?: boolean }) {
   );
 }
 
-/** "This page is paused." Shown when Google access to the site ended. */
+/** "This page is paused." Shown when Google access to the site ended, or the owner's trial did. */
 export function PausedView({ label }: { label: string }) {
   return (
     <>

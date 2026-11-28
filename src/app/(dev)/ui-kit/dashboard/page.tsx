@@ -9,35 +9,31 @@ import {
   DashboardSkeleton,
   NoAccessNotice,
   NoDataNotice,
-  HistoryNotice,
   NoPropertyNotice,
   QuotaNotice,
   RevokedNotice,
   UnavailableNotice,
 } from "@/components/dashboard/states";
-import { SignupChange } from "@/components/cards/signup-change";
+import { PickerChange } from "@/components/cards/signup-change";
+import { GoalPicker } from "@/components/cards/goal-picker";
+import { eventDetail } from "@/lib/ga4/event-detail";
+import { pickerEvents } from "@/lib/ga4/event-rows";
 import { ChartNotes } from "@/components/charts/chart-notes";
 import { LiveButton } from "@/components/globe/live-button";
-import { SignupPicker } from "@/components/cards/signup-picker";
 import { EmailNotice } from "@/components/dashboard/email-notice";
 import { ShareCard } from "@/components/dashboard/share-card";
 import { SiteSwitcher } from "@/components/dashboard/site-switcher";
 import { SearchCard } from "@/components/search/search-card";
-import { SearchConnect, SearchProblemCard, SearchTeaser } from "@/components/search/search-states";
+import { SearchConnect, SearchProblemCard } from "@/components/search/search-states";
+import { TrialEnded } from "@/components/dashboard/trial-ended";
+import { TrialChip } from "@/components/shared/trial-chip";
 import { sampleSearchCard, sampleWeeklyPick } from "@/lib/search-console/sample";
 import { SearchActionPanel } from "@/components/search/search-action";
 import type { PropertyList } from "@/lib/ga4/property-choice";
 import { SiteChip } from "@/components/shared/site-chip";
 import { Badge } from "@/components/ui/badge";
 import { uiKitEnabled } from "@/lib/env";
-import {
-  comparisonGap,
-  freeFirstDay,
-  parseRange,
-  previousPeriodWords,
-  rangeForPlan,
-  rangeWindow,
-} from "@/lib/ga4/ranges";
+import { comparisonGap, parseRange, previousPeriodWords, rangeWindow } from "@/lib/ga4/ranges";
 import { REPORTS } from "@/lib/ga4/reports";
 import { addDays } from "@/lib/ga4/ranges";
 import {
@@ -52,8 +48,6 @@ import { SendEvents } from "@/components/dashboard/analytics-events";
 import { AUTH_PARAM, authEvent } from "@/lib/analytics/events";
 import { metricChanges } from "@/lib/changes/breakdown";
 import { formatDayRange } from "@/lib/format";
-import { revenueMetrics } from "@/components/dashboard/revenue-metrics";
-import { sampleRevenue } from "@/lib/revenue/sample";
 
 export const metadata: Metadata = {
   title: "Dashboard preview",
@@ -66,7 +60,7 @@ const STATES = [
   "no-data",
   "no-signup-event",
   "no-history",
-  "no-key-events",
+  "no-events",
   "small-site",
   "revoked",
   "no-access",
@@ -76,8 +70,8 @@ const STATES = [
   "not-granted",
   "loading",
   "pro",
-  "free-menu",
-  "free-history",
+  "trial-ending",
+  "trial-ended",
   "search-connect",
   "search-error",
   "search-done",
@@ -174,7 +168,7 @@ const PREVIEW_SITES = [
   },
 ];
 
-/** The real site menu, on sample sites: three of the user's sites (Pro), or one (Free). */
+/** The real site menu, on sample sites: three of the user's sites, or one. */
 function PreviewSwitcher({ pro, range }: { pro: boolean; range: string }) {
   const sites = PREVIEW_SITES.slice(0, pro ? 3 : 1).map((s, i) => ({
     ...s,
@@ -188,7 +182,7 @@ function PreviewSwitcher({ pro, range }: { pro: boolean; range: string }) {
       listAction={sampleProperties}
       openAction={previewOpen}
       dashboardPath="/ui-kit/dashboard"
-      settingsPath={`/ui-kit/settings?state=${pro ? "pro" : "free"}&site=`}
+      settingsPath={`/ui-kit/settings?state=${pro ? "pro" : "trial"}&site=`}
     />
   );
 }
@@ -197,13 +191,10 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
   await connection(); // dates depend on the current time
   const params = await searchParams;
   const state = STATES.find((s) => s === params.state) ?? "normal";
-  const pro = state === "pro" || state === "search-done";
-  // Free (every state but "pro") sees the last 30 days, like the real dashboard.
-  const { range, limited } = rangeForPlan(
-    state === "free-history" ? "12m" : parseRange(params.range),
-    pro,
-    "Europe/Amsterdam",
-  );
+  // Every state has everything; "pro" is a subscribed account (no trial chip), and the
+  // search states show the Google search card's empty states instead.
+  const pro = state !== "search-connect" && state !== "search-error";
+  const range = parseRange(params.range);
   const window = rangeWindow(range, "Europe/Amsterdam");
   const reports = sampleReports(window, REPORTS);
   const extra = sampleReports(window, [
@@ -233,6 +224,8 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
   const quotaUntil = new Date(`${window.today}T15:00:00Z`);
 
   if (state === "not-granted") return <AccessNotGranted signIn={noop} />;
+  if (state === "trial-ended")
+    return <TrialEnded endedOn="25 Nov 2026" subscribe={noop} basePath="/ui-kit/dashboard" />;
   if (state === "loading")
     return <DashboardSkeleton message="Finding your Google Analytics site…" />;
 
@@ -244,20 +237,47 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
     quota: <QuotaNotice until={quotaUntil} timeZone="Europe/Amsterdam" cached />,
     "quota-empty": <QuotaNotice until={quotaUntil} timeZone="Europe/Amsterdam" cached={false} />,
     unavailable: <UnavailableNotice />,
-    "free-history": <HistoryNotice href="/ui-kit/settings?page=billing" />,
   };
 
   const empty = state === "quota-empty" || state === "unavailable";
-  const keyEvents = state === "no-key-events" ? [] : ["purchase", "sign_up", "trial_started"];
-  const picker = (
-    <SignupPicker
-      keyEvents={keyEvents}
-      current={state.startsWith("no-") ? null : SAMPLE_SIGNUP_EVENT}
+  const signupEvent =
+    state === "no-signup-event" || state === "no-events" ? null : SAMPLE_SIGNUP_EVENT;
+  // The pickers list the sample's last 30 days, like the real ones.
+  const pickWindow = rangeWindow("30d", "Europe/Amsterdam");
+  const events =
+    state === "no-events" ? [] : pickerEvents(sampleReports(pickWindow, ["actions"]).actions.data);
+  const picker = (kind: "signup" | "sale") => (
+    <GoalPicker
+      kind={kind}
+      events={events}
+      current={
+        kind === "signup" ? { event: signupEvent } : { event: SAMPLE_SALE_EVENT, page: null }
+      }
       action={noopPick}
     />
   );
-  const signupEvent =
-    state === "no-signup-event" || state === "no-key-events" ? null : SAMPLE_SIGNUP_EVENT;
+  // Each event's detail panel, from the sample reports.
+  const detailReports = sampleReports(window, [
+    "event_days",
+    "event_pages",
+    "event_sources",
+    "event_extra",
+  ]);
+  const sampleDetails = Object.fromEntries(
+    Object.keys(reports.actions.data.current).map((name) => [
+      name,
+      {
+        ...eventDetail(name, {
+          actions: reports.actions.data,
+          days: detailReports.event_days.data,
+          pages: detailReports.event_pages.data,
+          sources: detailReports.event_sources.data,
+          extra: detailReports.event_extra.data,
+        }),
+        granularity: window.granularity,
+      },
+    ]),
+  );
   const previewNotes =
     state === "normal"
       ? [
@@ -286,7 +306,7 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
             signupEvent,
             saleEvent: SAMPLE_SALE_EVENT,
             salePage: null,
-            pro,
+            goals: true,
             search: pro ? searchData.insights.changed : null,
           },
         )}
@@ -300,19 +320,6 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
                 searchData.insightsWindow.current.end,
               )
             : null
-        }
-        footer={
-          pro || !signupEvent ? null : (
-            <p className="pb-2 text-xs text-muted-foreground">
-              Pro also shows what moved your signups and sales.{" "}
-              <Link
-                href="/ui-kit/settings?page=billing"
-                className="font-medium text-primary underline-offset-2 hover:underline"
-              >
-                See Pro
-              </Link>
-            </p>
-          )
         }
       />
     );
@@ -342,15 +349,28 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
                 : reports
         }
         signupEvent={signupEvent}
-        signupPicker={signupEvent ? <SignupChange picker={picker} /> : picker}
+        signupPicker={signupEvent ? <PickerChange picker={picker("signup")} /> : picker("signup")}
+        saleEvent={SAMPLE_SALE_EVENT}
+        salePicker={
+          <PickerChange
+            id="sale-change"
+            label="Change what counts as a sale"
+            picker={picker("sale")}
+          />
+        }
+        eventDetail={{ sample: sampleDetails }}
+        useAs={{ signup: noopPick, sale: noopPick }}
         comparisonGap={
           state === "no-history" ? "Not enough history to compare" : comparisonGap(window, null)
         }
         query={state === "normal" ? undefined : { state }}
-        historyLimit={
-          pro
-            ? null
-            : { firstDay: freeFirstDay(window.today), upgradeHref: "/ui-kit/settings?page=billing" }
+        status={
+          state === "pro" ? null : (
+            <TrialChip
+              daysLeft={state === "trial-ending" ? 2 : 12}
+              href="/ui-kit/settings?page=billing"
+            />
+          )
         }
         notes={previewNotes}
         notesPanel={
@@ -372,31 +392,11 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
             signupEvent={SAMPLE_SIGNUP_EVENT}
           />
         }
-        site={pro || state === "free-menu" ? <PreviewSwitcher pro={pro} range={range} /> : site}
+        site={state === "pro" ? <PreviewSwitcher pro range={range} /> : site}
         siteName="yoursite.com"
-        notices={
-          pro ? (
-            <EmailNotice turnOff={noop} dismiss={noop} />
-          ) : limited ? (
-            notices["free-history"]
-          ) : (
-            notices[state]
-          )
-        }
+        notices={state === "pro" ? <EmailNotice turnOff={noop} dismiss={noop} /> : notices[state]}
         footer={state === "normal" ? <ShareCard action={sampleShare} /> : null}
         ownerTips
-        extraMetrics={
-          pro
-            ? revenueMetrics({
-                view: sampleRevenue(window),
-                visitors: reports.totals.data.current.visitors,
-                comparable: true,
-                settingsHref: "/ui-kit/settings?state=pro&page=site#revenue",
-              })
-            : undefined
-        }
-        revenueByDay={pro ? proRevenue(window).byDay : undefined}
-        revenueCurrency={pro ? "EUR" : undefined}
         sales={
           pro ? (
             <SalesCard
@@ -448,8 +448,6 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
             <SearchConnect connect={noop} />
           ) : state === "search-error" ? (
             <SearchProblemCard problem="scope" connect={noop} settingsHref="/ui-kit/settings" />
-          ) : state === "normal" || state === "free-menu" || state === "free-history" ? (
-            <SearchTeaser href="/ui-kit/settings?page=site#search" />
           ) : null
         }
         dimmed={state === "revoked" || state === "no-access"}
@@ -476,16 +474,6 @@ function PreviewNav({ state, range }: { state: string; range: string }) {
       ))}
     </nav>
   );
-}
-
-/** The sample revenue's current period, for the bars. */
-function proRevenue(window: {
-  current: { start: string; end: string };
-  previous: { start: string; end: string };
-}) {
-  const view = sampleRevenue(window);
-  if (view.kind !== "ready") throw new Error("sample revenue is always ready");
-  return view.current;
 }
 
 /** The sample site at about 1/40 of its size, to see how the chart reads on a small site. */

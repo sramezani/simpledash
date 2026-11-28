@@ -8,7 +8,7 @@ import { settingsRoutes } from "./settings-routes";
 export type SettingsNavItem = {
   href: string;
   label: string;
-  icon: "profile" | "billing" | "email" | "site";
+  icon: "profile" | "billing" | "email" | "assistants" | "site";
   /** A site's address, for its icon. */
   domain?: string | null;
   /** A site's smaller line: its address and Google Analytics property number. */
@@ -24,7 +24,13 @@ export type SettingsNavSite = {
   detail?: string;
 };
 
-type Routes = { account: string; billing: string; email: string; site: (siteId: string) => string };
+type Routes = {
+  account: string;
+  billing: string;
+  email: string;
+  assistants: string;
+  site: (siteId: string) => string;
+};
 
 export function settingsNavGroups(
   sites: SettingsNavSite[],
@@ -36,6 +42,7 @@ export function settingsNavGroups(
       { href: routes.account, label: "Profile", icon: "profile" },
       { href: routes.billing, label: "Plan & billing", icon: "billing" },
       { href: routes.email, label: "Monday email", icon: "email" },
+      { href: routes.assistants, label: "AI assistants", icon: "assistants" },
     ],
   };
   if (sites.length === 0) return [account];

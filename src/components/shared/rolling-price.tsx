@@ -70,7 +70,7 @@ function parts(value: string) {
 
 /**
  * A price that rolls like an odometer when the switch moves between Monthly and
- * Yearly ("$9" ⇄ "$90"). Screen readers get the plain value that is showing.
+ * Yearly ("$4.90" ⇄ "$49"). Screen readers get the plain value that is showing.
  */
 export function RollingPrice({
   month,
@@ -118,7 +118,23 @@ export function RollingPrice({
               </Grow>
             );
           }
-          return <Swap key={i} month={m === " " ? "" : m} year={y === " " || !y ? "" : y} />;
+          // A character only one of the two has ("." in "$4.90" ⇄ "$49") grows in or out,
+          // so it leaves no gap.
+          if (y === " " || !y) {
+            return (
+              <Grow key={i} show="month">
+                {m}
+              </Grow>
+            );
+          }
+          if (m === " ") {
+            return (
+              <Grow key={i} show="year">
+                {y}
+              </Grow>
+            );
+          }
+          return <Swap key={i} month={m} year={y} />;
         })}
         {a.suffix === b.suffix ? a.suffix : <Swap month={a.suffix} year={b.suffix} />}
       </span>

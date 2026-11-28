@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AskAssistant } from "@/components/marketing/ask-assistant";
 import { DemoFrame } from "@/components/marketing/demo-frame";
 import { Faq } from "@/components/marketing/faq";
 import { Hero } from "@/components/marketing/hero";
@@ -36,6 +37,7 @@ export default function HomePage() {
         </section>
         <WorksWith />
         <HowItWorks />
+        <AskAssistant />
         <Pricing />
         <Faq />
       </main>

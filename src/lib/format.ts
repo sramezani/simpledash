@@ -109,7 +109,7 @@ export function formatDayRange(start: string, end: string): string {
   return `${formatDay(start, !sameYear)} – ${formatDay(end, !sameYear)}`;
 }
 
-/** Our prices, in whole dollars: 9 → "$9", 90 → "$90" (src/config/plans.ts). */
+/** Our prices: 49 → "$49", 4.9 → "$4.90" (src/config/plans.ts). */
 export function formatPrice(amount: number, currency: string = planCurrency): string {
   return new Intl.NumberFormat(LOCALE, {
     style: "currency",

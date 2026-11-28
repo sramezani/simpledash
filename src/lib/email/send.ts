@@ -11,8 +11,11 @@ export type OutgoingEmail = {
   subject: string;
   html: string;
   text: string;
-  /** One-click unsubscribe URL (List-Unsubscribe, as Gmail and Yahoo require). */
-  unsubscribeUrl: string;
+  /**
+   * One-click unsubscribe URL (List-Unsubscribe, as Gmail and Yahoo require for the Monday
+   * email). Left out for account emails, such as the trial's.
+   */
+  unsubscribeUrl?: string;
 };
 
 /** Sends up to 100 emails in one Resend batch call. Returns the message IDs, in order. */
@@ -26,10 +29,14 @@ export async function sendBatch(emails: OutgoingEmail[]): Promise<string[]> {
       subject: e.subject,
       html: e.html,
       text: e.text,
-      headers: {
-        "List-Unsubscribe": `<${e.unsubscribeUrl}>`,
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-      },
+      ...(e.unsubscribeUrl
+        ? {
+            headers: {
+              "List-Unsubscribe": `<${e.unsubscribeUrl}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            },
+          }
+        : {}),
     })),
   );
   if (error) throw new Error(`Resend: ${error.message}`);

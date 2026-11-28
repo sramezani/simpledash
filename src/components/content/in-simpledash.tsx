@@ -2,11 +2,11 @@ import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/shared/logo";
-import { plans } from "@/config/plans";
+import { TRIAL_DAYS } from "@/config/plans";
 
 /**
  * The one product block of a guide (docs/CONTENT-PLAN.md section 4.4, rule 6): what the same
- * thing looks like in SimpleDash, then "Start free" (or "Open dashboard" when this browser is
+ * thing looks like in SimpleDash, then "Try it free" (or "Open dashboard" when this browser is
  * signed in, by the `signed-in:` variant) and the live demo.
  */
 export function InSimpleDash({
@@ -30,7 +30,7 @@ export function InSimpleDash({
           href="/dashboard"
           className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-opacity duration-150 hover:opacity-90 pointer-coarse:h-11"
         >
-          <span className="signed-in:hidden">Start free with Google Analytics</span>
+          <span className="signed-in:hidden">Try it free for {TRIAL_DAYS} days</span>
           <span className="hidden signed-in:inline">Open my dashboard</span>
           <ArrowRightIcon className="size-4" aria-hidden="true" />
         </Link>
@@ -41,7 +41,7 @@ export function InSimpleDash({
           See the live demo
         </Link>
         <span className="text-xs text-muted-foreground signed-in:hidden">
-          {plans.free.name}, no card, read-only access
+          No card, read-only access
         </span>
       </div>
     </aside>

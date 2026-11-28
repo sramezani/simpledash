@@ -1,6 +1,6 @@
 import {
   ChartNoAxesColumnIcon,
-  CreditCardIcon,
+  MessagesSquareIcon,
   EyeOffIcon,
   LockIcon,
   SearchIcon,
@@ -18,7 +18,8 @@ import { Container } from "@/components/shared/container";
 const tools = [
   { icon: ChartNoAxesColumnIcon, name: "Google Analytics 4", tone: "text-chart-3" },
   { icon: SearchIcon, name: "Google Search Console", tone: "text-chart-1" },
-  { icon: CreditCardIcon, name: "Stripe", tone: "text-primary" },
+  // As an MCP connector (docs/SPEC.md section 32): plain names, no logos.
+  { icon: MessagesSquareIcon, name: "Claude and ChatGPT", tone: "text-primary" },
 ];
 
 const facts = [

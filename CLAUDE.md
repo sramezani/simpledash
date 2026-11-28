@@ -1,6 +1,6 @@
 # SimpleDash: brief for Claude Code
 
-SimpleDash (simpledash.app) turns the Google Analytics 4 data a founder already has into one simple dashboard page, a Monday email and an optional public stats page. It has no tracking script of its own. It is built for indie hackers and small SaaS or content sites that already run GA4. There are two plans: **Free** (all your sites, the last 30 days, public pages; no card, no time limit) and **Pro** at $9 a month or $90 a year (12 months and any dates, the Monday email, Google search insights, revenue from Stripe). Neither plan limits the number of sites. There is no trial. The code is open source under the AGPL-3.0.
+SimpleDash (simpledash.app) turns the Google Analytics 4 data a founder already has into one simple dashboard page, a Monday email and an optional public stats page, and lets AI assistants such as Claude and ChatGPT answer questions about it through one link (`/mcp`). It has no tracking script of its own. It is built for indie hackers and small SaaS or content sites that already run GA4. There is **one plan** with everything (all your sites, 12 months and any dates, every event, the Monday email, Google search insights, public pages, the assistants link) at $4.90 a month or $49 a year, with a **30-day free trial** that needs no card and starts at sign-up. When the trial ends unpaid, everything pauses and nothing is deleted. There are no site limits and no Free plan. The code is open source under the AGPL-3.0.
 
 - **What and why:** `docs/ROADMAP.md`. This is Siamak's brief; don't edit it.
 - **How:** `docs/SPEC.md`. Update the spec before building something differently, and log the change in `docs/DECISIONS.md`.
@@ -26,6 +26,7 @@ These are not up for debate. Anything that would break one goes to Siamak first.
    - encrypted Google tokens
    - chart notes and public-page settings
    - short-lived report caches
+   - AI assistant connections (consent and short-lived tokens) and a daily count of their calls, never what they ask
 
    Never store raw visitor-level data.
 4. **Simple beats complete.** One page, plain words, no GA jargon.
@@ -44,7 +45,8 @@ These are not up for debate. Anything that would break one goes to Siamak first.
 | Charts | shadcn/ui charts (Recharts) in the dashboard only. Server-rendered SVG on landing and public pages |
 | Live globe | MapLibre GL JS (globe projection) with self-hosted Natural Earth map data, loaded only when the live view opens |
 | Database | Postgres 17 in a container on the server, through Drizzle ORM and postgres.js. Local Postgres in Docker (or Supabase, for now) for development |
-| Auth | Better Auth with Google sign-in and read-only Analytics consent. Tokens are encrypted |
+| Auth | Better Auth with Google sign-in and read-only Analytics consent. Tokens are encrypted. Also the OAuth 2.1 server AI assistants sign in through (`@better-auth/mcp`, `@better-auth/cimd`) |
+| AI assistants | A remote MCP server at `/mcp` (`@modelcontextprotocol/server`, Streamable HTTP, stateless) with read-only tools (`docs/mcp.md`) |
 | Google APIs | `@google-analytics/data` and `@google-analytics/admin` (v1beta) |
 | Email | Resend with React Email |
 | Payments | Stripe Checkout, Customer Portal and webhooks, with Managed Payments (Stripe is the merchant of record) |
@@ -74,7 +76,7 @@ deploy/setup.sh user@ip   # Siamak only: set up (or, with --from, move to) the p
 
 ## Conventions
 
-- **Google Analytics:** only `src/lib/ga4/` calls GA4, and only `src/lib/search-console/` calls Search Console. Pages, the email and jobs use their typed functions. Components never call Google directly.
+- **Google Analytics:** only `src/lib/ga4/` calls GA4, and only `src/lib/search-console/` calls Search Console. Pages, the email, jobs and the MCP tools (`src/lib/mcp/`) use their typed functions, through the report cache. Components never call Google directly, and no MCP tool exposes a raw report or a free-form query.
 - **Access checks:** every signed-in page, route handler and server action starts with `requireUser()` or `requireSite()`. Never trust a property ID sent from the browser.
 - **Env vars:** read them only through `src/lib/env.ts` (checked with Zod at startup).
 - **Components:** use server components by default. Use client components only for interaction: date switch, chart tooltips, globe and forms.
@@ -100,12 +102,13 @@ deploy/setup.sh user@ip   # Siamak only: set up (or, with --from, move to) the p
 | Visitors | `activeUsers` |
 | Page views | `screenPageViews` |
 | Avg. time | `userEngagementDuration` ÷ `activeUsers` |
-| Signups | `eventCount` of the key event the user chose |
+| Signups | `eventCount` of the event the user chose (any event, key event or not) |
+| Sales | `eventCount` of the chosen sale event, or `screenPageViews` of the thank-you page |
 | Sources / Channels | `sessionSource` / `sessionDefaultChannelGroup` |
 | Pages / Landing pages | `pagePath` / `landingPage` |
 | Countries | `country`, `countryId` |
 | Devices | `deviceCategory` |
-| Actions | `eventCount` by `eventName` |
+| Actions | `eventCount` and `activeUsers` by `eventName` (plain names in `src/config/events.ts`) |
 | Right now | Realtime `activeUsers` (last 30 minutes) |
 | Clicks / Seen (Google search card) | Search Console `clicks` / `impressions` |
 | Click rate / Position | Search Console `ctr` / `position` (average position) |

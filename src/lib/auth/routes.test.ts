@@ -7,6 +7,18 @@ describe("isPublicAuthPath", () => {
     expect(isPublicAuthPath("/api/auth/callback/google/")).toBe(true);
   });
 
+  it("lets AI assistants reach the OAuth endpoints they call themselves", () => {
+    for (const path of [
+      "/api/auth/oauth2/authorize",
+      "/api/auth/oauth2/token",
+      "/api/auth/oauth2/register",
+      "/api/auth/oauth2/revoke",
+      "/api/auth/jwks",
+    ]) {
+      expect(isPublicAuthPath(path), path).toBe(true);
+    }
+  });
+
   it("blocks endpoints that would hand tokens or accounts to the browser", () => {
     for (const path of [
       "/api/auth/get-access-token",
@@ -17,6 +29,12 @@ describe("isPublicAuthPath", () => {
       "/api/auth/sign-in/social",
       "/api/auth/delete-user",
       "/api/auth/callback/github",
+      // Consent and the consent list run on the server only.
+      "/api/auth/oauth2/consent",
+      "/api/auth/oauth2/get-consents",
+      "/api/auth/oauth2/delete-consent",
+      "/api/auth/oauth2/public-client",
+      "/api/auth/oauth2/get-clients",
     ]) {
       expect(isPublicAuthPath(path), path).toBe(false);
     }

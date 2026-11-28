@@ -1,21 +1,44 @@
 import "server-only";
-import { and, count, eq, gte, inArray, isNull, not, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  count,
+  countDistinct,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNull,
+  not,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { PAID_STATUSES } from "@/lib/billing/plan";
 import { db } from "@/lib/db/client";
-import { billing, publicPage, site, user, userSettings } from "@/lib/db/schema";
+import {
+  billing,
+  mcpDay,
+  oauthConsent,
+  publicPage,
+  site,
+  user,
+  userSettings,
+} from "@/lib/db/schema";
 
 const DAY = 24 * 60 * 60 * 1000;
 
 export type Usage = {
   signups: { total: number; last7: number; last30: number };
   sites: { connected: number; needsReconnect: number };
-  /** Accounts per plan. `otherPaid`: paying without a known interval. */
-  plans: { free: number; proMonthly: number; proYearly: number; otherPaid: number };
-  /** Paying ÷ all accounts: the share on Pro. Null with no accounts. */
-  freeToPaid: number | null;
+  /** Accounts by state. `otherPaid`: paying without a known interval. */
+  plans: { trial: number; ended: number; monthly: number; yearly: number; otherPaid: number };
+  /** Paying ÷ all accounts. Null with no accounts. */
+  paidShare: number | null;
   publicPages: number;
-  /** Pro accounts with the Monday email on (Free doesn't get it). */
+  /** Accounts with the Monday email on that still get it (on the trial or paying). */
   weeklyEmail: number;
+  /** AI assistants (MCP): accounts with one connected, and who asked in the last 7 days. */
+  assistants: { connectedAccounts: number; activeAccounts7: number; calls7: number };
 };
 
 /**
@@ -29,7 +52,9 @@ const countWhere = (condition: SQL | undefined) =>
 export async function getUsage(now: Date = new Date()): Promise<Usage> {
   const paid = inArray(billing.status, [...PAID_STATUSES]);
   const unpaid = or(isNull(billing.status), not(paid));
-  const [[users], [sites], [plans], [pages], [emails]] = await Promise.all([
+  const inTrial = gt(billing.trialEndsAt, now);
+  const weekAgo = new Date(now.getTime() - 7 * DAY).toISOString().slice(0, 10);
+  const [[users], [sites], [plans], [pages], [emails], [connected], [asked]] = await Promise.all([
     db
       .select({
         total: count(),
@@ -46,9 +71,10 @@ export async function getUsage(now: Date = new Date()): Promise<Usage> {
       .where(eq(site.isActive, true)),
     db
       .select({
-        free: countWhere(unpaid),
-        proMonthly: countWhere(and(paid, eq(billing.planInterval, "month"))),
-        proYearly: countWhere(and(paid, eq(billing.planInterval, "year"))),
+        trial: countWhere(and(unpaid, inTrial)),
+        ended: countWhere(and(unpaid, not(inTrial))),
+        monthly: countWhere(and(paid, eq(billing.planInterval, "month"))),
+        yearly: countWhere(and(paid, eq(billing.planInterval, "year"))),
         otherPaid: countWhere(and(paid, isNull(billing.planInterval))),
       })
       .from(billing),
@@ -57,16 +83,30 @@ export async function getUsage(now: Date = new Date()): Promise<Usage> {
       .select({ value: count() })
       .from(userSettings)
       .innerJoin(billing, eq(billing.userId, userSettings.userId))
-      .where(and(eq(userSettings.weeklyEmail, true), paid)),
+      .where(and(eq(userSettings.weeklyEmail, true), or(paid, inTrial))),
+    db.select({ value: countDistinct(oauthConsent.userId) }).from(oauthConsent),
+    db
+      .select({
+        accounts: countDistinct(mcpDay.userId),
+        calls: sql<number>`coalesce(sum(${mcpDay.calls}), 0)`.mapWith(Number),
+      })
+      .from(mcpDay)
+      .where(gte(mcpDay.day, weekAgo)),
   ]);
-  const p = plans ?? { free: 0, proMonthly: 0, proYearly: 0, otherPaid: 0 };
-  const paying = p.proMonthly + p.proYearly + p.otherPaid;
+  const p = plans ?? { trial: 0, ended: 0, monthly: 0, yearly: 0, otherPaid: 0 };
+  const paying = p.monthly + p.yearly + p.otherPaid;
+  const all = paying + p.trial + p.ended;
   return {
     signups: users ?? { total: 0, last7: 0, last30: 0 },
     sites: sites ?? { connected: 0, needsReconnect: 0 },
     plans: p,
-    freeToPaid: paying + p.free > 0 ? paying / (paying + p.free) : null,
+    paidShare: all > 0 ? paying / all : null,
     publicPages: pages?.value ?? 0,
     weeklyEmail: emails?.value ?? 0,
+    assistants: {
+      connectedAccounts: connected?.value ?? 0,
+      activeAccounts7: asked?.accounts ?? 0,
+      calls7: asked?.calls ?? 0,
+    },
   };
 }

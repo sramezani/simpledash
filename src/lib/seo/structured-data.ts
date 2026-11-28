@@ -1,12 +1,11 @@
-import { currency, plans, taxIncluded } from "@/config/plans";
+import { currency, plan, taxIncluded } from "@/config/plans";
 import { brand } from "@/config/theme";
 
 /**
  * SoftwareApplication JSON-LD for the landing page (docs/SPEC.md section 17).
- * Offers come from plans.ts: Free, and Pro monthly and yearly.
+ * Offers come from plans.ts: the plan monthly and yearly, after a free trial.
  */
 export function softwareApplication(appUrl: string) {
-  const { free, pro } = plans;
   const offer = (price: number, name: string, unitCode?: "MON" | "ANN") => ({
     "@type": "Offer",
     name,
@@ -35,15 +34,14 @@ export function softwareApplication(appUrl: string) {
     applicationCategory: "BusinessApplication",
     applicationSubCategory: "Google Analytics 4 dashboard",
     operatingSystem: "Web",
-    isAccessibleForFree: true,
+    isAccessibleForFree: false,
     license: "https://www.gnu.org/licenses/agpl-3.0.html",
     sameAs: [...brand.profiles],
     publisher: organization(appUrl),
     creator: { "@type": "Person", name: brand.makerName, url: brand.makerUrl },
     offers: [
-      offer(0, free.name),
-      offer(pro.prices.month, `${pro.name}, monthly`, "MON"),
-      offer(pro.prices.year, `${pro.name}, yearly`, "ANN"),
+      offer(plan.prices.month, `${plan.name}, monthly`, "MON"),
+      offer(plan.prices.year, `${plan.name}, yearly`, "ANN"),
     ],
   };
 }

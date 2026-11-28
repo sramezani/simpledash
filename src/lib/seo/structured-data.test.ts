@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import { breadcrumbList, contentArticle, jsonLd, softwareApplication } from "./structured-data";
 
 describe("softwareApplication", () => {
-  it("lists Free and Pro's prices from plans.ts, in dollars", () => {
+  it("lists the plan's prices from plans.ts, in dollars", () => {
     const data = softwareApplication("https://simpledash.app");
     expect(data["@type"]).toBe("SoftwareApplication");
     expect(data.applicationCategory).toBe("BusinessApplication");
     expect(
       data.offers.map((o) => [o.name, o.price, o.priceSpecification?.unitCode ?? null]),
     ).toEqual([
-      ["Free", "0", null],
-      ["Pro, monthly", "9", "MON"],
-      ["Pro, yearly", "90", "ANN"],
+      ["SimpleDash, monthly", "4.9", "MON"],
+      ["SimpleDash, yearly", "49", "ANN"],
     ]);
+    expect(data.isAccessibleForFree).toBe(false);
     expect(data.offers.every((o) => o.priceCurrency === "USD")).toBe(true);
   });
 
@@ -34,7 +34,7 @@ describe("contentArticle", () => {
       appUrl: "https://simpledash.app",
       url: "/docs/plans",
       title: "Plans",
-      description: "Free and Pro.",
+      description: "Price and trial.",
       updated: "2026-10-15",
       technical: true,
     });

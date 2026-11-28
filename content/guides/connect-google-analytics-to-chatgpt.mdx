@@ -1,0 +1,55 @@
+---
+title: "How to connect Google Analytics to ChatGPT"
+menuTitle: "GA4 in ChatGPT"
+seoTitle: "How to connect Google Analytics 4 to ChatGPT"
+description: "Add a Google Analytics connector to ChatGPT as a custom MCP server, sign in once, and ask about your visitors, sources and signups in a chat."
+updated: 2026-11-28
+---
+
+To ask ChatGPT about your Google Analytics 4, add a connector for it as a custom MCP server. On chatgpt.com, open **Plugins**, choose **+**, then **Add custom MCP server**, paste the server's address and choose OAuth. Then mention it in a chat with `@`.
+
+## Add it
+
+<Steps>
+<Step>
+
+On chatgpt.com, open **Plugins**, choose **+**, then **Add custom MCP server**. Custom servers are added on the web; your workspace's settings may limit them.
+
+</Step>
+<Step>
+
+Name it, and paste the connector's address as the **Server URL**. For SimpleDash it's `https://simpledash.app/mcp`.
+
+</Step>
+<Step>
+
+Under authentication, choose **OAuth**. Confirm, then **Create as a plugin** and install it.
+
+</Step>
+<Step>
+
+Sign in when it asks: for SimpleDash, the Google account that has your GA4, then **Allow**.
+
+</Step>
+</Steps>
+
+Then ask in a chat, for example "@SimpleDash how did my site do last week?"
+
+## Can't I use Google's own server?
+
+Google's Analytics MCP server runs on your computer and needs a Google Cloud project and command-line setup. ChatGPT connects to servers on the web, so it needs a hosted address. [Local or hosted](/guides/google-analytics-mcp-server) explains the difference.
+
+<InSimpleDash title="Your GA4 in ChatGPT, with one link">
+  SimpleDash gives ChatGPT the same plain-words numbers as your dashboard: visitors, sources, pages,
+  events, signups and Google searches, for every site, read-only. [Connect an AI
+  assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [How to connect Google Analytics to Claude](/guides/connect-google-analytics-to-claude)
+- [Google Analytics MCP server: local or hosted](/guides/google-analytics-mcp-server)
+
+## Sources
+
+- OpenAI: [Add a custom MCP server](https://developers.openai.com/api/docs/guides/developer-mode)

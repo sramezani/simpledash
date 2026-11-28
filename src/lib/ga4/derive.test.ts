@@ -50,3 +50,27 @@ describe("deriveStats", () => {
     expect(deriveStats(null, null, null, true)).toBeNull();
   });
 });
+
+describe("the Sales number", () => {
+  it("counts the sale event, or the thank-you page's views, and never a fake zero", () => {
+    const withEvent = deriveStats(
+      totals,
+      { current: { purchase: 6 }, previous: { purchase: 4 } },
+      null,
+      true,
+      { event: "purchase", page: null, pageTotal: null },
+    )!;
+    expect(withEvent.sales).toEqual({ value: 6, change: 50 });
+    const withPage = deriveStats(totals, null, null, true, {
+      event: null,
+      page: "/thanks",
+      pageTotal: { current: 9, previous: 0 },
+    })!;
+    expect(withPage.sales).toEqual({ value: 9, change: null });
+    expect(deriveStats(totals, actions, null, true)!.sales).toBeNull();
+    expect(
+      deriveStats(totals, null, null, true, { event: null, page: "/thanks", pageTotal: null })!
+        .sales,
+    ).toEqual({ value: null, change: null });
+  });
+});

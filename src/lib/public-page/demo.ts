@@ -34,7 +34,6 @@ export async function getDemoView(
     comparisonGap: comparisonGap(window, null),
     customLimited: false,
     poweredBy: true,
-    fullHistory: true,
   };
   return { view: sampleView, sample: true };
 }

@@ -8,7 +8,7 @@ import { LiveButton } from "@/components/globe/live-button";
 import { PublicView } from "@/components/public-page/public-view";
 import { Container } from "@/components/shared/container";
 import { demo } from "@/config/demo";
-import { plans } from "@/config/plans";
+import { TRIAL_DAYS } from "@/config/plans";
 import { brand } from "@/config/theme";
 import { parseRange } from "@/lib/ga4/ranges";
 import { sampleLive } from "@/lib/ga4/sample/sample";
@@ -77,7 +77,7 @@ function DemoBanner() {
           href="/signin"
           className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 pointer-coarse:h-11"
         >
-          Get yours, {plans.free.name.toLowerCase()}
+          Get yours, {TRIAL_DAYS} days free
           <ArrowRightIcon className="size-4" aria-hidden="true" />
         </Link>
       </Container>

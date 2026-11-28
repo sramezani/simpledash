@@ -16,7 +16,7 @@ import {
 } from "./code-facts";
 import { ImageSlot } from "./image-slot";
 import { InSimpleDash } from "./in-simpledash";
-import { FreeDays, MonthsFree, PlanFeatures, Price } from "./plan-facts";
+import { MonthsFree, PlanFeatures, Price, TrialDays } from "./plan-facts";
 
 /** Every component a content page may use (docs/SPEC.md section 30). */
 export function getMDXComponents(components?: MDXComponents) {
@@ -33,7 +33,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Tabs,
     ImageSlot,
     InSimpleDash,
-    FreeDays,
+    TrialDays,
     Freshness,
     LiveEarly,
     LiveRefresh,

@@ -1,0 +1,57 @@
+---
+title: "Ask Claude or ChatGPT about your numbers"
+menuTitle: "AI assistants"
+description: "Paste one link into Claude, ChatGPT, Claude Code, Codex or Cursor and ask about your Google Analytics and Search Console. Read-only, for every site."
+updated: 2026-11-28
+---
+
+SimpleDash works as a connector for AI assistants (an MCP server). Paste **simpledash.app/mcp** into Claude, ChatGPT, Claude Code, Codex or Cursor, sign in once, and ask about your sites in the chat you already use: "How did my sites do last week?", "Which sources brought signups this month?", "Is /pricing in Google?". The assistant gets the same numbers as your dashboard, and it can't change anything.
+
+## Connect your assistant
+
+Your link is in Settings → **AI assistants**, with the steps for each app.
+
+- **Claude**: **Customize → Connectors**, then **+ Add** → **Add custom connector**. Name it SimpleDash, paste the link, then **Continue** and **Add**. Claude's free plan allows one custom connector.
+- **ChatGPT** (on the web): open **Plugins**, choose **+** → **Add custom MCP server**, paste the link as the **Server URL**, choose **OAuth**, then **Create as a plugin**.
+- **Claude Code**: `claude mcp add --transport http simpledash https://simpledash.app/mcp`, then `/mcp` to sign in.
+- **Codex**: `codex mcp add simpledash --url https://simpledash.app/mcp`, then `codex mcp login simpledash`.
+- **Cursor**: add `"simpledash": { "url": "https://simpledash.app/mcp" }` under `mcpServers` in `~/.cursor/mcp.json`.
+
+The first time, SimpleDash asks you to sign in with Google (the same account as your dashboard) and then shows one question: may this assistant read your SimpleDash numbers? Choose **Allow**.
+
+## What it can answer
+
+| Ask about | The assistant uses |
+| --- | --- |
+| Your sites | `list_sites` |
+| Visitors, page views, average time, signups and sales, with the change | `get_overview` |
+| Where visitors came from, AI assistants included | `get_sources` |
+| Top pages and landing pages | `get_pages` |
+| Countries, cities, devices, browsers | `get_audience` |
+| Every event, in plain words, and one event's detail | `get_actions` |
+| Which sources and pages moved a number | `what_changed` |
+| Where the people behind signups and sales first found you | `what_brings_customers` |
+| Google searches: clicks, searches close to page 1, pages seen but not clicked | `get_google_search` |
+| Whether one page is in Google's index | `check_page_in_google` |
+
+Each answer covers the period you ask for (today, yesterday, 7 or 30 days, 12 months, or any dates), compared with the period before, in your site's time zone. There's also a ready prompt, **How did my sites do last week?**, where your assistant offers prompts.
+
+## What it can't do
+
+- **Change anything.** The access is read-only, in SimpleDash and in Google.
+- **Guess why.** Like the dashboard, it says what changed, with the numbers. The assistant is told never to guess the reason.
+- **Read raw Google Analytics.** It answers from the same short summaries as your dashboard. That keeps it fast and keeps Google's hourly limit for your dashboard.
+
+An assistant can ask up to 120 questions an hour, and up to 20 new custom date ranges an hour. Page checks in Google are limited to 50 a day.
+
+## Disconnect
+
+Settings → **AI assistants** lists the connected assistants. **Disconnect** cuts one off at once, even mid-chat.
+
+When your [free trial](/docs/plans) ends without a subscription, connected assistants get a short note instead of numbers until you subscribe.
+
+## Related
+
+- [How to connect Google Analytics to Claude](/guides/connect-google-analytics-to-claude)
+- [How to connect Google Analytics to ChatGPT](/guides/connect-google-analytics-to-chatgpt)
+- [Data and security](/docs/data-and-security)

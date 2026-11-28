@@ -2,30 +2,30 @@
 title: SimpleDash vs DataFast
 menuTitle: "vs DataFast"
 seoTitle: "SimpleDash vs DataFast: analytics for founders compared"
-description: DataFast is founder-focused analytics with its own script and revenue attribution; SimpleDash reads your GA4 and adds Stripe revenue on Pro. How they differ.
-updated: 2026-10-22
+description: DataFast is founder analytics with its own script and revenue attribution; SimpleDash reads your GA4 and shows which sources bring customers.
+updated: 2026-11-28
 ---
 
-**DataFast** is analytics built for founders, with its own tracking script and a focus on which channels bring revenue. **SimpleDash** reads the Google Analytics 4 data you already have, and on Pro adds Stripe revenue, MRR, and sales by first and last visit from GA4. DataFast replaces your tracking; SimpleDash keeps GA4.
+**DataFast** is analytics built for founders, with its own tracking script and a focus on which channels bring revenue. **SimpleDash** reads the Google Analytics 4 data you already have, and shows which sources bring customers: signups and sales by first and last visit, as GA4 recorded them. DataFast replaces your tracking; SimpleDash keeps GA4.
 
 ## Side by side
 
-|                                 | DataFast                                     | SimpleDash                                                                               |
-| ------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Tracking                        | Its own script                               | None: reads your GA4                                                                     |
-| Your existing GA4 history       | Not read                                     | Read directly                                                                            |
-| Revenue                         | Revenue attribution to visitors and channels | Stripe revenue, MRR and new customers, plus sales by first and last visit from GA4 (Pro) |
-| Live visitors                   | Yes                                          | Live count and live globe                                                                |
-| Public stats page               | Check DataFast's site                        | Yes                                                                                      |
-| Search Console on the same page | Check DataFast's site                        | Yes (Pro)                                                                                |
-| Open source                     | No                                           | Yes (AGPL-3.0)                                                                           |
-| Free plan                       | Check DataFast's site                        | Yes, all your sites                                                                      |
+|                                 | DataFast                                     | SimpleDash                                                     |
+| ------------------------------- | -------------------------------------------- | -------------------------------------------------------------- |
+| Tracking                        | Its own script                               | None: reads your GA4                                           |
+| Your existing GA4 history       | Not read                                     | Read directly                                                  |
+| Revenue                         | Revenue attribution to visitors and channels | Sales by first and last visit, with GA4's own purchase revenue |
+| Live visitors                   | Yes                                          | Live count and live globe                                      |
+| Public stats page               | Check DataFast's site                        | Yes                                                            |
+| Search Console on the same page | Check DataFast's site                        | Yes                                                            |
+| Open source                     | No                                           | Yes (AGPL-3.0)                                                 |
+| Free trial                      | Check DataFast's site                        | <TrialDays /> days, no card                                    |
 
 Check [DataFast's site](https://datafa.st) for its current plans and features.
 
 ## How revenue differs
 
-DataFast connects payments to individual visitors through its own script, so it can say which channel a payment came from. SimpleDash never tracks individual visitors: it shows Stripe's totals as they are, and sales by source (where buyers first came from, and the visit they bought on) only where GA4 itself recorded them. Nothing is matched or estimated, so some sales stay unattributed rather than guessed.
+DataFast connects payments to individual visitors through its own script, so it can say which channel a payment came from. SimpleDash never tracks individual visitors: it shows sales by source (where buyers first came from, and the visit they bought on) only where GA4 itself recorded them. Nothing is matched or estimated, so some sales stay unattributed rather than guessed.
 
 ## Choose DataFast if
 
@@ -33,11 +33,11 @@ you're happy to add a new tracking script and want revenue tied to visitors and 
 
 ## Choose SimpleDash if
 
-you want to keep GA4, add nothing to your site, and see exact Stripe totals next to your traffic.
+you want to keep GA4, add nothing to your site, and see which sources bring customers from the sales GA4 already records.
 
 <InSimpleDash>
-  Free covers all your GA4 sites. With Pro, connect Stripe with a read-only key for revenue, MRR and
-  new customers next to your visitors.
+  <TrialDays /> days free, for all your GA4 sites. Pick your `purchase` event or thank-you page and
+  **What brings customers** shows where your buyers first found you and the visit they bought on.
 </InSimpleDash>
 
 ## Related

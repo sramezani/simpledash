@@ -39,16 +39,16 @@ export const brand = {
    * The landing page's <title> after "SimpleDash: ", with the words people search for
    * (docs/KEYWORD-RESEARCH.md section 4). The headline is for people, this is for search.
    */
-  title: "Simple GA4 Dashboard, Free for All Your Sites",
+  title: "Simple GA4 Dashboard for All Your Sites",
   /** The landing page's subheadline. */
   description:
-    "A simple GA4 dashboard for all your sites. See visitors, where they came from, top pages and signups on one page. No tracking script, nothing to build. Free.",
+    "A simple GA4 dashboard for all your sites. See visitors, where they came from, top pages and signups on one page. No tracking script, nothing to build. 30 days free.",
   /**
    * One "X is a Y" sentence that search results and AI assistants can quote: the meta
    * description and the structured data. Same words as the definition in llms.txt.
    */
   summary:
-    "SimpleDash is a simple dashboard for Google Analytics 4 (GA4). Sign in with Google and see visitors, sources, top pages and signups on one page. Free.",
+    "SimpleDash is a simple dashboard for Google Analytics 4 (GA4). Sign in with Google and see visitors, sources, top pages and signups on one page. 30 days free.",
   /** Other names people use for us, for structured data. */
   alternateName: "SimpleDash GA4 dashboard",
   url: "https://simpledash.app",
@@ -265,7 +265,6 @@ export const uiPairs: ReadonlyArray<readonly [ColorToken, ColorToken]> = [
   ["chart-2", "card"],
   // Searches with the site's name, next to chart-1 in the Google search card.
   ["chart-3", "card"],
-  // Revenue bars under the visitors line (Pro).
   ["chart-4", "card"],
   // The footer's bars, its focus ring and its live dot, on the band.
   ["footer-accent", "footer"],

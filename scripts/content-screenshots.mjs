@@ -187,12 +187,12 @@ const SHOTS = {
     );
     await sleep(800);
     await evaluate(
-      `(() => { const sel = document.querySelector('[popover]:popover-open select'); if (sel && [...sel.options].some(o => o.value === 'sign_up')) { sel.value = 'sign_up'; sel.dispatchEvent(new Event('change', { bubbles: true })); } })()`,
+      `(() => { document.querySelector('[popover]:popover-open input[type=radio][value="sign_up"]')?.click(); })()`,
     );
     await sleep(300);
     await shot(
       "signups-picker",
-      `${H} const panel = document.querySelector('[popover]:popover-open'); const trigger = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Choose your signup event')); const label = [...document.querySelectorAll('main span, main p, main dt, main div')].find(e => e.children.length === 0 && e.textContent.trim() === 'Signups'); const u = union([label, trigger, panel], 24); return { ...u, y: u.y - 16, h: u.h + 16 };`,
+      `${H} const panel = document.querySelector('[popover]:popover-open'); const trigger = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Choose your signup event')); let tile = trigger; while (tile && !tile.textContent.trim().startsWith('Signups')) tile = tile.parentElement; const u = union([tile, panel], 24); return { ...u, y: u.y - 16, h: u.h + 16 };`,
     );
   },
   async "site-menu"() {

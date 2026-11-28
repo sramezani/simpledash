@@ -1,0 +1,77 @@
+---
+title: "How to connect Google Analytics to Claude"
+menuTitle: "GA4 in Claude"
+seoTitle: "How to connect Google Analytics 4 to Claude"
+description: "Two ways to ask Claude about your Google Analytics 4: Google's own MCP server, which runs on your computer, or a hosted connector you add with one link."
+updated: 2026-11-28
+---
+
+To ask Claude about your Google Analytics 4, connect it through MCP, the way Claude talks to other tools. You can run Google's own Analytics MCP server on your computer, which needs a Google Cloud project, or add a hosted connector such as SimpleDash with one link in **Customize → Connectors**.
+
+## Two ways
+
+|               | Google's Analytics MCP server                      | A hosted connector (SimpleDash)                    |
+| ------------- | -------------------------------------------------- | -------------------------------------------------- |
+| Runs          | On your computer (Python)                          | On the web: nothing to install                     |
+| Setup         | Google Cloud project, two APIs, gcloud credentials | Paste one link, sign in with Google                |
+| Works in      | Claude Desktop, Claude Code, Gemini, Cursor        | Claude on the web, desktop and mobile, Claude Code |
+| What it reads | Raw GA4 reports                                    | Plain-words summaries, Search Console too          |
+| Cost          | Free                                               | Part of a SimpleDash subscription                  |
+
+## With Google's Analytics MCP server
+
+Google's server is open source and read-only by default. In short:
+
+1. Install Python 3.10 or newer and `pipx`.
+2. Create or pick a Google Cloud project and enable the **Google Analytics Admin API** and **Google Analytics Data API**.
+3. Sign in for Application Default Credentials: `gcloud auth application-default login` with the `analytics.readonly` scope.
+4. Add the server to Claude Code with `claude mcp add analytics-mcp`, passing `GOOGLE_APPLICATION_CREDENTIALS` and `GOOGLE_CLOUD_PROJECT`, and `pipx run analytics-mcp` as the command. Claude Desktop takes the same in its config file.
+
+Google's page has the exact commands: [Google Analytics MCP server](https://developers.google.com/analytics/devguides/MCP). It runs only where it's installed, so it doesn't work in Claude on the web or your phone.
+
+## With one link
+
+A hosted connector does the Google part for you. With SimpleDash:
+
+<Steps>
+<Step>
+
+In Claude, go to **Customize → Connectors**, choose **+ Add**, then **Add custom connector**.
+
+</Step>
+<Step>
+
+Name it SimpleDash and paste `https://simpledash.app/mcp`. Choose **Continue**, then **Add**.
+
+</Step>
+<Step>
+
+Sign in with the Google account that has your GA4, and choose **Allow** when SimpleDash asks. Then ask, for example, "How did my site do last week?"
+
+</Step>
+</Steps>
+
+Claude's free plan allows one custom connector. In Claude Code, it's one command: `claude mcp add --transport http simpledash https://simpledash.app/mcp`, then `/mcp` to sign in.
+
+## What to ask
+
+- "How many visitors did I have this week, and where did they come from?"
+- "What changed on my site since last month?"
+- "Which pages bring signups?"
+- "Which Google searches are close to page 1?"
+
+<InSimpleDash title="Your GA4 in Claude, with one link">
+  SimpleDash reads your GA4 and Search Console with read-only access and gives Claude the same
+  plain-words numbers as your dashboard, for every site. Claude is told to say what changed and
+  never guess why. [Connect an AI assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [How to connect Google Analytics to ChatGPT](/guides/connect-google-analytics-to-chatgpt)
+- [Google Analytics MCP server: local or hosted](/guides/google-analytics-mcp-server)
+
+## Sources
+
+- Google: [Google Analytics MCP server](https://developers.google.com/analytics/devguides/MCP)
+- Claude Help Center: [Getting started with custom connectors](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)

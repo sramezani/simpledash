@@ -66,7 +66,7 @@ export async function GET(request: Request) {
       goals: null,
       salePageCells: null,
     },
-    { signupEvent: SAMPLE_SIGNUP_EVENT, saleEvent: null, salePage: null, pro: false, search: null },
+    { signupEvent: SAMPLE_SIGNUP_EVENT, saleEvent: null, salePage: null, goals: false, search: null },
   );
   const main: SiteWeekInput = {
     siteLabel: SAMPLE_DOMAIN,

@@ -3,7 +3,7 @@
  *
  * - A site with `addedAt` set is in the user's list; `isActive` is the one the
  *   dashboard opens with (the one opened most recently).
- * - Every site in the list opens, on Free and Pro alike: there is no site limit
+ * - Every site in the list opens: there is no site limit
  *   (Siamak, Oct 15, 2026).
  */
 

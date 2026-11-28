@@ -74,21 +74,11 @@ Each heading below is the exact message SimpleDash shows, so you can find yours 
 
 **How to fix it:** [add and verify the site in Search Console](/guides/add-site-to-search-console), then choose **Connect Search Console** again. If you have a property under another address, pick it in the site's settings.
 
-## Stripe key rejected [#stripe-key-rejected]
-
-**What it means:** the key you pasted isn't a restricted key with the right permissions, or Stripe doesn't accept it.
-
-**How to fix it:**
-
-- Use a **restricted key** (it starts with `rk_live_` or `rk_test_`). Secret keys are refused on purpose.
-- Give it **Read** on Charges, Refunds, Customers and Subscriptions. The message names any that are missing.
-- [Create the key step by step](/guides/stripe-restricted-key).
-
 ## The Monday email didn't arrive [#monday-email-missing]
 
 **How to fix it:**
 
-1. Check you're on [Pro](/docs/plans).
+1. Check your [free trial or subscription](/docs/plans) is running.
 2. Check Settings → Monday email is on.
 3. Look in spam or promotions, and add <SupportEmail /> to your contacts.
 4. Remember it arrives Monday between 13:00 and 18:00 in your main site's time zone, and is skipped when no site had visitors.

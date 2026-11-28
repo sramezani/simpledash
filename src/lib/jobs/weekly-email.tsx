@@ -1,10 +1,9 @@
 import "server-only";
 import { render } from "@react-email/components";
 import { and, eq, inArray, isNotNull, isNull, lt, or } from "drizzle-orm";
-import { paidUserIds } from "@/lib/billing/billing";
-import { entitlements, planState } from "@/lib/billing/plan";
+import { userIdsWithAccess } from "@/lib/billing/billing";
 import { db } from "@/lib/db/client";
-import { billing, emailSend, site, user, userSettings, type Site } from "@/lib/db/schema";
+import { emailSend, site, user, userSettings, type Site } from "@/lib/db/schema";
 import { buildWeeklyEmail, type SiteWeekInput, type WeeklyEmailData } from "@/lib/email/content";
 import { sendBatch, type OutgoingEmail } from "@/lib/email/send";
 import { unsubscribeToken } from "@/lib/email/unsubscribe";
@@ -35,17 +34,16 @@ type Prepared = { userId: string; weekStart: string; email: OutgoingEmail };
 type Account = { userId: string; email: string; main: Site; sites: Site[] };
 
 /**
- * The accounts that get the email: Pro (the Monday email is a Pro feature), with it on
- * and at least one working site in their list. Their sites come in list order with the
+ * The accounts that get the email: on the free trial or subscribed (it pauses when a trial
+ * ended unpaid), with it on and at least one working site in their list. Their sites come in list order with the
  * main (active) one first.
  */
 async function accounts(): Promise<Account[]> {
   const people = await db
-    .select({ userId: user.id, email: user.email, billing })
+    .select({ userId: user.id, email: user.email })
     .from(user)
     .innerJoin(userSettings, eq(userSettings.userId, user.id))
-    .innerJoin(billing, eq(billing.userId, user.id))
-    .where(and(eq(userSettings.weeklyEmail, true), inArray(user.id, paidUserIds())));
+    .where(and(eq(userSettings.weeklyEmail, true), inArray(user.id, userIdsWithAccess())));
   if (people.length === 0) return [];
   const rows = await db
     .select()
@@ -60,8 +58,6 @@ async function accounts(): Promise<Account[]> {
       ),
     );
   return people.flatMap((p) => {
-    const ent = entitlements(planState(p.billing));
-    if (!ent.weeklyEmail) return [];
     const list = siteList(rows.filter((s) => s.userId === p.userId));
     const main = list.find((s) => s.isActive) ?? list[0];
     const sites = list.filter((s) => s.status === "ok");
@@ -75,7 +71,7 @@ async function accounts(): Promise<Account[]> {
 /**
  * Hourly at :00 (docs/SPEC.md sections 14, 20 and 28.1). Sends last week's numbers,
  * one block per site, to accounts whose main site's local time is Monday afternoon,
- * with the email on, the account on Pro and at least one site working. A row in
+ * with the email on, the account on its trial or subscribed, and at least one site working. A row in
  * email_send is claimed first, so a week's email can only go out once; it is released
  * again if the send fails.
  */
@@ -187,7 +183,7 @@ export async function weeklyEmailJob(now: Date = new Date()) {
   return { candidates: candidates.length, due: due.length, sent, skipped, failed };
 }
 
-/** One site's last week, from the reports just warmed, plus the Pro lines (section 31). */
+/** One site's last week, from the reports just warmed, plus the customers and search lines (section 31). */
 async function siteWeek(s: Site, week: RangeType, now: Date): Promise<SiteWeekInput> {
   const result = await loadReports(s, week, EMAIL_REPORTS, { now });
   const r = result.reports;
@@ -200,7 +196,7 @@ async function siteWeek(s: Site, week: RangeType, now: Date): Promise<SiteWeekIn
       goals: null,
       salePageCells: null,
     },
-    { signupEvent: s.signupEvent, saleEvent: null, salePage: null, pro: false, search: null },
+    { signupEvent: s.signupEvent, saleEvent: null, salePage: null, goals: false, search: null },
   );
   const [found, pick] = await Promise.all([
     foundLine(s, now).catch(() => null),

@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { useState } from "react";
-import { actionRows } from "@/components/cards/actions-card";
+import { EventIcon } from "@/components/shared/event-icon";
+import { eventInfo } from "@/config/events";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Flag } from "@/components/shared/flag";
 import { RankedList, type RankedRow } from "@/components/shared/ranked-list";
@@ -67,6 +68,23 @@ export function LivePanel({
       )}
     </section>
   );
+}
+
+/**
+ * The live Actions tab: every event in the last 30 minutes but GA4's automatic ones (page
+ * views have their own number above), in plain words, busiest first.
+ */
+function liveActionRows(events: Record<string, number>, signupEvent: string | null): RankedRow[] {
+  return Object.entries(events)
+    .map(([name, count]) => ({ name, count, info: eventInfo(name) }))
+    .filter((e) => e.count > 0 && e.info.group !== "automatic")
+    .sort((a, b) => b.count - a.count)
+    .map((e) => ({
+      key: e.name,
+      label: e.name === signupEvent ? "Signups" : e.info.label,
+      values: [e.count],
+      icon: <EventIcon name={e.info.icon} className="text-muted-foreground" />,
+    }));
 }
 
 function Loaded({
@@ -173,15 +191,10 @@ function Loaded({
             itemLabel="Action"
             columns={["Count"]}
             initial={ROWS}
-            rows={actionRows(data.events, signupEvent).map((row): RankedRow => ({
-              key: row.key,
-              label: row.label,
-              values: [row.value],
-              icon: <row.icon className="size-3.5 text-muted-foreground" aria-hidden="true" />,
-            }))}
+            rows={liveActionRows(data.events, signupEvent)}
             empty={
               <Quiet icon={MousePointerClickIcon} title="No actions in the last few minutes.">
-                Downloads, outbound clicks, form submits and signups show up here.
+                Downloads, outbound clicks, forms, signups and your own events show up here.
               </Quiet>
             }
           />

@@ -13,6 +13,7 @@ describe("settingsNavGroups", () => {
       ["Profile", "/settings"],
       ["Plan & billing", "/settings/billing"],
       ["Monday email", "/settings/email"],
+      ["AI assistants", "/settings/assistants"],
     ]);
     expect(groups[1]!.items).toEqual([
       {
@@ -48,12 +49,14 @@ describe("settingsNavGroups", () => {
       account: "/p",
       billing: "/p?b",
       email: "/p?e",
+      assistants: "/p?a",
       site: (id) => `/p?site=${id}`,
     });
     expect(groups.flatMap((g) => g.items).map((i) => i.href)).toEqual([
       "/p",
       "/p?b",
       "/p?e",
+      "/p?a",
       "/p?site=a",
     ]);
   });

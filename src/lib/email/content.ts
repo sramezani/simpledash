@@ -7,7 +7,7 @@ import {
 } from "@/lib/format";
 import { deriveStats } from "@/lib/ga4/derive";
 import type { RangeWindow } from "@/lib/ga4/ranges";
-import type { Payloads } from "@/lib/ga4/reports";
+import type { Payloads, EventCounts } from "@/lib/ga4/reports";
 import type { MetricChange } from "@/lib/changes/breakdown";
 import { actionFacts, type SearchAction } from "@/lib/search-console/action";
 import { buildSummary } from "@/lib/summary/summary";
@@ -51,7 +51,7 @@ export type SiteWeekInput = {
   totals: Payloads["totals"] | null;
   sources: Payloads["sources"] | null;
   pages: Payloads["pages"] | null;
-  actions: Payloads["actions"] | null;
+  actions: EventCounts | null;
   aiSources: Payloads["ai_sources"] | null;
   signupEvent: string | null;
   comparable: boolean;

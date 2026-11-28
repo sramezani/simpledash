@@ -14,10 +14,13 @@ import { cn } from "@/lib/utils";
 export function SettingsShell({
   nav,
   dashboardHref = "/dashboard",
+  status,
   children,
 }: {
   nav: ReactNode;
   dashboardHref?: "/dashboard" | "/ui-kit/dashboard";
+  /** The free trial's chip, before the theme switch. */
+  status?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -34,7 +37,11 @@ export function SettingsShell({
             <ArrowLeftIcon className="size-4" aria-hidden="true" />
             Dashboard
           </Link>
-          <ThemeSwitch className="ml-auto" />
+          <div className="ml-auto flex items-center gap-2">
+            {status}
+            {/* On phones the trial chip takes its place; Profile → Appearance has it too. */}
+            <ThemeSwitch className={status ? "max-sm:hidden" : undefined} />
+          </div>
         </Container>
       </header>
       <main id="main" className="pb-20">

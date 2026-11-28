@@ -3,7 +3,8 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Container } from "@/components/shared/container";
-import { FREE_HISTORY_DAYS, plans } from "@/config/plans";
+import { plan, TRIAL_DAYS } from "@/config/plans";
+import { monthsFreeOnYearly } from "@/lib/billing/prices";
 import { brand } from "@/config/theme";
 import { formatPrice } from "@/lib/format";
 
@@ -55,8 +56,8 @@ const items: { q: string; a: ReactNode }[] = [
     a: "No. We only ask for read-only access to Google Analytics. You can remove it at any time in your Google account.",
   },
   {
-    q: "Is it really free?",
-    a: `Yes. ${plans.free.name} is all your sites and the last ${FREE_HISTORY_DAYS} days, with no card and no time limit. ${plans.pro.name} is ${formatPrice(plans.pro.prices.month)} a month and adds 12 months and any dates, the Monday email, Google search insights and revenue from Stripe.`,
+    q: "Is there a free trial?",
+    a: `Yes: ${TRIAL_DAYS} days with everything, for all your sites, and no card. Then it's ${formatPrice(plan.prices.month)} a month or ${formatPrice(plan.prices.year)} a year (${monthsFreeOnYearly()} months free), tax included. If you don't subscribe, everything pauses and nothing is deleted.`,
   },
   {
     q: "Is SimpleDash open source?",
@@ -80,11 +81,11 @@ const items: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Can I see all my GA4 sites in one place?",
-    a: `Yes. ${plans.free.name} already includes every GA4 site your Google account can see, with no limit, and you switch between them in one click.`,
+    a: "Yes. SimpleDash includes every GA4 site your Google account can see, with no limit, and you switch between them in one click.",
   },
   {
     q: "Can I get a weekly Google Analytics report by email?",
-    a: `Yes, with ${plans.pro.name}. The Monday email brings last week's visitors, page views, signups, top sources and top pages for each of your sites, with the change from the week before.`,
+    a: "Yes. The Monday email brings last week's visitors, page views, signups, top sources and top pages for each of your sites, with the change from the week before.",
   },
   {
     q: "How is it different from a Looker Studio template?",
@@ -103,12 +104,23 @@ const items: { q: string; a: ReactNode }[] = [
     q: "Can I share my Google Analytics stats publicly?",
     a: (
       <>
-        Yes, on {plans.free.name}. Turn on a public stats page and pick which cards it shows; nobody
-        needs access to your Google account. See{" "}
+        Yes. Turn on a public stats page and pick which cards it shows; nobody needs access to your
+        Google account. See{" "}
         <Link href={"/guides/public-analytics-page" as Route}>
           how to share your stats publicly
         </Link>
         .
+      </>
+    ),
+  },
+  {
+    q: "Can I ask Claude or ChatGPT about my Google Analytics?",
+    a: (
+      <>
+        Yes. Paste <strong>simpledash.app/mcp</strong> into Claude, ChatGPT, Claude Code, Codex or
+        Cursor as a custom connector, sign in once, and ask about any of your sites: visitors,
+        sources, signups, what changed and your Google searches. It&apos;s read-only. See{" "}
+        <Link href={"/docs/ai-assistants" as Route}>connect an AI assistant</Link>.
       </>
     ),
   },

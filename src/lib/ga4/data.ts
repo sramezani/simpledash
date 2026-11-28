@@ -5,14 +5,7 @@ import { forgetGoogleToken } from "@/lib/auth/google";
 import { db } from "@/lib/db/client";
 import { reportCache, site as siteTable, type Site } from "@/lib/db/schema";
 import { reportError } from "@/lib/report-error";
-import {
-  getReports,
-  warmReports,
-  type Audience,
-  type CacheDeps,
-  type CacheKey,
-  type CacheRow,
-} from "./cache";
+import { getReports, warmReports, type CacheDeps, type CacheKey, type CacheRow } from "./cache";
 import { runReportBatch } from "./clients";
 import type { RangeType } from "./ranges";
 import type { ReportName } from "./reports";
@@ -127,7 +120,7 @@ export function loadReports<R extends ReportName>(
   site: Site,
   rangeType: RangeType,
   names: readonly R[],
-  options: { audience?: Audience; now?: Date; cacheOnly?: boolean } = {},
+  options: Parameters<typeof getReports>[4] = {},
 ) {
   return getReports(site, rangeType, names, cacheDeps, options);
 }

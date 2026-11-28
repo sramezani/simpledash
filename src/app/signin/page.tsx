@@ -7,6 +7,7 @@ import { GoogleButton } from "@/components/shared/google-button";
 import { Logo } from "@/components/shared/logo";
 import { Notice } from "@/components/shared/notice";
 import { signInWithGoogle } from "@/app/actions/auth";
+import { TRIAL_DAYS } from "@/config/plans";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 const promises = [
   "Read-only access to Google Analytics. We can't change anything.",
   "No tracking code to add. We use the data Google already has.",
-  "14 days free. No card needed.",
+  `${TRIAL_DAYS} days free, with everything. No card needed.`,
 ];
 
 /** One screen saying what we read, then "Continue with Google" (docs/SPEC.md section 5). */
@@ -46,9 +47,15 @@ export default function SignInPage({ searchParams }: PageProps<"/signin">) {
             </li>
           ))}
         </ul>
-        <form action={signInWithGoogle}>
-          <GoogleButton className="w-full">Continue with Google</GoogleButton>
-        </form>
+        <Suspense
+          fallback={
+            <form action={signInWithGoogle}>
+              <GoogleButton className="w-full">Continue with Google</GoogleButton>
+            </form>
+          }
+        >
+          <SignInForm searchParams={searchParams} />
+        </Suspense>
         <p className="text-xs text-pretty text-muted-foreground">
           By continuing you agree to the{" "}
           <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">
@@ -62,6 +69,35 @@ export default function SignInPage({ searchParams }: PageProps<"/signin">) {
         </p>
       </Container>
     </main>
+  );
+}
+
+/**
+ * "Continue with Google". When an AI assistant sent the visitor here to connect
+ * (docs/SPEC.md section 32), its signed request rides along in `oauth_query`.
+ */
+async function SignInForm({ searchParams }: Pick<PageProps<"/signin">, "searchParams">) {
+  const params = await searchParams;
+  const query = new URLSearchParams();
+  // Repeated keys (Better Auth signs a list of `ba_param`) must all come back, in order.
+  for (const [key, value] of Object.entries(params)) {
+    for (const v of Array.isArray(value) ? value : value === undefined ? [] : [value]) {
+      query.append(key, v);
+    }
+  }
+  const fromAssistant = query.has("sig") && query.has("client_id");
+  return (
+    <form action={signInWithGoogle} className="flex flex-col gap-3">
+      {fromAssistant ? (
+        <>
+          <input type="hidden" name="oauth_query" value={query.toString()} />
+          <Notice title="Sign in to connect your AI assistant">
+            After Google, SimpleDash asks you once whether the assistant may read your numbers.
+          </Notice>
+        </>
+      ) : null}
+      <GoogleButton className="w-full">Continue with Google</GoogleButton>
+    </form>
   );
 }
 

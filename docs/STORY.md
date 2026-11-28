@@ -4,6 +4,51 @@ A dated log with one entry per session. **Newest entry first.**
 
 It is written for future Claude sessions: read the latest entry before starting work. Ideas that fall outside the roadmap go here too (Working rule 5).
 
+## 2026-11-28 · Session 23 · No Stripe revenue, one plan with a trial, real events, SimpleDash in AI assistants
+
+Plan approved by Siamak: `/Users/slangroudi/.claude/plans/1-i-want-to-merry-trinket-of-fd8234ac-5fa8-4f1e-93b0-a0811e564d94.md` (four phases, one after another). Siamak's answers: the trial needs no card and starts at sign-up; when it ends unpaid everything pauses but nothing is deleted (dashboard, Monday email, assistants, public pages); nobody pays today, so existing accounts get 30 days from the migration; the events card is a grouped list; Sales takes Revenue's spot in the top numbers. The session ran over two usage limits; all four phases are done. Nothing is committed: Siamak handles git.
+
+### Done
+
+- **Phase 1, Stripe revenue removed** (SimpleDash's own billing stays): `src/lib/revenue/*`, `jobs/revenue-sync.ts`, `revenue-settings.tsx`, `revenue-metrics.tsx` and `actions/revenue.ts` deleted; the sale action moved to `src/app/actions/sales.ts`. Dashboard, chart, cards config, jobs route, crontab, settings, privacy, terms, FAQ, works-with, llms.txt and the previews cleaned. `/docs/revenue` → `/docs/what-brings-customers` and `/guides/stripe-restricted-key` → `/guides/track-purchases-ga4` are permanent redirects (and their `.md` copies), from the new `src/config/redirects.ts` (tested). Useful guides (`stripe-mrr`, `traffic-to-revenue` and others) keep their addresses with the SimpleDash parts rewritten.
+- **Phase 2, one plan, $4.90 / $49, 30-day trial:** one `plan` and `TRIAL_DAYS` in `plans.ts`; `access()` (paid, trial, ended) is the only gate; `ADMIN_EMAILS` always have access. Every Free/Pro limit and upsell is gone. Ended shows `TrialEnded`, answers 402 from live, CSV and event detail, pauses public pages, and skips the email and warm-cache. A `TrialChip` in the top bars. Trial emails (3 days before, on the day) hourly at :10, and a one-off `plan-change-email`. Checkout keeps the free days (`trial_end`) when 48 hours or more are left. Migration `0009_trial_one_plan.sql`. Pricing, hero, footer, FAQ, sign-in, terms ("Free trial" clause), structured data, admin and every content page updated; `<TrialDays />` replaces `<FreeDays />`.
+- **Phase 3, events:** the events report reads every event (eventName × isKeyEvent, count and people, both periods, 500 rows, key `events=v2`); `src/config/events.ts` holds Google's events in plain words with Google's descriptions. The Actions card is a grouped list (your goals, key events, what people did, your own events, automatic events behind a button) with people, share, change and "none this period". A row opens a detail dialog (`/api/events`: days, pages, sources, one extra breakdown, pair facts, "Use as signup / sale"). One picker (`EventChoices`, `GoalPicker`) for signups and sales lists every recent event with search and suggestions, on the dashboard and in Settings → site → Signups and sales; the server accepts any valid GA4 name. A Sales tile in the overview. Public pages and the public live view only get the signup and sale counts.
+- **Phase 4, SimpleDash in Claude, ChatGPT and others:** Better Auth 1.7.28 with `jwt`, `@better-auth/mcp` and `@better-auth/cimd` (client metadata documents and open registration, scope `mcp:read`); discovery routes; `/signin` carries the signed OAuth query through Google; a `/connect` consent page. `/mcp` (`@modelcontextprotocol/server` 2.4.0, stateless) with 10 read-only tools and a `weekly_review` prompt, a consent check so Disconnect works at once, per-user limits and a daily call count (`mcp_day`). Settings → AI assistants (link, steps per app, connected assistants, Disconnect), a "Use in Claude" link in the top bar, a landing section, FAQ, llms.txt, `content/docs/ai-assistants.mdx` and three guides. Migration `0010_ai_assistants.sql`.
+- **Docs:** SPEC (a session 23 note, sections 11.2, 11.9, 16, 20, 28.3 and a new 32), DECISIONS (old Free/Pro, trial and revenue lines struck, 28 new lines including one per new package), CHECKLIST (a new section), README, CLAUDE.md (intro, stack, the MCP convention, principle 3's list), `billing.md`, `revenue.md` (now sales, what brings customers and what changed), `ga4.md` (events), `auth.md` (AI assistants), the new `mcp.md`, `deploy.md` (jobs, the one non-additive migration), CONTENT-PLAN. The 12 docs screenshots of SimpleDash retaken (`npm run content:screenshots`; its picker step now clicks the new radio list).
+- A leftover `pro` option in `metricChanges` is now `goals` (signups and sales on or off; the Monday email leaves them out).
+
+### Checks
+
+- `npm run check` passes: typecheck, lint, 70 test files and 574 tests. `npm run build` passes (368 pages; `/mcp`, `/connect`, `/settings/assistants`, `/api/events` and the discovery routes are built).
+- **Browser, at 1440 and 375 px:** dashboard previews (trial chip, Sales tile, Actions card, detail dialog, picker), the trial-ended screen, pricing monthly and yearly (`RollingPrice` "$ 49" gap fixed), Settings → AI assistants, the landing section, and the old addresses returning 301.
+- **Signed in, on a throwaway local database:** Homebrew Postgres 17 in the session's scratchpad on 127.0.0.1:54329 (it needs `LC_ALL=en_US.UTF-8`), all 11 migrations applied, the dev server on port 3200 with `DATABASE_URL` and `APP_URL` pointing at it, and a seeded session cookie. The whole assistant flow ran: registration (201), signed-out authorize → `/signin` → `/connect`, Allow → a code with `state` and `iss`, the token exchange, `initialize`, 10 tools listed as read-only, `list_sites`, the usage count, Disconnect (the same token got 401 at once), and an ended trial (tools answer with the message; the dashboard shows Subscribe). The database is stopped and the extra launch entry removed.
+- **Not checked:** the GA4 tools against real Google (the test account had no Google connection), Stripe test mode with the new prices and `trial_end`, Lighthouse (not installed here), Claude.ai and ChatGPT (they need the public address).
+
+### Learned
+
+- drizzle-kit resolves the `@/` alias in `schema.ts`, so `TRIAL_DAYS` can set a column default; `ADD COLUMN … DEFAULT now() + interval` gives every existing row the same value.
+- Better Auth answers JSON `{ redirect, url }` instead of a 302 when the request says `sec-fetch-mode: cors` (Node's fetch does). Browsers and curl get the 302.
+- Better Auth's OAuth endpoints answer 404 here until they're in `PUBLIC_AUTH_PATHS` (`src/lib/auth/routes.ts`).
+- The signed `oauth_query` repeats keys; a page that rebuilds it must `append`, not `set`, or the signature fails.
+- Signed access tokens can't be revoked, hence the consent check on every `/mcp` request.
+- `RollingPrice` needs the grow animation for characters only one side has ("4.90" ⇄ "49"), or a gap stays.
+
+### For Siamak
+
+- **Stripe:** create the $4.90 monthly and $49 yearly prices (tax included) in live mode, put their IDs in `STRIPE_PRICE_MONTHLY` and `STRIPE_PRICE_YEARLY` on the server, and add them to the Customer Portal's plan switching. Check the admin page for any subscription on an old price.
+- **Migrations:** run 0009 and 0010 locally (`npm run db:migrate`); production runs them on deploy. 0009 drops the two revenue tables, so a rollback past this deploy would break the old version's revenue parts: fix forward.
+- **After the deploy:** `sudo simpledash job plan-change-email` once; then add `https://simpledash.app/mcp` in Claude (Settings → Connectors → Add custom connector) and in ChatGPT and ask a few questions.
+- **Cloudflare:** a rate-limit rule for `/mcp` and `/api/auth/oauth2/*`, no caching on `/mcp` and `/.well-known/*`, and bot rules that let Claude in (`160.79.104.0/21`).
+- **Read:** the new "Free trial" clause in the terms, and the new line in CLAUDE.md principle 3 (assistant connections and a daily call count are stored).
+- **`docs/ROADMAP.md`** (only Siamak edits it): one plan at $4.90 / $49 with a 30-day trial, no Free plan, no Stripe revenue, and the assistants link.
+
+### Next
+
+- Run the tools against a real GA4 property and Search Console (`docs/mcp.md`, "Test it locally": MCP Inspector or `claude mcp add --transport http simpledash http://localhost:3000/mcp`).
+- Stripe test mode at the new prices: Checkout during the trial keeps `trial_end`, the webhook sets `trialing`, the purchase event fires.
+- Lighthouse on the landing page and a legal page after deploy, light and dark.
+- Watch `mcp_day` on the admin page for a few weeks: it's the "does anyone use it" test.
+
 ## 2026-11-17 · Session 22 · Next.js 16.4.6 (security update)
 
 ### Done

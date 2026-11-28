@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { manageBilling, upgrade } from "@/app/actions/billing";
 import { BillingSettings } from "@/components/settings/settings-sections";
 import { SettingsHeader, SettingsSkeleton } from "@/components/settings/settings-shell";
-import { plans } from "@/config/plans";
+import { plan as thePlan } from "@/config/plans";
 import { requireUser } from "@/lib/auth/session";
-import { getPlan } from "@/lib/billing/billing";
+import { getAccess } from "@/lib/billing/billing";
 
 export const metadata: Metadata = { title: "Plan & billing" };
 
@@ -20,19 +20,21 @@ export default function BillingPage({ searchParams }: PageProps<"/settings/billi
 
 async function Billing({ searchParams }: Pick<PageProps<"/settings/billing">, "searchParams">) {
   const user = await requireUser();
-  const [plan, params] = await Promise.all([getPlan(user.id), searchParams]);
+  const [access, params] = await Promise.all([getAccess(user.id), searchParams]);
   return (
     <>
       <SettingsHeader
         title="Plan & billing"
         description={
-          plan.kind === "paid"
-            ? `You're on ${plans.pro.name}. Payments are handled by Stripe.`
-            : `You're on ${plans.free.name}. ${plans.pro.name} adds more sites, 12 months and any dates, the Monday email, Google search insights and revenue from Stripe.`
+          access.kind === "paid"
+            ? `You're subscribed to ${thePlan.name}. Payments are handled by Stripe.`
+            : access.kind === "trial"
+              ? `You're on the free trial: everything ${thePlan.name} does, for all your sites, with no card.`
+              : `Your free trial ended. Subscribe to see your numbers again; nothing was deleted.`
         }
       />
       <BillingSettings
-        plan={plan}
+        access={access}
         error={params.billing === "error"}
         upgrade={upgrade}
         manageBilling={manageBilling}

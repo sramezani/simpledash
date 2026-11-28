@@ -63,7 +63,7 @@ hint() {
     RESEND_API_KEY) echo "Resend → API Keys (starts with re_)" ;;
     STRIPE_SECRET_KEY) echo "Stripe → Developers → API keys (sk_live_… at launch, sk_test_… before)" ;;
     STRIPE_WEBHOOK_SECRET) echo "Stripe → Developers → Webhooks → the endpoint https://simpledash.app/api/stripe/webhook → Signing secret" ;;
-    STRIPE_PRICE_*) echo "Stripe → Product catalog → SimpleDash Pro → the price's ID (price_…)" ;;
+    STRIPE_PRICE_*) echo "Stripe → Product catalog → SimpleDash → the price's ID (price_…): \$4.90 a month, \$49 a year" ;;
     APP_URL) echo "the site's address, https://simpledash.app" ;;
     *) echo "see .env.example" ;;
   esac

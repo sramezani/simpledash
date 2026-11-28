@@ -1,3 +1,4 @@
+import { knownEvents } from "@/config/events";
 import type { protos } from "@google-analytics/data";
 import { locate } from "./geo/locate";
 import { DEVICE_LABELS, deviceOf, plainValue, type Device } from "./labels";
@@ -128,4 +129,20 @@ export function parseLive(responses: LiveResponses, minutes: number): LiveData {
     perMinute: parsePerMinute(responses.minutes, minutes),
     events: parseEvents(responses.events),
   };
+}
+
+/**
+ * The live events a public page may show (docs/SPEC.md section 15): Google's own event names
+ * only, plus the signup event when the page shows Signups. A site's own event names
+ * (`admin_export`, …) never leave the owner's dashboard.
+ */
+export function publicLiveEvents(
+  events: Record<string, number>,
+  signupEvent: string | null,
+): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(events).filter(
+      ([name]) => Object.hasOwn(knownEvents, name) || name === signupEvent,
+    ),
+  );
 }

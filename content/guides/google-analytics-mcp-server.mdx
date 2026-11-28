@@ -1,0 +1,50 @@
+---
+title: "Google Analytics MCP server: local or hosted?"
+menuTitle: "GA4 MCP server"
+seoTitle: "Google Analytics MCP server: local or hosted?"
+description: "What a Google Analytics MCP server is, how Google's own local server works, and when a hosted one with a single link is the simpler choice."
+updated: 2026-11-28
+---
+
+A Google Analytics MCP server lets an AI assistant such as Claude, ChatGPT or Cursor read your GA4. Google publishes one that runs on your computer and reads raw reports. A hosted one runs on the web: you paste one link and sign in, and it works in web and phone apps too.
+
+## What MCP is
+
+MCP (Model Context Protocol) is how AI assistants connect to tools. An MCP server for Google Analytics turns your assistant's questions into GA4 requests and hands back the numbers. The assistant then writes the answer.
+
+## Google's Analytics MCP server
+
+- **Official and open source** (Apache-2.0), published by Google on GitHub.
+- **Runs locally**: a Python program your assistant starts on your computer. It can also be hosted yourself, for example on Cloud Run.
+- **Setup**: a Google Cloud project with the Google Analytics Admin and Data APIs enabled, Application Default Credentials from `gcloud`, and at least Viewer access to the GA4 property.
+- **What it reads**: GA4 account and property details and reports (standard, funnel, realtime). Google's page says it is for read requests only; the repository also has optional write tools that must be switched on.
+- **Not included**: Search Console.
+
+## A hosted server
+
+A hosted server is on the web, so there's nothing to install: you paste its address into your assistant, sign in with Google and allow access. It works wherever your assistant does, including Claude and ChatGPT on the web and on your phone.
+
+## Which to pick
+
+| You want                                                                 | Pick                               |
+| ------------------------------------------------------------------------ | ---------------------------------- |
+| Raw GA4 reports, and you're happy with Google Cloud and the command line | Google's local server              |
+| Claude or ChatGPT on the web or phone, with no setup                     | A hosted server                    |
+| GA4 and Search Console together, in plain words                          | A hosted server such as SimpleDash |
+
+<InSimpleDash title="A hosted GA4 and Search Console server">
+  SimpleDash's MCP server is one link, `https://simpledash.app/mcp`. It answers from the same
+  plain-words numbers as your dashboard (visitors, sources, events, signups, Google searches and
+  whether a page is in Google), for every site, with read-only access. [Connect an AI
+  assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [How to connect Google Analytics to Claude](/guides/connect-google-analytics-to-claude)
+- [How to connect Google Analytics to ChatGPT](/guides/connect-google-analytics-to-chatgpt)
+
+## Sources
+
+- Google: [Google Analytics MCP server](https://developers.google.com/analytics/devguides/MCP)
+- GitHub: [googleanalytics/google-analytics-mcp](https://github.com/googleanalytics/google-analytics-mcp)

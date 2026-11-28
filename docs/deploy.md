@@ -85,7 +85,7 @@ A merge or push to `main` runs **Deploy** in GitHub Actions:
 
 To deploy again by hand: GitHub → Actions → **Deploy** → **Run workflow** on `main`.
 
-A migration that already ran stays when it goes back to the previous version, so keep migrations additive (new columns and tables), as they are today.
+A migration that already ran stays when it goes back to the previous version, so keep migrations additive (new columns and tables). The one exception is `0009_trial_one_plan.sql` (Nov 28, 2026), which drops `revenue_source` and `revenue_day` along with the removed Stripe revenue feature. If that deploy ever goes back to the version before it, that version's revenue parts would fail: fix forward instead.
 
 ## 6. Moving to a new server
 
@@ -121,9 +121,11 @@ Cron runs them as the `simpledash` user (`deploy/crontab`, installed by setup an
 | --- | --- |
 | warm-cache | `5 * * * *` |
 | weekly-email | `0 * * * *` |
-| revenue-sync | `20 * * * *` |
+| trial-emails | `10 * * * *` |
 | cleanup | `30 3 * * *` |
 | backup | `0 2 * * *` |
+
+`plan-change-email` isn't in the crontab: run `sudo simpledash job plan-change-email` once after the deploy that ends Free (Nov 28, 2026). It only writes to accounts that haven't had it, so running it twice sends nothing new.
 
 **Check:** `sudo simpledash job cleanup` prints `{"job":"cleanup","ok":true,…}`, and `sudo simpledash logs jobs` shows the hourly runs.
 

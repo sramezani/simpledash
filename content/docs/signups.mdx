@@ -1,22 +1,22 @@
 ---
 title: Choose what counts as a signup
-description: Tell SimpleDash which Google Analytics event means a signup, so the Signups number counts it. Pick a key event, and never see a fake zero.
-updated: 2026-10-18
+description: Tell SimpleDash which Google Analytics event means a signup, so the Signups number counts it. Any event works, key event or not, and there's never a fake zero.
+updated: 2026-11-28
 ---
 
-Google Analytics doesn't know which of your events means "someone signed up". Pick it once in the Signups number, and SimpleDash counts it for every date range, including the history GA4 already has.
+Google Analytics doesn't know which of your events means "someone signed up". Pick it once, and SimpleDash counts it for every date range, including the history GA4 already has. Any event can be your signup: it doesn't have to be a key event.
 
-## Pick your signup action
+## Pick your signup event
 
 <Steps>
 <Step>
 
-Open your dashboard. Until you've chosen an action, the **Signups** number says *"Which action means a signup?"*
+Open your dashboard. Until you've chosen one, the **Signups** number shows **Choose your signup event**.
 
 </Step>
 <Step>
 
-Pick an event from the list. The list shows your GA4 **key events** (what GA4 used to call conversions), such as `sign_up` or `generate_lead`.
+Pick an event from the list. It shows every event Google Analytics recorded in the last 30 days, in plain words with its GA4 name under it, and how often it happened. Events whose name looks like a signup, such as `sign_up` or `trial_started`, come first, and a star marks your GA4 key events.
 
 </Step>
 <Step>
@@ -26,32 +26,32 @@ Done. Signups now counts that event, compared with the period before, and the [M
 </Step>
 </Steps>
 
-To change it later, use the pencil next to the Signups number.
+To change it later, use the pencil next to the Signups number, or the site's settings (**What counts as a signup?**). In the **Actions** card, open any event and choose **Use as signup**.
 
 <ImageSlot
   id="signups-picker"
-  alt="The Signups number with its picker open: Which action means a signup?, with sign_up chosen and a Use this button"
+  alt="The Signups number with its picker open: Which event means a signup?, with sign_up chosen and a Save button"
 >
   From /ui-kit/dashboard?state=no-signup-event (npm run content:screenshots): the Signups number with Choose your signup event open and sign_up picked.
 </ImageSlot>
 
-## No events in the list?
+## Not in the list?
 
-The list only shows events you've marked as **key events** in GA4. If it's empty, either:
+The list shows the events of the last 30 days. If your signup event hasn't happened in that time, or your site doesn't send it yet:
 
-- your site doesn't send a signup event yet: [Track signups in GA4](/guides/track-signups-ga4) shows two ways, one of which needs no code, or
-- the event exists but isn't marked yet: [Mark a key event in GA4](/guides/ga4-key-events) takes a minute.
+- type its exact GA4 name under the list (it counts from the first time it happens), or
+- add it first: [Track signups in GA4](/guides/track-signups-ga4) shows two ways, one of which needs no code.
 
 ## Why the count can go back further than the key event [#event-count]
 
 SimpleDash counts how many times the event happened (GA4's **event count**), not GA4's key event total. GA4 only counts key events from the day an event was marked as one, so older periods would show zeros that aren't true. The event count covers every day the event was sent.
 
-## One action per site
+## One event per site
 
-Each site has its own signup action. If you run several sites, set it on each one.
+Each site has its own signup event. If you run several sites, set it on each one.
 
 ## Related
 
 - [Track signups in GA4](/guides/track-signups-ga4)
-- [What counts as a sale](/docs/what-counts-as-a-sale) (Pro)
+- [What counts as a sale](/docs/what-counts-as-a-sale)
 - [The dashboard, card by card](/docs/dashboard)

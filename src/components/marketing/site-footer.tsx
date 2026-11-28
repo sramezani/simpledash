@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { GitHubIcon, XIcon } from "@/components/shared/brand-icons";
 import { CookieSettingsButton } from "@/components/shared/consent";
 import { ThemeSwitch } from "@/components/shared/theme-switch";
-import { plans } from "@/config/plans";
+import { TRIAL_DAYS } from "@/config/plans";
 import { brand } from "@/config/theme";
 import { getFooterStats } from "@/lib/public-page/footer";
 import type { FooterStats } from "@/lib/public-page/footer-data";
@@ -75,10 +75,10 @@ export function SiteFooter({
             {brand.tagline}
           </h2>
           <p className="text-footer-muted signed-in:hidden">
-            {plans.free.name} for all your sites · no card · read-only access
+            {TRIAL_DAYS} days free · no card · read-only access
           </p>
           <div className="mt-3">
-            <StartButton label="See my dashboard, free" variant="light" />
+            <StartButton label={`Try it free for ${TRIAL_DAYS} days`} variant="light" />
           </div>
         </div>
         <div className="flex flex-col gap-10">

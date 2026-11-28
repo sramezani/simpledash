@@ -10,7 +10,7 @@ import { reportError } from "@/lib/report-error";
 const intervalSchema = z.enum(["month", "year"]);
 
 /**
- * "Upgrade to Pro": a form post with `interval` (month or year), so it needs no
+ * "Subscribe": a form post with `interval` (month or year), so it needs no
  * JavaScript. The price ID is chosen on the server. Someone who already pays gets the
  * Customer Portal, where monthly and yearly can be switched.
  */

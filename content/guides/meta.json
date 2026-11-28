@@ -1,6 +1,6 @@
 {
   "title": "Guides",
-  "description": "Google Analytics, Search Console and Stripe, step by step",
+  "description": "Google Analytics and Search Console, step by step",
   "root": true,
   "pages": [
     "index",
@@ -44,6 +44,9 @@
     "ga4-multiple-properties-one-dashboard",
     "google-analytics-weekly-email-report",
     "share-google-analytics",
+    "connect-google-analytics-to-claude",
+    "connect-google-analytics-to-chatgpt",
+    "google-analytics-mcp-server",
     "ga4-ai-traffic",
     "ga4-direct-traffic",
     "ga4-unassigned-traffic",
@@ -61,7 +64,6 @@
     "google-clicks-what-changed",
     "---Revenue---",
     "traffic-to-revenue",
-    "stripe-restricted-key",
     "stripe-mrr",
     "---Build in public---",
     "public-analytics-page",

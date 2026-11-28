@@ -1,6 +1,8 @@
 import type { Route } from "next";
 import type { ReactNode } from "react";
-import { ActionsCard } from "@/components/cards/actions-card";
+import { ActionsCard, type DetailWithGranularity } from "@/components/cards/actions-card";
+import type { PickState } from "@/components/shared/event-choices";
+import { eventSections } from "@/lib/ga4/event-rows";
 import { AiCard } from "@/components/cards/ai-card";
 import { CountriesCard } from "@/components/cards/countries-card";
 import { DevicesCard } from "@/components/cards/devices-card";
@@ -13,13 +15,7 @@ import { CsvMenu } from "@/components/shared/csv-menu";
 import { OverviewToolbar } from "@/components/shared/overview-toolbar";
 import { PopoverButton } from "@/components/shared/popover-button";
 import { cardById, type CardId } from "@/config/cards";
-import {
-  chartCaption,
-  chartPoints,
-  noteMarks,
-  periodLabel,
-  withRevenue,
-} from "@/lib/charts/series";
+import { chartCaption, chartPoints, noteMarks, periodLabel } from "@/lib/charts/series";
 import { formatDuration, formatNumber } from "@/lib/format";
 import { deriveStats } from "@/lib/ga4/derive";
 import {
@@ -27,7 +23,6 @@ import {
   isPreset,
   previousPeriodWords,
   rangeMenu,
-  type HistoryLimit,
   type RangeType,
   type RangeWindow,
 } from "@/lib/ga4/ranges";
@@ -53,6 +48,18 @@ type DashboardViewProps = {
   notices?: ReactNode;
   /** The Signups picker: behind "Choose an event", or behind "Change" once one is chosen. */
   signupPicker?: ReactNode;
+  /** What counts as a sale: an event or a thank-you page (the Sales number). */
+  saleEvent?: string | null;
+  salePage?: string | null;
+  /** The Sales picker, like the Signups one. Without it the Sales number is left out. */
+  salePicker?: ReactNode;
+  /** Where an event's detail comes from, for the Actions card. */
+  eventDetail?: { endpoint: string } | { sample: Record<string, DetailWithGranularity> } | null;
+  /** "Use as signup / sale" in an event's detail. */
+  useAs?: {
+    signup: (state: PickState, formData: FormData) => Promise<PickState>;
+    sale: (state: PickState, formData: FormData) => Promise<PickState>;
+  };
   /** Grey the numbers out: they are cached and can't be refreshed. */
   dimmed?: boolean;
   /** Set when a background refresh started: the page reloads its data once. */
@@ -72,21 +79,16 @@ type DashboardViewProps = {
   changes?: ReactNode;
   /** Show "Download CSV" on the cards. */
   csv?: boolean;
-  /** Free's 30 days: the date menu marks longer ranges "Pro" and the calendar stops there. */
-  historyLimit?: HistoryLimit | null;
   /** Below the cards, e.g. "Share your stats publicly?". */
   footer?: ReactNode;
-  /** The Google search card (Pro), or its teaser, under the list cards. */
+  /** The Google search card, or its Connect state, under the list cards. */
   search?: ReactNode;
-  /** What brings customers (Pro), under the list cards. */
+  /** What brings customers, under the list cards. */
   sales?: ReactNode;
-  /** Revenue and New customers (Pro), after the four numbers. */
-  extraMetrics?: OverviewMetric[];
-  /** Revenue per day in `revenueCurrency`'s smallest unit, as bars under the line. */
-  revenueByDay?: Map<string, number>;
-  revenueCurrency?: string;
   /** Owner-only hints in the cards, e.g. the payment-page warning in Sources. */
   ownerTips?: boolean;
+  /** In the top bar, e.g. the free trial's chip. */
+  status?: ReactNode;
 };
 
 /** The dashboard page body, shared by real sites and sample data (docs/SPEC.md section 11). */
@@ -94,16 +96,26 @@ export function DashboardView(props: DashboardViewProps) {
   const { range, window, reports, signupEvent, comparisonGap, dimmed } = props;
   const comparable = comparisonGap === null;
   const totals = reports.totals?.data ?? null;
-  const stats = deriveStats(totals, reports.actions?.data ?? null, signupEvent, comparable);
+  const saleEvent = props.saleEvent ?? null;
+  const salePage = props.salePage ?? null;
+  const stats = deriveStats(totals, reports.actions?.data ?? null, signupEvent, comparable, {
+    event: saleEvent,
+    page: salePage,
+    pageTotal: reports.sale_page_total?.data ?? null,
+  });
+  const actions = reports.actions?.data ?? null;
+  const sections = actions
+    ? eventSections(actions, {
+        signupEvent,
+        saleEvent,
+        visitors: totals?.current.visitors ?? null,
+        comparable,
+      })
+    : [];
   const series = reports.series?.data ?? null;
-  const basePoints = series
+  const points = series
     ? chartPoints(series.points, series.granularity, window.lastPointPending)
     : null;
-  const points =
-    basePoints && props.revenueByDay
-      ? withRevenue(basePoints, series!.granularity, props.revenueByDay)
-      : basePoints;
-  const revenueCurrency = props.revenueByDay ? props.revenueCurrency : undefined;
   const period = periodLabel(window);
   const versus = `vs ${previousPeriodWords(range)}`;
   const siteParam = props.siteId ? `&site=${props.siteId}` : "";
@@ -138,14 +150,34 @@ export function DashboardView(props: DashboardViewProps) {
           <PopoverButton
             id="signup-pick"
             panel={props.signupPicker}
-            panelClassName="w-80"
+            panelClassName="w-[22rem] max-w-[calc(100vw-2rem)]"
             className="inline-flex h-9 items-center self-start rounded-lg border border-dashed px-3 text-sm font-medium text-primary transition-colors duration-150 hover:bg-muted pointer-coarse:h-11"
           >
             Choose your signup event
           </PopoverButton>
         ),
     },
-    ...(props.extraMetrics ?? []),
+    ...(props.salePicker
+      ? [
+          {
+            id: "sale-count" as const,
+            value: stats?.sales?.value != null ? formatNumber(stats.sales.value) : null,
+            change: stats?.sales?.change ?? null,
+            action: saleEvent || salePage ? props.salePicker : undefined,
+            children:
+              saleEvent || salePage ? undefined : (
+                <PopoverButton
+                  id="sale-pick"
+                  panel={props.salePicker}
+                  panelClassName="w-[22rem] max-w-[calc(100vw-2rem)]"
+                  className="inline-flex h-9 items-center self-start rounded-lg border border-dashed px-3 text-sm font-medium text-primary transition-colors duration-150 hover:bg-muted pointer-coarse:h-11"
+                >
+                  Choose your sale
+                </PopoverButton>
+              ),
+          },
+        ]
+      : []),
   ];
 
   const csvCards: CardId[] = ["chart", "visitors", "page-views", "avg-time"];
@@ -162,16 +194,10 @@ export function DashboardView(props: DashboardViewProps) {
         caption={points ? chartCaption(points, window.granularity, period) : ""}
         chart={
           points ? (
-            <VisitorsChartLazy
-              points={points}
-              notes={marks}
-              canAddNotes={!!props.notesPanel}
-              revenueCurrency={revenueCurrency}
-            />
+            <VisitorsChartLazy points={points} notes={marks} canAddNotes={!!props.notesPanel} />
           ) : null
         }
         dimmed={dimmed}
-        revenueCurrency={revenueCurrency}
         live={props.live}
         actions={props.csv ? <CsvMenu id="overview" items={csvItems} /> : undefined}
         footer={props.notesPanel}
@@ -217,8 +243,17 @@ export function DashboardView(props: DashboardViewProps) {
           dimmed={dimmed}
         />
         <ActionsCard
-          counts={reports.actions?.data ?? null}
-          signupEvent={signupEvent}
+          sections={sections}
+          versus={versus}
+          detail={
+            props.eventDetail === undefined
+              ? props.siteId
+                ? { endpoint: `/api/events?range=${encodeURIComponent(range)}${siteParam}` }
+                : null
+              : props.eventDetail
+          }
+          useAs={props.useAs}
+          complete={actions?.complete ?? true}
           exportInfo={exportInfo}
           dimmed={dimmed}
         />
@@ -232,6 +267,7 @@ export function DashboardView(props: DashboardViewProps) {
     <>
       <TopBar
         basePath={props.basePath}
+        status={props.status}
         settingsHref={props.siteId ? (settingsRoutes.site(props.siteId) as Route) : undefined}
       />
       <main id="main" className="pb-16">
@@ -239,14 +275,7 @@ export function DashboardView(props: DashboardViewProps) {
           <h1 className="sr-only">Dashboard</h1>
           <OverviewToolbar
             site={props.site}
-            menu={rangeMenu(
-              range,
-              window,
-              props.basePath ?? "/dashboard",
-              query,
-              undefined,
-              props.historyLimit,
-            )}
+            menu={rangeMenu(range, window, props.basePath ?? "/dashboard", query)}
             period={isPreset(range) ? period : null}
             note={freshnessNote(window)}
           />

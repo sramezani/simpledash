@@ -1,5 +1,7 @@
 import { connection } from "next/server";
 import { findOpenSite, getApiUser } from "@/lib/auth/session";
+import { getAccess } from "@/lib/billing/billing";
+import { hasAccess } from "@/lib/billing/plan";
 import { classifyError } from "@/lib/ga4/errors";
 import { LIVE_EARLY } from "@/lib/ga4/freshness";
 import { getLive, getLiveCount } from "@/lib/ga4/realtime";
@@ -19,6 +21,10 @@ export async function GET(request: Request) {
   const site = await findOpenSite(user.id, params.get("site"));
   if (!site || site.status !== "ok") {
     return Response.json({ error: "No site to show." }, { status: 409, headers: noStore });
+  }
+  // The free trial ended: no Google calls until the account subscribes.
+  if (!hasAccess(await getAccess(user.id))) {
+    return Response.json({ error: "trial_ended" }, { status: 402, headers: noStore });
   }
   try {
     const data =

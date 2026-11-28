@@ -1,4 +1,4 @@
-import { FREE_HISTORY_DAYS, plans } from "@/config/plans";
+import { plan, TRIAL_DAYS } from "@/config/plans";
 import { brand } from "@/config/theme";
 import { formatPrice } from "@/lib/format";
 import { monthsFreeOnYearly } from "@/lib/billing/prices";
@@ -8,7 +8,7 @@ export type LlmsContentPage = { section: string; title: string; url: string; des
 
 const SECTION_TITLES: Record<string, string> = {
   docs: "Docs: how SimpleDash works",
-  guides: "Guides: Google Analytics, Search Console and Stripe",
+  guides: "Guides: Google Analytics and Search Console",
   glossary: "Glossary: GA4 terms in plain words",
   compare: "Compare",
 };
@@ -30,7 +30,6 @@ function contentSections(appUrl: string, pages: LlmsContentPage[]): string {
 
 /** llms.txt (docs/SPEC.md section 17): a short plain-text summary for AI assistants. */
 export function llmsText(appUrl: string, pages: LlmsContentPage[] = []): string {
-  const { free, pro } = plans;
   return `# ${brand.name}
 
 > ${brand.name} (simpledash.app) is a simple dashboard for Google Analytics 4 (GA4). It turns the GA4 data a site already has into one simple dashboard page, a weekly Monday email and an optional public stats page. There is no tracking script: it reads GA4 with read-only access.
@@ -47,25 +46,26 @@ ${brand.name} is for indie hackers, solo founders and small SaaS or content site
 - Chart notes and CSV download on every card.
 - A Monday email with last week's numbers, one block per site.
 - An optional public stats page per site.
-- On ${pro.name}: 12 months and any dates, the Monday email, what brings customers (where the people behind signups and sales first found you, next to the visit it happened on), what moved signups and sales, Google search insights (pages that bring signups and their searches, searches close to page 1, what changed, your name vs new people, pages seen but not clicked) with one page to work on each week, and revenue and new customers from Stripe.
+- Ask Claude, ChatGPT, Claude Code, Codex or Cursor about your numbers: paste ${appUrl}/mcp into the assistant as a custom connector (MCP, OAuth sign-in, read-only). Tools: list_sites, get_overview, get_sources, get_pages, get_audience, get_actions, what_changed, what_brings_customers, get_google_search, check_page_in_google.
+- 12 months and any dates, what brings customers (where the people behind signups and sales first found you, next to the visit it happened on), what moved signups and sales, Google search insights (pages that bring signups and their searches, searches close to page 1, what changed, your name vs new people, pages seen but not clicked) with one page to work on each week.
 - Zero setup: sign in with Google and ${brand.name} picks your GA4 site, with the history GA4 already has. Nothing to build, unlike a Looker Studio template or GA4's own dashboard.
-- All your GA4 sites in one place, on every plan, with no limit.
+- All your GA4 sites in one place, with no limit.
 - Open source under the AGPL-3.0 license.
 
 ## Pricing
 
-- ${free.name}: ${formatPrice(0)}, no card needed, no time limit. All your GA4 sites, switched with one click, the last ${FREE_HISTORY_DAYS} days, no traffic limits, a public stats page.
-- ${pro.name}: ${formatPrice(pro.prices.month)} a month or ${formatPrice(pro.prices.year)} a year (${monthsFreeOnYearly()} months free), tax included. Everything in ${free.name}, plus 12 months and any dates, the Monday email, what brings customers (first and last visit), Google search insights from Search Console with one page to work on each week, and revenue from Stripe (read-only).
+- One plan with everything, for all your GA4 sites: ${formatPrice(plan.prices.month)} a month or ${formatPrice(plan.prices.year)} a year (${monthsFreeOnYearly()} months free), tax included. No traffic limits.
+- A ${TRIAL_DAYS}-day free trial with everything and no card. Subscribing during the trial keeps the free days: the first payment is when the trial ends. Without a subscription, everything pauses and nothing is deleted.
 
 ## What ${brand.name} stores
 
-Users and settings, encrypted Google access tokens, chart notes, public page settings and short-lived report summaries (from Google Analytics, and from Search Console when it's connected), and, if a ${pro.name} user connects Stripe with a read-only key, that key encrypted and daily revenue totals. Never visitor-level or customer-level data.
+Users and settings, encrypted Google access tokens, chart notes, public page settings and short-lived report summaries (from Google Analytics, and from Search Console when it's connected). Never visitor-level or customer-level data.
 
 ## Links
 
 - [Home](${appUrl}/): what ${brand.name} is, with a live demo
 - [Live demo](${appUrl}/demo): a real public stats page made with ${brand.name}
-- [Pricing](${appUrl}/#pricing): ${free.name} and ${pro.name}
+- [Pricing](${appUrl}/#pricing): one plan, ${TRIAL_DAYS} days free
 - [Sign in](${appUrl}/signin): start with a Google account
 - [Privacy policy](${appUrl}/privacy): what is stored and what is read from Google
 - [Terms](${appUrl}/terms): billing, cancelling and refunds

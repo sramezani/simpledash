@@ -1,24 +1,24 @@
 ---
 title: What counts as a sale
-description: With Pro, tell SimpleDash which GA4 event or thank-you page means a sale, to see where the people behind your sales first found you.
-updated: 2026-10-18
+description: Tell SimpleDash which GA4 event or thank-you page means a sale, for the Sales number and to see where the people behind your sales first found you.
+updated: 2026-11-28
 ---
 
-With Pro, the **What brings customers** card shows where the people behind your signups and sales first found you, next to the visit it happened on. For sales, tell SimpleDash what counts as one: a GA4 key event like `purchase`, or views of a thank-you page.
+The **What brings customers** card shows where the people behind your signups and sales first found you, next to the visit it happened on. For sales, and the **Sales** number next to Signups, tell SimpleDash what counts as one: any GA4 event, like `purchase`, or views of a thank-you page.
 
 ## Choose it
 
-Open the site's settings (the gear in the site menu) and find **What counts as a sale?**
+On the dashboard, choose **Choose your sale** in the Sales number, or open the site's settings (the gear in the site menu) and find **What counts as a sale?**
 
-- **Nothing yet**: the card shows signups only.
-- **A key event**: pick one of your GA4 key events, usually `purchase`.
+- **Nothing yet** (settings only): the card shows signups only, and there's no Sales number.
+- **An event**: pick one from the list of every event of the last 30 days, usually `purchase`, or type its exact GA4 name.
 - **Views of a page**: type the path of the page people see after paying, such as `/thank-you`.
 
-Then choose **Save**.
+Then choose **Save**. In the **Actions** card, you can also open an event and choose **Use as sale**.
 
 <ImageSlot
   id="what-counts-as-a-sale"
-  alt="The What counts as a sale? setting with A key event selected and purchase chosen, next to Nothing yet and Views of a page"
+  alt="The What counts as a sale? setting with An event selected and purchase chosen, next to Nothing yet and Views of a page"
 >
   From /ui-kit/settings?state=pro&page=site (npm run content:screenshots): the What counts as a sale? section.
 </ImageSlot>
@@ -41,4 +41,3 @@ If your sales show up under `checkout.stripe.com` or another payment page, GA4 i
 
 - [What brings customers](/docs/what-brings-customers)
 - [Choose what counts as a signup](/docs/signups)
-- [Revenue from Stripe](/docs/revenue)

@@ -4,12 +4,13 @@ import { eq } from "drizzle-orm";
 import type { Route } from "next";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import type { SignupPickState } from "@/components/cards/signup-picker-form";
+import type { PickState } from "@/components/shared/event-choices";
+import { pickedEvent } from "@/config/events";
 import { requireSite, requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { site } from "@/lib/db/schema";
 import { classifyError } from "@/lib/ga4/errors";
-import { addProperty, listKeyEventNames, listProperties } from "@/lib/ga4/properties";
+import { addProperty, listProperties } from "@/lib/ga4/properties";
 import type { PropertyList } from "@/lib/ga4/property-choice";
 import { getSitePublicPage } from "@/lib/public-page/public-page";
 import { publicTag } from "@/lib/public-page/view";
@@ -37,7 +38,7 @@ export async function listMyProperties(): Promise<PropertyList> {
 
 /**
  * The site menu's click on a Google Analytics site that isn't one of the user's sites
- * yet (docs/SPEC.md section 28.1): it joins their list, on Free and Pro alike, with no
+ * yet (docs/SPEC.md section 28.1): it joins their list, with no
  * limit. The property must be in the user's own Google list.
  */
 export async function openSite(propertyId: string): Promise<SitePick> {
@@ -70,25 +71,22 @@ export async function removeSiteAction(formData: FormData) {
   redirect((next ? `${settingsRoutes.site(next.id)}?removed=1` : "/settings") as Route);
 }
 
-/** "Which action means a signup?": saves a key event of one of the user's own sites. */
+/**
+ * "Which event means a signup?": any GA4 event name for one of the user's own sites, from
+ * the list or typed (an event that hasn't happened yet). No Google call: the name is checked
+ * against GA4's naming rules, and the Signups number shows 0 until it happens.
+ */
 export async function chooseSignupEvent(
   siteId: string,
-  _state: SignupPickState,
+  _state: PickState,
   formData: FormData,
-): Promise<SignupPickState> {
-  const { user, site: chosen } = await requireSite(siteId);
-  const event = formData.get("event");
-  if (typeof event !== "string" || !/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(event)) {
-    return { error: "Pick one of the events in the list." };
-  }
-  let keyEvents: string[];
-  try {
-    keyEvents = await listKeyEventNames(user.id, chosen.propertyId, true);
-  } catch {
-    return { error: "Couldn't check your key events with Google. Please try again." };
-  }
-  if (!keyEvents.includes(event)) {
-    return { error: `"${event}" isn't a key event in Google Analytics any more.` };
+): Promise<PickState> {
+  const { site: chosen } = await requireSite(siteId);
+  const event = pickedEvent(formData);
+  if (!event) {
+    return {
+      error: "Pick an event, or type its exact name: a letter, then letters, numbers or _.",
+    };
   }
   await db.update(site).set({ signupEvent: event }).where(eq(site.id, chosen.id));
   refresh();

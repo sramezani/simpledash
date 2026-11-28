@@ -346,20 +346,54 @@ function samplePayload<R extends ReportName>(report: R, window: RangeWindow): Pa
         { device: "tablet" as const, label: "Tablet", visitors: Math.round(current * 0.02) },
       ],
     }),
-    actions: () => ({
-      current: {
-        [SAMPLE_SIGNUP_EVENT]: Math.round(current * 0.031),
-        file_download: Math.round(current * 0.012),
-        click: Math.round(current * 0.08),
-        form_submit: Math.round(current * 0.018),
-      },
-      previous: {
-        [SAMPLE_SIGNUP_EVENT]: Math.round(previous * 0.027),
-        file_download: Math.round(previous * 0.011),
-        click: Math.round(previous * 0.075),
-        form_submit: Math.round(previous * 0.017),
-      },
+    actions: () => {
+      // Times per visitor, the share of visitors who did it, and last period's times.
+      const rates: [string, number, number, number][] = [
+        ["page_view", 2.4, 1, 2.3],
+        ["session_start", 1.3, 1, 1.28],
+        ["first_visit", 0.71, 0.71, 0.7],
+        ["user_engagement", 1.9, 0.82, 1.85],
+        ["scroll", 0.62, 0.38, 0.6],
+        ["click", 0.08, 0.05, 0.075],
+        ["form_start", 0.052, 0.045, 0.05],
+        ["form_submit", 0.018, 0.016, 0.017],
+        [SAMPLE_SIGNUP_EVENT, 0.031, 0.029, 0.027],
+        [SAMPLE_SALE_EVENT, 0.006, 0.006, 0.007],
+        ["file_download", 0.012, 0.009, 0.011],
+        ["view_search_results", 0.02, 0.012, 0.022],
+        ["trial_started", 0.009, 0.009, 0.0],
+      ];
+      const pick = (f: (r: (typeof rates)[number]) => number) =>
+        Object.fromEntries(rates.map((r) => [r[0], f(r)]).filter(([, n]) => (n as number) > 0));
+      return {
+        current: pick((r) => Math.round(current * r[1])),
+        previous: pick((r) => Math.round(previous * r[3])),
+        people: pick((r) => Math.round(current * r[2])),
+        keyEvents: [SAMPLE_SIGNUP_EVENT, SAMPLE_SALE_EVENT].sort(),
+        complete: true,
+      };
+    },
+    sale_page_total: () => ({ current: 0, previous: 0 }),
+    event_days: () => ({
+      points: seriesKeys(window).map((key, i) => ({ key, count: 2 + ((i * 7) % 5) })),
     }),
+    event_pages: () => ({
+      rows: [
+        {
+          path: "/pricing",
+          count: Math.round(current * 0.02),
+          people: Math.round(current * 0.015),
+        },
+        { path: "/", count: Math.round(current * 0.01), people: Math.round(current * 0.008) },
+      ],
+    }),
+    event_sources: () => ({
+      rows: [
+        { source: "google", label: "Google", count: Math.round(current * 0.015) },
+        { source: "(direct)", label: "Direct", count: Math.round(current * 0.01) },
+      ],
+    }),
+    event_extra: () => ({ dimension: "linkDomain", rows: [{ value: "github.com", count: 12 }] }),
     ai_sources: () => ({
       rows: [
         { assistant: "ChatGPT", visitors: Math.round(current * 0.035) },

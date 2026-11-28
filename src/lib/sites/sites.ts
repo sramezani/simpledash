@@ -1,8 +1,8 @@
 import "server-only";
 import { and, desc, eq, isNotNull, isNull, lt, ne, or } from "drizzle-orm";
 import { cache } from "react";
-import { getPlan } from "@/lib/billing/billing";
-import { entitlements, type Entitlements, type PlanState } from "@/lib/billing/plan";
+import { getAccess } from "@/lib/billing/billing";
+import type { Access } from "@/lib/billing/plan";
 import { db } from "@/lib/db/client";
 import { site, type Site } from "@/lib/db/schema";
 import { chooseSite, siteList } from "./access";
@@ -16,8 +16,8 @@ export function getUserSites(userId: string): Promise<Site[]> {
 }
 
 export type SiteContext = {
-  plan: PlanState;
-  ent: Entitlements;
+  /** The trial, the subscription, or neither (everything pauses). */
+  access: Access;
   /** The list, in the order the sites were added. Every one of them opens. */
   sites: Site[];
   /** The site to show: the one in the address, or the active one. Null when it isn't theirs. */
@@ -26,15 +26,13 @@ export type SiteContext = {
 
 /**
  * Everything a signed-in page or action needs about sites, read once per request:
- * the plan, the list, and the site to show (the one in the address, or the active one).
+ * access, the list, and the site to show (the one in the address, or the active one).
  */
 export const getSiteContext = cache(
   async (userId: string, requested: string | null = null): Promise<SiteContext> => {
-    const [plan, rows] = await Promise.all([getPlan(userId), getUserSites(userId)]);
-    const ent = entitlements(plan);
+    const [granted, rows] = await Promise.all([getAccess(userId), getUserSites(userId)]);
     return {
-      plan,
-      ent,
+      access: granted,
       sites: siteList(rows),
       site: chooseSite(rows, requested),
     };

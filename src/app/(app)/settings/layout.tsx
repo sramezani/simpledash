@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SettingsNav, SettingsNavSkeleton } from "@/components/settings/settings-nav";
 import { SettingsShell } from "@/components/settings/settings-shell";
+import { TrialChip } from "@/components/shared/trial-chip";
+import { getAccess } from "@/lib/billing/billing";
+import { settingsRoutes } from "@/lib/settings-routes";
 import { requireUser } from "@/lib/auth/session";
 import { settingsNavGroups } from "@/lib/settings-nav";
 import { classifyError } from "@/lib/ga4/errors";
@@ -28,10 +31,24 @@ export default function SettingsLayout({ children }: LayoutProps<"/settings">) {
           <Nav />
         </Suspense>
       }
+      status={
+        <Suspense fallback={null}>
+          <Trial />
+        </Suspense>
+      }
     >
       {children}
     </SettingsShell>
   );
+}
+
+/** The free trial's days left, in the top bar. Nothing once the account pays. */
+async function Trial() {
+  const user = await requireUser();
+  const access = await getAccess(user.id);
+  return access.kind === "trial" ? (
+    <TrialChip daysLeft={access.daysLeft} href={settingsRoutes.billing} />
+  ) : null;
 }
 
 async function Nav() {

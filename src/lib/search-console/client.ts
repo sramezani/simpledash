@@ -12,6 +12,8 @@ import type { ScRequest, ScResponse } from "./reports";
  */
 
 const BASE = "https://www.googleapis.com/webmasters/v3";
+/** The URL Inspection API lives on its own host (docs/SPEC.md section 32). */
+const INSPECT_URL = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect";
 const TIMEOUT_MS = 20_000;
 
 export class SearchConsoleError extends Error {
@@ -55,7 +57,7 @@ function call<T>(userId: string, path: string, body?: unknown): Promise<T> {
 async function callWith<T>(token: string, path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${BASE}${path}`, {
+    response = await fetch(path.startsWith("https://") ? path : `${BASE}${path}`, {
       method: body ? "POST" : "GET",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -100,4 +102,37 @@ export function querySearchAnalytics(
     `/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
     request,
   );
+}
+
+/** What Google's index says about one page (the URL Inspection API's indexStatusResult). */
+export type IndexStatus = {
+  /** PASS (in Google), NEUTRAL (excluded), FAIL (an error), or unspecified. */
+  verdict?: string;
+  /** Google's own words, e.g. "Submitted and indexed" or "Crawled - currently not indexed". */
+  coverageState?: string;
+  robotsTxtState?: string;
+  indexingState?: string;
+  lastCrawlTime?: string;
+  pageFetchState?: string;
+  googleCanonical?: string;
+  userCanonical?: string;
+  crawledAs?: string;
+};
+
+/**
+ * Whether Google has a page in its index (the URL Inspection API, read-only scope): the
+ * version Google already has, not a live test. Google allows 2,000 checks per property a day.
+ */
+export async function inspectUrl(
+  userId: string,
+  siteUrl: string,
+  inspectionUrl: string,
+): Promise<{ status: IndexStatus; link: string | null }> {
+  const body = await call<{
+    inspectionResult?: { indexStatusResult?: IndexStatus; inspectionResultLink?: string };
+  }>(userId, INSPECT_URL, { inspectionUrl, siteUrl, languageCode: "en-US" });
+  return {
+    status: body.inspectionResult?.indexStatusResult ?? {},
+    link: body.inspectionResult?.inspectionResultLink ?? null,
+  };
 }

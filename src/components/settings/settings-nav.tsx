@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCardIcon, MailIcon, UserRoundIcon } from "lucide-react";
+import { CreditCardIcon, MailIcon, SparklesIcon, UserRoundIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,7 +9,12 @@ import { SiteIcon } from "@/components/shared/site-icon";
 import type { SettingsNavGroup, SettingsNavItem } from "@/lib/settings-nav";
 import { cn } from "@/lib/utils";
 
-const ICONS = { profile: UserRoundIcon, billing: CreditCardIcon, email: MailIcon } as const;
+const ICONS = {
+  profile: UserRoundIcon,
+  billing: CreditCardIcon,
+  email: MailIcon,
+  assistants: SparklesIcon,
+} as const;
 
 /**
  * The settings menu (docs/SPEC.md section 5): a column of groups beside the page from

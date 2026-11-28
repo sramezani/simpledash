@@ -53,9 +53,18 @@ export const cards = [
   {
     id: "signups",
     title: "Signups",
-    help: "How many times the action you picked as a signup happened.",
+    help: "How many times the event you picked as your signup happened in Google Analytics. Any event can be the signup, not only key events.",
     csv: true,
     publicAllowed: true,
+    publicDefault: false,
+  },
+  {
+    // The Sales number in the overview (docs/SPEC.md section 11.2): owner only.
+    id: "sale-count",
+    title: "Sales",
+    help: "How many times what you chose as a sale happened: an event, or views of your thank-you page. Change it with the pencil, or in the site's settings.",
+    csv: false,
+    publicAllowed: false,
     publicDefault: false,
   },
   {
@@ -109,25 +118,8 @@ export const cards = [
   {
     id: "actions",
     title: "Actions",
-    help: "Downloads, outbound clicks, form submits and signups that Google Analytics recorded.",
+    help: "Every event Google Analytics recorded, in plain words: how many times, by how many people, and the change against the period before. Click one to see its days, pages and sources. Counts from Google only; no guesses about why.",
     csv: true,
-    publicAllowed: false,
-    publicDefault: false,
-  },
-  {
-    // Pro with Stripe connected (docs/SPEC.md section 28.3). Private: never on public pages.
-    id: "revenue",
-    title: "Revenue",
-    help: "What customers paid through Stripe minus refunds, before Stripe's fees, in your main currency. Read from your Stripe account (read-only) and counted in your site's time zone. MRR is the monthly price of active and past-due subscriptions, before discounts, at the last sync.",
-    csv: false,
-    publicAllowed: false,
-    publicDefault: false,
-  },
-  {
-    id: "customers",
-    title: "New customers",
-    help: "Customers Stripe created in this period. “1 per 412 visitors” is visitors divided by new customers, for the same days.",
-    csv: false,
     publicAllowed: false,
     publicDefault: false,
   },

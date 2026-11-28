@@ -1,5 +1,6 @@
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
+import { nextRedirects } from "./src/config/redirects";
 
 // Basic security headers (docs/SPEC.md section 19). HSTS is set at Cloudflare.
 // A full CSP with script nonces would make the static pages dynamic, so it waits.
@@ -37,6 +38,10 @@ const nextConfig: NextConfig = {
       { source: `/${section}.md`, destination: `/llms.mdx/${section}/content.md` },
       { source: `/${section}/:slug*.md`, destination: `/llms.mdx/${section}/:slug*/content.md` },
     ]);
+  },
+  // Moved and removed content addresses answer 301 (docs/CONTENT-PLAN.md section 15).
+  async redirects() {
+    return nextRedirects();
   },
   async headers() {
     return [

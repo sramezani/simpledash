@@ -117,13 +117,13 @@ describe("metricChanges", () => {
   const options = { signupEvent: "sign_up", saleEvent: "purchase", salePage: null, search: null };
 
   it("shows Visitors only on Free", () => {
-    expect(metricChanges(reports, { ...options, pro: false }).map((m) => m.id)).toEqual([
+    expect(metricChanges(reports, { ...options, goals: false }).map((m) => m.id)).toEqual([
       "visitors",
     ]);
   });
 
-  it("adds Signups (total from Actions) and Sales on Pro", () => {
-    const [visitors, signups, sales] = metricChanges(reports, { ...options, pro: true });
+  it("adds Signups (total from Actions) and Sales when asked", () => {
+    const [visitors, signups, sales] = metricChanges(reports, { ...options, goals: true });
     expect(visitors!.breakdown.movers[0]!.pages[0]!.key).toBe("/blog/ga4");
     expect(signups!.breakdown.total).toEqual({ now: 9, then: 4 });
     expect(signups!.breakdown.movers[0]!.delta).toBe(5);
@@ -132,7 +132,7 @@ describe("metricChanges", () => {
 
   it("leaves the sales total out when GA4 cut the list off", () => {
     const cut = { ...reports, goals: { ...reports.goals, complete: false } };
-    const sales = metricChanges(cut, { ...options, pro: true }).find((m) => m.id === "sales");
+    const sales = metricChanges(cut, { ...options, goals: true }).find((m) => m.id === "sales");
     expect(sales!.breakdown.total).toBeNull();
   });
 });

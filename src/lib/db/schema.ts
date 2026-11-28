@@ -6,6 +6,7 @@
 // Better Auth tables: generated with `npx auth generate` (the Better Auth CLI),
 // with timestamps switched to timestamptz. `account` holds the encrypted Google tokens.
 import { relations, sql } from "drizzle-orm";
+import { TRIAL_DAYS } from "@/config/plans";
 import {
   boolean,
   date,
@@ -92,6 +93,227 @@ export const verification = pgTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
+// ── Sign-in for AI assistants (MCP, docs/SPEC.md section 32) ────────────
+// Better Auth's jwt, oauth-provider (through @better-auth/mcp) and cimd plugin tables,
+// generated with , with timestamps switched to timestamptz. They hold
+// the assistants a user connected, their tokens and consents: no numbers, no visitor data.
+
+export const jwks = pgTable("jwks", {
+  id: text("id").primaryKey(),
+  publicKey: text("public_key").notNull(),
+  privateKey: text("private_key").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  alg: text("alg"),
+  crv: text("crv"),
+});
+
+export const oauthClient = pgTable(
+  "oauth_client",
+  {
+    id: text("id").primaryKey(),
+    clientId: text("client_id").notNull().unique(),
+    clientSecret: text("client_secret"),
+    clientDiscoveryId: text("client_discovery_id"),
+    disabled: boolean("disabled").default(false),
+    skipConsent: boolean("skip_consent"),
+    enableEndSession: boolean("enable_end_session"),
+    subjectType: text("subject_type"),
+    scopes: text("scopes").array(),
+    clientCredentialsScopes: text("client_credentials_scopes")
+      .array()
+      .default([]),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }),
+    name: text("name"),
+    uri: text("uri"),
+    icon: text("icon"),
+    contacts: text("contacts").array(),
+    tos: text("tos"),
+    policy: text("policy"),
+    softwareId: text("software_id"),
+    softwareVersion: text("software_version"),
+    softwareStatement: text("software_statement"),
+    redirectUris: text("redirect_uris").array().notNull(),
+    postLogoutRedirectUris: text("post_logout_redirect_uris").array(),
+    backchannelLogoutUri: text("backchannel_logout_uri"),
+    backchannelLogoutSessionRequired: boolean(
+      "backchannel_logout_session_required",
+    ),
+    tokenEndpointAuthMethod: text("token_endpoint_auth_method"),
+    applicationType: text("application_type"),
+    jwks: text("jwks"),
+    jwksUri: text("jwks_uri"),
+    grantTypes: text("grant_types").array(),
+    responseTypes: text("response_types").array(),
+    requirePKCE: boolean("require_pkce"),
+    dpopBoundAccessTokens: boolean("dpop_bound_access_tokens").default(false),
+    referenceId: text("reference_id"),
+    metadata: jsonb("metadata"),
+  },
+  (table) => [index("oauthClient_userId_idx").on(table.userId)],
+);
+
+export const oauthResource = pgTable("oauth_resource", {
+  id: text("id").primaryKey(),
+  identifier: text("identifier").notNull().unique(),
+  name: text("name").notNull(),
+  accessTokenTtl: integer("access_token_ttl"),
+  refreshTokenTtl: integer("refresh_token_ttl"),
+  signingAlgorithm: text("signing_algorithm"),
+  signingKeyId: text("signing_key_id"),
+  allowedScopes: text("allowed_scopes").array(),
+  customClaims: jsonb("custom_claims"),
+  dpopBoundAccessTokensRequired: boolean(
+    "dpop_bound_access_tokens_required",
+  ).default(false),
+  disabled: boolean("disabled").default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }),
+  policyVersion: integer("policy_version").default(1),
+  metadata: jsonb("metadata"),
+});
+
+export const oauthClientResource = pgTable(
+  "oauth_client_resource",
+  {
+    id: text("id").primaryKey(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: "cascade" }),
+    resourceId: text("resource_id")
+      .notNull()
+      .references(() => oauthResource.identifier, { onDelete: "cascade" }),
+    metadata: jsonb("metadata"),
+    createdAt: timestamp("created_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("oauthClientResource_clientId_resourceId_uidx").on(
+      table.clientId,
+      table.resourceId,
+    ),
+    index("oauthClientResource_clientId_idx").on(table.clientId),
+    index("oauthClientResource_resourceId_idx").on(table.resourceId),
+  ],
+);
+
+export const oauthRefreshToken = pgTable(
+  "oauth_refresh_token",
+  {
+    id: text("id").primaryKey(),
+    token: text("token").notNull().unique(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: "cascade" }),
+    sessionId: text("session_id").references(() => session.id, {
+      onDelete: "set null",
+    }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    referenceId: text("reference_id"),
+    authorizationCodeId: text("authorization_code_id"),
+    resources: text("resources").array(),
+    requestedUserInfoClaims: text("requested_user_info_claims").array(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    revoked: timestamp("revoked", { withTimezone: true }),
+    rotatedAt: timestamp("rotated_at", { withTimezone: true }),
+    rotationReplayResponse: text("rotation_replay_response"),
+    rotationReplayExpiresAt: timestamp("rotation_replay_expires_at", { withTimezone: true }),
+    authTime: timestamp("auth_time", { withTimezone: true }),
+    confirmation: jsonb("confirmation"),
+    scopes: text("scopes").array().notNull(),
+  },
+  (table) => [
+    index("oauthRefreshToken_clientId_idx").on(table.clientId),
+    index("oauthRefreshToken_sessionId_idx").on(table.sessionId),
+    index("oauthRefreshToken_userId_idx").on(table.userId),
+    index("oauthRefreshToken_authorizationCodeId_idx").on(
+      table.authorizationCodeId,
+    ),
+  ],
+);
+
+export const oauthAccessToken = pgTable(
+  "oauth_access_token",
+  {
+    id: text("id").primaryKey(),
+    token: text("token").notNull().unique(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: "cascade" }),
+    sessionId: text("session_id").references(() => session.id, {
+      onDelete: "set null",
+    }),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    referenceId: text("reference_id"),
+    authorizationCodeId: text("authorization_code_id"),
+    resources: text("resources").array(),
+    requestedUserInfoClaims: text("requested_user_info_claims").array(),
+    refreshId: text("refresh_id").references(() => oauthRefreshToken.id, {
+      onDelete: "cascade",
+    }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    revoked: timestamp("revoked", { withTimezone: true }),
+    confirmation: jsonb("confirmation"),
+    scopes: text("scopes").array().notNull(),
+  },
+  (table) => [
+    index("oauthAccessToken_clientId_idx").on(table.clientId),
+    index("oauthAccessToken_sessionId_idx").on(table.sessionId),
+    index("oauthAccessToken_userId_idx").on(table.userId),
+    index("oauthAccessToken_authorizationCodeId_idx").on(
+      table.authorizationCodeId,
+    ),
+    index("oauthAccessToken_refreshId_idx").on(table.refreshId),
+  ],
+);
+
+export const oauthConsent = pgTable(
+  "oauth_consent",
+  {
+    id: text("id").primaryKey(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    referenceId: text("reference_id"),
+    resources: text("resources").array(),
+    requestedUserInfoClaims: text("requested_user_info_claims").array(),
+    scopes: text("scopes").array().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index("oauthConsent_clientId_idx").on(table.clientId),
+    index("oauthConsent_userId_idx").on(table.userId),
+  ],
+);
+
+export const oauthClientAssertion = pgTable("oauth_client_assertion", {
+  id: text("id").primaryKey(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+/**
+ * How many MCP tool calls each user made per day (docs/SPEC.md section 32): a count only, no
+ * questions and no answers, so /admin can tell whether anyone uses SimpleDash in an assistant.
+ */
+export const mcpDay = pgTable(
+  "mcp_day",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    calls: integer("calls").default(0).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.day] })],
+);
+
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
@@ -143,14 +365,14 @@ export const site = pgTable(
     addedAt: timestamp("added_at", { withTimezone: true }),
     /** When its dashboard was last opened (stamped at most hourly), for warm-cache. */
     lastViewedAt: timestamp("last_viewed_at", { withTimezone: true }),
-    /** The Search Console property for Google search insights (Pro), e.g. sc-domain:example.com. */
+    /** The Search Console property for Google search insights, e.g. sc-domain:example.com. */
     searchConsoleUrl: text("search_console_url"),
     /** Extra spellings of the site's name, for "Your name vs others" (at most 10). */
     brandTerms: text("brand_terms")
       .array()
       .default(sql`'{}'::text[]`)
       .notNull(),
-    /** What counts as a sale (Pro): a GA4 key event, or a "thank you" page path. */
+    /** What counts as a sale: a GA4 event, or a "thank you" page path. */
     saleEvent: text("sale_event"),
     salePage: text("sale_page"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -270,12 +492,27 @@ export const publicPage = pgTable(
   (table) => [index("public_page_user_idx").on(table.userId)],
 );
 
-/** Free unless Stripe says otherwise; Stripe is only involved once someone upgrades to Pro. */
+/**
+ * A free trial from sign-up, then the subscription. Stripe is only involved once someone
+ * subscribes (docs/SPEC.md section 16).
+ */
 export const billing = pgTable("billing", {
   userId: text("user_id")
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
-  /** The Stripe subscription status, or null on Free before the first upgrade. */
+  /**
+   * When the free trial ends. New accounts: sign-up plus TRIAL_DAYS. Accounts from before the
+   * trial (migration 0009) got TRIAL_DAYS from the day it ran.
+   */
+  trialEndsAt: timestamp("trial_ends_at", { withTimezone: true })
+    .default(sql.raw(`now() + interval '${TRIAL_DAYS} days'`))
+    .notNull(),
+  /** The trial emails, each sent once: "3 days left", and "your trial ended". */
+  trialReminderSentAt: timestamp("trial_reminder_sent_at", { withTimezone: true }),
+  trialEndedSentAt: timestamp("trial_ended_sent_at", { withTimezone: true }),
+  /** The one-off email to accounts from before the trial, saying Free is ending. */
+  planChangeSentAt: timestamp("plan_change_sent_at", { withTimezone: true }),
+  /** The Stripe subscription status, or null before the first subscription. */
   status: text("status"),
   /** Which paid plan the subscription is for, from its price (the webhook). Null before the first payment. */
   plan: text("plan", { enum: ["pro"] }),
@@ -312,59 +549,6 @@ export const stripeEvent = pgTable("stripe_event", {
   type: text("type").notNull(),
   receivedAt: timestamp("received_at", { withTimezone: true }).defaultNow().notNull(),
 });
-
-// ── Revenue from Stripe (Sprint 7) ──────────────────────────────────────
-
-/**
- * A site's read-only Stripe connection: a pasted restricted key, encrypted like the
- * Google tokens. Only its last 4 characters are ever shown again.
- */
-export const revenueSource = pgTable("revenue_source", {
-  siteId: text("site_id")
-    .primaryKey()
-    .references(() => site.id, { onDelete: "cascade" }),
-  userId: text("user_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  /** The key, encrypted. */
-  secret: text("secret").notNull(),
-  /** Its last 4 characters, to recognise it. */
-  keyHint: text("key_hint").notNull(),
-  livemode: boolean("livemode").notNull(),
-  status: text("status", { enum: ["ok", "invalid"] })
-    .default("ok")
-    .notNull(),
-  /** The first day the totals cover (the backfill reaches back to it). */
-  coversFrom: date("covers_from"),
-  lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),
-  lastError: text("last_error"),
-  /** Subscriptions with usage-based prices, which MRR can't count. */
-  mrrLeftOut: integer("mrr_left_out").default(0).notNull(),
-  connectedAt: timestamp("connected_at", { withTimezone: true }).defaultNow().notNull(),
-});
-
-/**
- * Daily totals from Stripe for one site, in the site's time zone. Amounts are in each
- * currency's smallest unit. Never customer names, emails, card or customer IDs.
- */
-export const revenueDay = pgTable(
-  "revenue_day",
-  {
-    siteId: text("site_id")
-      .notNull()
-      .references(() => site.id, { onDelete: "cascade" }),
-    day: date("day").notNull(),
-    /** { EUR: { charged, refunded } }: money that day, per currency. */
-    money: jsonb("money").$type<Record<string, { charged: number; refunded: number }>>().notNull(),
-    newCustomers: integer("new_customers").default(0).notNull(),
-    /** Monthly recurring revenue per currency, on the days it was recorded. */
-    mrr: jsonb("mrr").$type<Record<string, number>>(),
-  },
-  (table) => [primaryKey({ columns: [table.siteId, table.day] })],
-);
-
-export type RevenueSource = typeof revenueSource.$inferSelect;
-export type RevenueDay = typeof revenueDay.$inferSelect;
 
 export type Billing = typeof billing.$inferSelect;
 export type PublicPage = typeof publicPage.$inferSelect;

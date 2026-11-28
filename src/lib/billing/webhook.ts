@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { paidPlanIds, type PaidPlanId } from "@/config/plans";
+import { plan as thePlan, type PlanId } from "@/config/plans";
 import { PAID_STATUSES } from "./plan";
 
 /**
@@ -14,27 +14,25 @@ export type SubscriptionFacts = {
   /** Set at checkout in the subscription's metadata. */
   userId: string | null;
   status: string;
-  /** From the price. A paid subscription on an unknown price is still Pro (and reported). */
-  plan: PaidPlanId;
+  /** From the price. A subscription on an unknown (older) price is still the plan, and reported. */
+  plan: PlanId;
   interval: "month" | "year" | null;
   priceId: string | null;
   currentPeriodEnd: Date | null;
   cancelAtPeriodEnd: boolean;
 };
 
-/** The price IDs, monthly and yearly for each paid plan. */
-export type PlanPrices = Record<PaidPlanId, Record<"month" | "year", string>>;
+/** The plan's price IDs, monthly and yearly. */
+export type PlanPrices = Record<PlanId, Record<"month" | "year", string>>;
 
 /** Which plan and interval a price ID is, or null when it isn't one of ours. */
 export function priceInfo(
   priceId: string | null,
   prices: PlanPrices,
-): { plan: PaidPlanId; interval: "month" | "year" } | null {
+): { plan: PlanId; interval: "month" | "year" } | null {
   if (!priceId) return null;
-  for (const plan of paidPlanIds) {
-    for (const interval of ["month", "year"] as const) {
-      if (prices[plan][interval] === priceId) return { plan, interval };
-    }
+  for (const interval of ["month", "year"] as const) {
+    if (prices[thePlan.id][interval] === priceId) return { plan: thePlan.id, interval };
   }
   return null;
 }
@@ -54,8 +52,8 @@ export function subscriptionFacts(
     customerId: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
     userId: sub.metadata?.userId ?? null,
     status: sub.status,
-    // One paid plan: an old or unknown price (say, from before Pro) is still Pro, and reported.
-    plan: known?.plan ?? "pro",
+    // One plan: an old or unknown price (say, the launch price) is still the plan, and reported.
+    plan: known?.plan ?? thePlan.id,
     interval,
     priceId,
     currentPeriodEnd: item?.current_period_end ? new Date(item.current_period_end * 1000) : null,

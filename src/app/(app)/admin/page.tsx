@@ -58,22 +58,34 @@ async function Counts() {
       ],
     },
     {
-      title: "Plans",
+      title: "Accounts",
       rows: [
-        ["Free", formatNumber(u.plans.free)],
-        ["Pro, monthly", formatNumber(u.plans.proMonthly)],
-        ["Pro, yearly", formatNumber(u.plans.proYearly)],
+        ["On the free trial", formatNumber(u.plans.trial)],
+        ["Trial ended, not paying", formatNumber(u.plans.ended)],
+        ["Paying monthly", formatNumber(u.plans.monthly)],
+        ["Paying yearly", formatNumber(u.plans.yearly)],
         ...(u.plans.otherPaid > 0
           ? [["Paying, another price", formatNumber(u.plans.otherPaid)] as [string, string]]
           : []),
-        ["On Pro", u.freeToPaid === null ? "Not yet" : formatPercent(u.freeToPaid * 100)],
+        [
+          "Paying, of all accounts",
+          u.paidShare === null ? "Not yet" : formatPercent(u.paidShare * 100),
+        ],
       ],
     },
     {
       title: "Features",
       rows: [
         ["Public pages on", formatNumber(u.publicPages)],
-        ["Monday email on (Pro)", formatNumber(u.weeklyEmail)],
+        ["Monday email on", formatNumber(u.weeklyEmail)],
+      ],
+    },
+    {
+      title: "AI assistants",
+      rows: [
+        ["Accounts with one connected", formatNumber(u.assistants.connectedAccounts)],
+        ["Accounts that asked, last 7 days", formatNumber(u.assistants.activeAccounts7)],
+        ["Questions, last 7 days", formatNumber(u.assistants.calls7)],
       ],
     },
   ];

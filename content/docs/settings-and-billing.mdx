@@ -1,7 +1,7 @@
 ---
 title: Settings and billing
-description: Where every SimpleDash setting lives, how to upgrade to Pro, switch between monthly and yearly, update your card, see invoices and cancel.
-updated: 2026-11-06
+description: Where every SimpleDash setting lives, how to subscribe, switch between monthly and yearly, update your card, see invoices and cancel.
+updated: 2026-11-28
 ---
 
 Settings has a menu on the left: **Profile**, **Plan & billing** and **Monday email** for your account, then one page per site. Each site shows its name in Google Analytics, with its address and property ID under it, and a site you've just made in Google Analytics shows up there on its own. Billing goes through Stripe: upgrade, switch between monthly and yearly, update your card or cancel in a few clicks.
@@ -23,9 +23,9 @@ Choose **Settings** at the top right of the dashboard. To open one site's settin
 | Page | What you can do |
 | --- | --- |
 | **Profile** | See your name and email, sign out, pick light or dark, disconnect Google, delete your account |
-| **Plan & billing** | Upgrade to Pro, manage billing, see when your plan renews or ends |
-| **Monday email** | Turn the [Monday email](/docs/monday-email) on or off (Pro) |
-| **A site** | Its [public page](/docs/public-page), [Google Search Console](/docs/google-search), [revenue from Stripe](/docs/revenue), [what counts as a sale](/docs/what-counts-as-a-sale), and removing the site |
+| **Plan & billing** | The free trial's days left, subscribing, managing billing, and when your plan renews or ends |
+| **Monday email** | Turn the [Monday email](/docs/monday-email) on or off |
+| **A site** | Its [public page](/docs/public-page), [Google Search Console](/docs/google-search), [what counts as a sale](/docs/what-counts-as-a-sale), and removing the site |
 
 ## Light and dark
 
@@ -33,15 +33,17 @@ SimpleDash follows your device's light or dark setting. To pick one yourself, us
 
 The choice is kept in this browser, so another browser or device starts with its own setting.
 
-## Upgrade to Pro
+## Subscribe
 
-Go to **Plan & billing**, choose **Monthly** (<Price plan="pro" interval="month" />) or **Yearly** (<Price plan="pro" interval="year" />, <MonthsFree /> months free), then **Upgrade to Pro**. Stripe's checkout page opens; after paying you're back on your dashboard with Pro active.
+Go to **Plan & billing**, choose **Monthly** (<Price interval="month" />) or **Yearly** (<Price interval="year" />, <MonthsFree /> months free), then **Subscribe**. Stripe's checkout page opens; afterwards you're back on your dashboard.
+
+During the free trial, your first payment is on the day the trial ends, so subscribing early costs no free days. [How the free trial works](/docs/plans#how-the-free-trial-works).
 
 Prices include tax. Stripe is the merchant of record, so it handles sales tax and VAT, and SimpleDash never sees your card.
 
 ## Manage billing
 
-Once you're on Pro, **Manage billing** opens Stripe's billing page, where you can:
+Once you've subscribed, **Manage billing** opens Stripe's billing page, where you can:
 
 - update your card
 - download invoices
@@ -50,13 +52,13 @@ Once you're on Pro, **Manage billing** opens Stripe's billing page, where you ca
 
 ## Cancel
 
-Choose **Manage billing**, then cancel in Stripe. Pro keeps working until the end of the period you paid for, then your account moves to Free. Nothing is deleted. Plan & billing shows the date it ends, for example "Pro · <Price plan="pro" interval="month" /> a month · ends on 2 Nov 2026".
+Choose **Manage billing**, then cancel in Stripe. SimpleDash keeps working until the end of the period you paid for, then pauses. Nothing is deleted. Plan & billing shows the date it ends, for example "<Price interval="month" /> a month · ends on 2 Nov 2026".
 
 ## If a payment fails
 
-Plan & billing shows a note asking you to update your card. Pro keeps working while Stripe retries the payment. Update the card in **Manage billing** to keep it running.
+Plan & billing shows a note asking you to update your card. SimpleDash keeps working while Stripe retries the payment. Update the card in **Manage billing** to keep it running.
 
 ## Related
 
-- [Free and Pro](/docs/plans)
+- [Price and free trial](/docs/plans)
 - [Disconnect Google or delete your account](/docs/delete-account)

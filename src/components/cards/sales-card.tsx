@@ -63,7 +63,7 @@ const sourceIcon = (source: string) => (
 );
 
 /**
- * What brings customers (docs/SPEC.md section 31.1), Pro. For signups and for sales:
+ * What brings customers (docs/SPEC.md section 31.1). For signups and for sales:
  * where the people first came from next to the visit it happened on, the paths
  * between the two, how long it took, and landing pages. GA4's own whole counts only;
  * revenue only when GA4 itself has purchase values.

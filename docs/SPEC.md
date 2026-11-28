@@ -4,6 +4,8 @@ Oct 11, 2026 · Written by Claude Code from `docs/ROADMAP.md` · Status: approve
 
 **Updated Oct 11, 2026 (session 2):** a yearly price and Growth shown as "coming soon" (sections 16 and 17), one theme and brand file and a UI quality bar (section 18), and code structure and reuse rules (section 4).
 
+**Updated Nov 28, 2026 (session 23):** one plan replaces Free and Pro: SimpleDash at $4.90 a month or $49 a year, with a 30-day free trial that needs no card and starts at sign-up (section 16). Revenue from Stripe is removed (section 28.3). The Actions card reads every GA4 event with plain names, opens a detail view for each one, and Sales takes Revenue's place in the top numbers (sections 11.2 and 11.9). SimpleDash also works inside Claude, ChatGPT and other AI assistants through one link (section 32). Older notes below that mention Free, Pro or revenue describe the app before this change.
+
 **Updated Oct 27, 2026 (session 18):** a new footer for the landing and legal pages: a brand-coloured band with a last call, a live band of SimpleDash's own numbers, and the name as a bar chart of its last 10 days (sections 5, 17 and 18).
 
 **Updated Oct 15, 2026 (session 13, end):** ranges end today (Siamak): Last 7 days, Last 30 days and Last 12 months include today so far, on the dashboard and public pages, and are compared with the period before. Free's 30 days start on the first day of Last 30 days. The Monday email keeps last Monday to Sunday with its own range (`lastWeekRange`). Reports for ranges that end today stay fresh for 30 minutes (an hour on public pages) (sections 8, 10, 14 and 16).
@@ -622,24 +624,21 @@ Help text for every count: "Visitors that Google Analytics counted. People who r
 
 Unit tests cover every rule, plus zeros, ties and rounding.
 
-### 11.2 Visitors, Page views, Avg. time and Signups
+### 11.2 Visitors, Page views, Avg. time, Signups and Sales
 
-**The four numbers:**
+**The numbers:**
 
 - **Visitors** = `activeUsers`.
 - **Page views** = `screenPageViews`.
 - **Avg. time** = `userEngagementDuration` ÷ `activeUsers`, shown like "1m 23s".
-- **Signups** = `eventCount` of the chosen key event, taken from the `actions` report.
+- **Signups** = `eventCount` of the chosen event, taken from the `actions` report. **Any event can be the signup** (Nov 28, 2026), not only key events.
+- **Sales** (Nov 28, 2026, in Revenue's old place) = `eventCount` of the sale event, or `screenPageViews` of the thank-you page (`sale_page_total`), with its change. Until a sale is chosen, a dashed "Choose your sale" opens the same picker.
 
 Each number shows its % change with an arrow and a word. Colour is never the only signal.
 
 **Why Signups uses `eventCount`:** GA4's `keyEvents` metric only counts from the moment an event was marked as a key event. Older periods would show fake zeros.
 
-**Signups empty state:** "Which action means a signup?"
-
-- If the property has key events (`listKeyEvents`, Admin API), the card shows a picker of them.
-- If it has none, the card shows a short how-to (GA4 → Admin → Events → "Mark as key event") with a link to Google's help.
-- With no event chosen, the card **never shows a zero**.
+**The picker** (`GoalPicker`, `EventChoices`, Nov 28, 2026): every event of the last 30 days (`actions` on `30d`, from the cache, `pickerEvents`), except GA4's automatic ones, in plain words with the GA4 name under it, its 30-day count and a ★ for key events (GA4's `isKeyEvent`). Names that look like a signup (or a sale) come first, as "Looks like a signup, from its name" (`suggestedFor`); a search box from 7 events; "Not in the list? Type its exact name" for an event that hasn't happened yet. Native radios, no new dependency. The server actions check only GA4's naming rules (`EVENT_NAME`, `pickedEvent`). It is on the Signups and Sales numbers (popover), in Settings → the site ("What counts as a signup?", "What counts as a sale?" with Nothing yet / An event / Views of a page), and as "Use as signup / sale" in an event's detail. With no event chosen, the number **never shows a zero**.
 
 ### 11.3 Visitors chart
 
@@ -731,14 +730,16 @@ Three tabs: **Browser | OS | Device**, each with visitors, share and an icon.
 
 ### 11.9 Actions
 
-**Rows:**
+**Every event GA4 recorded** (Nov 28, 2026; until then four fixed rows). The `actions` report is `eventName` × `isKeyEvent` with `eventCount` and `activeUsers`, both periods, no filter, the 500 busiest rows (cache key `events=v2`, warmed hourly). Plain names come from `src/config/events.ts`: Google's automatic, Enhanced Measurement and recommended events with their meaning from Google's help pages, and a site's own events by their name in sentence case ("trial_started" → "Trial started", "Your own events"). Nothing is guessed beyond Google's definitions.
 
-- **Downloads:** `file_download`.
-- **Outbound clicks:** `click`. Enhanced Measurement sends this event for links that leave the site.
-- **Form submits:** `form_submit`.
-- **Signups:** the chosen event.
+**The card** (`ActionsCard`, full width; `eventSections`, tested):
 
-Rows with zero are hidden. If every row is zero, the card says: "No actions recorded yet. Turn on Enhanced Measurement in GA4 to count downloads, outbound clicks and forms." It also links to Google's help.
+- Groups: Your signups and sales → Key events ★ → What people did → Your own events, with GA4's automatic events (page views, visits, first visits, time-on-page checks) behind "Show automatic events".
+- Each row: icon, plain name, the GA4 name in small type, count, people and their share of visitors (`@xl`; on phones people fold away), and the change. An event with none this period and some before says "None now · 9 before" (tracking may have broken); one with none before says "New".
+- A row opens its detail (`GET /api/events?site=&range=&event=`, cached, owner only): times by people with the change, per hour/day/month, where it happened (`pagePath`), where those visits came from (`sessionSource`), its own breakdown when Google has one (`linkDomain` for outbound clicks, `fileName` for downloads, `searchTerm`, `videoTitle`, `method`; checked against the Data API schema, Nov 28, 2026; form events have none), pair facts as plain numbers ("44 people started a form, and 12 sent a form"), and "Use as signup / sale".
+- With page views only, it says how to turn on Enhanced Measurement. CSV: action, GA4 name, count, people, count before.
+
+**Public pages never get event names:** the public page's `actions` holds the signup's counts only (`publicActions`), and the public live route keeps Google's event names and the shown signup (`publicLiveEvents`).
 
 ### 11.10 Live globe
 
@@ -932,58 +933,46 @@ There is no setup screen. Every state below is a card or banner on the dashboard
 
 ## 16. Billing
 
-**Plans and prices** (Siamak, Oct 14, 2026; they replace Starter, Growth and the 14-day trial). They live in one place, `src/config/plans.ts`, which feeds the pricing section, the upgrade screens, settings, the terms, structured data, `llms.txt` and every server-side limit.
+**One plan, with a free trial** (Siamak, Nov 28, 2026; it replaces Free and Pro). It lives in `src/config/plans.ts` (`plan`, `TRIAL_DAYS`), which feeds the pricing section, the subscribe screens, settings, the terms, structured data, `llms.txt` and every check.
 
-| Plan | Price | What it includes |
-| --- | --- | --- |
-| **Free** | $0. No card, no time limit | All the GA4 sites in the Google account (no limit, since Oct 15, 2026); Today, Yesterday, 7 and 30 days (custom days inside the last 30); every dashboard card; a public stats page per site with "Powered by SimpleDash" |
-| **Pro** | $9 a month, or $90 a year (2 months free), tax included. Launch price: it stays the same while the subscription runs without a break | Everything in Free, plus: 12 months and any dates, the Monday email, Google search insights (section 28.2), revenue from Stripe and sales by source (section 28.3), and a public page without our link |
+| | |
+| --- | --- |
+| **Price** | $4.90 a month, or $49 a year (2 months free), tax included. Launch price: it stays the same while the subscription runs without a break |
+| **Free trial** | 30 days from sign-up, with everything and no card |
+| **Includes** | Every GA4 site in the account, 12 months and any dates, every card, the Monday email, Google search insights (section 28.2), what brings customers (section 31.1), public stats pages, AI assistants (section 32). No traffic limits |
 
-- "2 months free" is worked out from the prices (12 × $9 − $90 = $18, which is 2 months of $9). It is never typed in by hand.
-- Prices are in US dollars (`currency` in `plans.ts`) and shown as "$9" (`formatPrice`, narrow symbol).
-- Stripe has one product, "SimpleDash Pro" (SaaS tax code `txcd_10103001`), with two tax-inclusive USD prices: `STRIPE_PRICE_MONTHLY` and `STRIPE_PRICE_YEARLY` (section 22).
-- The terms say Free may change, with 30 days' notice by email.
+- "2 months free" and "Save $9.80 a year" are worked out from the prices (rounded to cents in `prices.ts`), never typed.
+- Stripe has one product, "SimpleDash" (SaaS tax code `txcd_10103001`), with two tax-inclusive USD prices: `STRIPE_PRICE_MONTHLY` ($4.90) and `STRIPE_PRICE_YEARLY` ($49) (section 22). An older price is still the plan, and reported to Sentry.
 
-**Limits** (`entitlements(planState)` in `src/lib/billing/plan.ts`, from `plans.ts`). The number of sites is not one of them: both plans open every site (Siamak, Oct 15, 2026; until then Free had 1 and Pro 10).
+**Access** (`access(billing, now, staff)` in `src/lib/billing/plan.ts`, tested; `getAccess(userId)`):
 
-| Limit | Free | Pro | Enforced in |
-| --- | --- | --- | --- |
-| `fullHistory` | No: the last 30 days (`FREE_HISTORY_DAYS`) | Yes | `rangeForPlan` (`src/lib/ga4/ranges.ts`): the dashboard, CSV downloads and public pages show Last 30 days instead of an older range, with a note on the dashboard. The date menu shows "Last 12 months" with a Pro badge that opens Settings → Plan & billing, and the calendar starts 30 days back |
-| `weeklyEmail` | No | Yes | The weekly-email job only reads paying accounts; Settings shows the email as part of Pro |
-| `searchConsole`, `revenue` | No | Yes | Their actions, cards, jobs and settings sections (section 28) |
-| `poweredBy` | Yes | No | The public page's footer (section 15); the landing page's demo always shows it |
+- **Paid:** the Stripe subscription is `active`, `trialing` (subscribed during the trial) or `past_due`.
+- **Trial:** `billing.trial_ends_at` is in the future. New accounts get sign-up plus 30 days (`createUserRows`); accounts from before Nov 28, 2026 got 30 days from migration `0009`.
+- **Ended:** neither. Everything pauses; nothing is deleted.
+- **Staff:** an address in `ADMIN_EMAILS` always counts as paid, so SimpleDash's own site, public page and footer numbers never pause.
 
-**Plan state** (`getPlan(user)`, `planState` in `src/lib/billing/plan.ts`, unit tested):
+**What `ended` pauses** (and nothing else checks a plan any more):
 
-- **Paid (Pro):** the Stripe subscription status is `active`, `trialing` or `past_due`.
-- **Free:** everything else, including after a subscription ends. Nothing locks: Free keeps every site, its dashboard, its public page and the data.
+| Where | What happens |
+| --- | --- |
+| Dashboard | `TrialEnded`: "Your free month is over", the subscribe form, "your sites, notes and public pages are kept". No Google calls |
+| Live and CSV routes, `/api/events` | 402 |
+| Public pages | The paused view, "This page is paused" (`publicSiteOf`) |
+| Monday email, warm-cache | Skipped (`userIdsWithAccess`) |
+| Search Console and sale actions | Redirect to Plan & billing |
+| MCP tools | A short note: the trial ended, subscribe (section 32) |
 
-**Upgrade:** the server action `upgrade` (`src/app/actions/billing.ts`) creates a Checkout Session (`createCheckout` in `src/lib/billing/checkout.ts`).
+Settings stays open (billing, disconnect, delete). During the trial, `TrialChip` in the dashboard and Settings top bars says "Free trial · 12 days left · Subscribe", amber in the last 3 days. Public pages show "Powered by SimpleDash" until the account pays (`showsPoweredBy`).
 
-- **Where:** Settings → Plan & billing and the "part of Pro" panels (Google search insights, revenue, the Monday email). They hold the same Monthly / Yearly switch as the pricing section (`BillingSwitch`), here as a form field named `interval`. The form posts to the server action, so upgrading needs no JavaScript.
-- **Price:** the action checks `interval` (`month` or `year`) with Zod and picks `STRIPE_PRICE_MONTHLY` or `STRIPE_PRICE_YEARLY` on the server. **The browser never sends a price ID.**
-- Subscription mode, no trial. **Stripe Managed Payments** is on, so Stripe is the merchant of record and handles VAT and sales tax.
-- Someone already paying gets the Customer Portal instead.
-- On success, go to `/dashboard?upgraded=pro`. On cancel, go to `/settings/billing`.
+**Subscribe:** the server action `upgrade` creates a Checkout Session (`createCheckout`). The browser sends only `interval`; the price ID is picked on the server. During the trial, `subscription_data.trial_end` is the trial's end (`keepTrialUntil`), when it is 48 hours or more away (Stripe's minimum), so subscribing early costs no free days; closer, the first payment is now. Managed Payments accepts `trial_end` (checked in test mode, Oct 12, 2026). The purchase analytics event also counts a `no_payment_required` checkout. Someone already paying gets the Customer Portal.
 
-**Manage:** a Stripe Customer Portal session for card, invoices, cancelling, and switching between monthly and yearly (the Portal's plan-switching setting lists both Pro prices).
+**Settings → Plan & billing** says it in plain words (`accessInWords`): "Free trial · 12 days left · ends on 10 Dec 2026", "$49 a year · renews on 11 Oct 2027", "Free trial ended on 28 Nov 2026".
 
-**Settings → Plan & billing** shows the plan in plain words: "Free", "Pro · $90 a year · renews on 11 Oct 2027" or "Pro · $9 a month · ends on 4 Nov 2026", with "Upgrade to Pro" or "Manage billing".
+**Emails** (`src/lib/jobs/trial-emails.tsx`, `src/lib/email/trial.ts`, tested): hourly at :10, "Your trial ends on …" 3 days before the end and "Your trial has ended" on the day, each once (`trial_reminder_sent_at`, `trial_ended_sent_at`). Once by hand after the deploy that ends Free, `plan-change-email` tells accounts from before the trial that Free is ending (`plan_change_sent_at`), which keeps the terms' 30 days' notice.
 
-**Webhook** (`/api/stripe/webhook`):
+**Webhook** (`/api/stripe/webhook`): unchanged. It checks the signature, skips repeated events, and updates `billing` for `checkout.session.completed`, `customer.subscription.*` and `invoice.paid` / `invoice.payment_failed`.
 
-- Check the signature with `STRIPE_WEBHOOK_SECRET`.
-- Store the event ID and skip repeats.
-- Update `billing` for these events:
-  - `checkout.session.completed`
-  - `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
-  - `invoice.paid`, `invoice.payment_failed`
-- Read the subscription's price and store `plan` (`pro`) and its interval in `billing`. A paid subscription on a price that isn't one of Pro's two (an old Starter or Growth test price, say) is still Pro, and is reported to Sentry.
-- **Unit tests:** signature check, each event to status, price to plan and interval, repeated events, and out-of-order events (the newest subscription state wins).
-
-**Managed Payments limits:** subscriptions can only be created through Checkout or Payment Links, and Connect isn't supported. Neither affects us.
-
-**Migration `0007_pro_plan.sql`:** every row that had a paid plan becomes `pro`, and `billing.trial_ends_at` is dropped.
+**Migrations:** `0007_pro_plan.sql` (Oct 14) dropped the first trial; `0009_trial_one_plan.sql` adds `trial_ends_at` (now + 30 days for every row) and the three sent-at columns, and drops the revenue tables (section 28.3).
 
 ## 17. Landing page, legal pages and SEO files
 
@@ -1324,10 +1313,11 @@ Jobs run from cron on the server (`deploy/crontab`, as the `simpledash` user, ti
 
 | Job | When | What it does |
 | --- | --- | --- |
-| `warm-cache` | hourly at :05 | For listed `ok` sites, on every plan, whose dashboard was opened in the last 24 hours (`last_viewed_at`, since Sprint 5): refresh the 7-day reports when they're stale or the day has turned in the site's time zone. Skips quota-blocked sites |
+| `warm-cache` | hourly at :05 | For listed `ok` sites of users who are paying or still in their free month (since session 23), whose dashboard was opened in the last 24 hours (`last_viewed_at`, since Sprint 5): refresh the 7-day reports when they're stale or the day has turned in the site's time zone. Skips quota-blocked sites |
 | `weekly-email` | hourly at :00 | Section 14 |
-| `revenue-sync` | hourly at :20 | Brings Pro sites' Stripe totals up to date (section 28.3) |
-| `cleanup` | daily at 03:30 UTC | Deletes `report_cache` rows not fetched for 7 days, and expired sessions and verification rows |
+| `trial-emails` | hourly at :10 | Sends "your free month ends in 3 days" and "your free month is over" once each (section 16) |
+| `plan-change-email` | once, by hand after the session 23 deploy | Tells accounts made before the one-plan change that Free is ending and when their free month ends (section 16) |
+| `cleanup` | daily at 03:30 UTC | Deletes `report_cache` rows not fetched for 7 days, and expired sessions and verification rows. Since session 23 also expired assistant tokens, assistant registrations that never got a consent within 30 days, and `mcp_day` rows older than a year (section 32) |
 | backup | nightly at 02:00 UTC | Runs in a separate small container with a Postgres client and rclone. `pg_dump` (custom format) of our `public` and `drizzle` schemas, without the rows of `report_cache`, `session` and `verification`, then gzip, then the R2 bucket. An R2 lifecycle rule deletes copies after 30 days. Restore one into local Postgres once, to prove it works. Setup and restore: `docs/backup.md` |
 
 ### Monitoring
@@ -1643,6 +1633,8 @@ Siamak's decisions on Oct 13, 2026 replace the roadmap's V2 list (`docs/ROADMAP.
 
 ### 28.3 Sprint 7: revenue and sales by source
 
+**Revenue from Stripe was removed on Nov 28, 2026** (Siamak): the restricted key, the daily totals, the Revenue and New customers numbers and the revenue bars. The tables go in migration `0009`; `/docs/revenue` and `/guides/stripe-restricted-key` answer 301 (`src/config/redirects.ts`). What brings customers, What counts as a sale and the payment-page warning stay: they are GA4 only. The text below is history.
+
 Three layers, each exact, never multiplied together:
 
 1. **Revenue from Stripe** (Growth). A read-only connection in Settings: the user pastes a **restricted read-only key** (Siamak, Oct 13, 2026). Settings shows short steps (Stripe → Developers → API keys → "Create restricted key", read access to the resources we need, nothing else) and a "Check and save" button that tries one read call. We refuse keys that can write (`sk_` secret keys) and say why. The key is stored encrypted like Google tokens, never shown again (only its last 4 characters), and can be removed in one click. We read balance transactions and subscriptions and keep **daily totals only**: revenue, refunds, new customers and MRR, in the account's currency. Never customer names, emails or card data. The overview gets Revenue and Customers numbers and revenue bars under the visitors line, plus visitors per customer for the period.
@@ -1831,3 +1823,31 @@ A card right under the overview (`what-changed-card.tsx`, id `what-changed`, own
 - The Pro teaser leads with "See what really brings your customers".
 - `llms.txt` lists all three.
 
+
+## 32. AI assistants: SimpleDash as an MCP server (Siamak, Nov 28, 2026)
+
+**Why:** people ask questions in Claude and ChatGPT every day; they rarely come back to a dashboard. One link, `https://simpledash.app/mcp`, lets their own assistant read their numbers. It costs us no AI fees: the person's assistant does the talking. Outside the original roadmap; asked for by Siamak.
+
+**Sign-in for assistants** (OAuth 2.1, `src/lib/auth/auth.ts`):
+
+- Better Auth plugins: `jwt` (signs access tokens; its `/token` route disabled, no JWT on sessions), `@better-auth/mcp` (the OAuth provider, `loginPage: "/signin"`, `consentPage: "/connect"`, `resource: APP_URL + "/mcp"`, scopes `openid profile email offline_access mcp:read`, grant types `authorization_code` and `refresh_token`, refresh tokens single-use) and `@better-auth/cimd` (Client ID Metadata Documents, profile `mcp-2026-07-28`).
+- Dynamic client registration is on too, unauthenticated, limited to those scopes and to `/mcp`: Cursor, Codex and older clients need it. Clients that never got a consent are deleted after 30 days (cleanup job).
+- PKCE S256 only; tokens are JWTs bound to `/mcp` (RFC 8707), an hour for access; authorization responses carry `iss` (ChatGPT needs it).
+- Over HTTP, only the endpoints assistants call are open (`src/lib/auth/routes.ts`): authorize, token, register, revoke, userinfo and `jwks`. Consent and the consent list run on the server.
+- `/signin` carries the assistant's signed request (`oauth_query`, repeated `ba_param` keys kept) through Google sign-in; Better Auth then continues to `/connect`.
+- `/connect` asks one question: "Let {name} read your SimpleDash numbers?", with the account, the host it returns to (names from registration are self-declared), what it can and can't do, and Allow / Cancel (`answerConsent`, `auth.api.oauth2Consent`). When the trial has ended, it says the assistant gets no numbers until you subscribe.
+- Discovery: `/.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/mcp` (RFC 9728), `/.well-known/oauth-authorization-server/api/auth` (RFC 8414), `/api/auth/.well-known/openid-configuration`, with CORS `*`.
+
+**The endpoint** (`src/app/mcp/route.ts`): Streamable HTTP, stateless, `@modelcontextprotocol/server` 2.x (`createMcpHandler`): the 2026-07-28 protocol, and 2025-era clients through the SDK's stateless fallback. `requireMcpAuth` checks signature, issuer, audience and expiry and answers 401 with `resource_metadata`. Then the consent must still exist (so Disconnect works at once, though a token lives an hour), and `access` decides whether tools answer or say the trial ended.
+
+**Tools** (`src/lib/mcp/tools.ts`, read-only, `readOnlyHint`): `list_sites`, `get_overview`, `get_sources`, `get_pages`, `get_audience`, `get_actions` (all events, or one event's detail), `what_changed`, `what_brings_customers`, `get_google_search`, `check_page_in_google` (Search Console URL Inspection, `webmasters.readonly`; kept a day per page; 50 a day per user; Google allows 2,000 per site a day). One prompt, `weekly_review`. Inputs: `site` (id, address or name; the dashboard's site when left out) and `range` (presets) or `start`/`end` (`resolveSite`, `resolveRange` in `shape.ts`, tested). Every answer is a short plain-words line plus JSON, from the same cached reports as the dashboard: **no raw report or free-form query**. The server instructions repeat the plain words, "never guess why", "null is not zero" and "today is still updating".
+
+**Limits** (`src/lib/mcp/limits.ts`, in memory, tested): 120 tool calls and 20 new custom ranges per user per hour, 50 page checks per day, on top of the per-property limiter and quota block (section 10.4).
+
+**Usage:** `mcp_day` counts tool calls per user per day (no questions, no answers); `/admin` shows accounts with an assistant connected, accounts that asked in the last 7 days and the questions. Kept a year.
+
+**Settings → AI assistants** (`/settings/assistants`): the link with Copy, steps per app (Claude, ChatGPT, Claude Code, Codex, Cursor, from each app's docs, Nov 28, 2026), example questions, and the connected assistants with Disconnect (the consent, access and refresh tokens are deleted). The dashboard top bar links to it ("Use in Claude", from `md`).
+
+**Landing page:** "Ask Claude about your Google Analytics. One link." (`AskAssistant`), a static chat drawing with no numbers; "Claude and ChatGPT" in the Works with band; an FAQ question; `llms.txt` lists the tools. Content: `/docs/ai-assistants`, `/guides/connect-google-analytics-to-claude`, `/guides/connect-google-analytics-to-chatgpt`, `/guides/google-analytics-mcp-server`.
+
+**Tables** (migration `0010_ai_assistants.sql`): `jwks`, `oauth_client`, `oauth_resource`, `oauth_client_resource`, `oauth_refresh_token`, `oauth_access_token`, `oauth_consent`, `oauth_client_assertion` (generated with `npx auth generate`, timestamps as timestamptz) and `mcp_day`.

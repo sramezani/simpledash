@@ -1,7 +1,7 @@
 import { Container } from "@/components/shared/container";
 import { HeroCta } from "./account-link";
 import { brand } from "@/config/theme";
-import { plans } from "@/config/plans";
+import { plan, TRIAL_DAYS } from "@/config/plans";
 import { formatPrice } from "@/lib/format";
 
 /**
@@ -23,10 +23,10 @@ export function Hero() {
         </h1>
         <p className="max-w-2xl text-lg text-pretty text-muted-foreground">{brand.description}</p>
         <div className="flex flex-col items-center gap-2">
-          <HeroCta startLabel="See my dashboard, free" />
+          <HeroCta startLabel={`Try it free for ${TRIAL_DAYS} days`} />
           <p className="text-xs text-muted-foreground signed-in:hidden">
-            {plans.free.name} for all your sites · no card · read-only access · {plans.pro.name}{" "}
-            {formatPrice(plans.pro.prices.month)} a month
+            {TRIAL_DAYS} days free · no card · read-only access · then{" "}
+            {formatPrice(plan.prices.month)} a month
           </p>
         </div>
       </Container>

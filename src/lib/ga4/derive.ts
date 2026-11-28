@@ -1,5 +1,5 @@
 import { percentChange } from "@/lib/format";
-import type { Payloads } from "./reports";
+import type { Payloads, EventCounts } from "./reports";
 
 /** The four numbers (docs/SPEC.md section 11.2), worked out from cached reports. */
 
@@ -17,15 +17,23 @@ export type Stats = {
   avgTime: Stat;
   /** Null when no signup event is chosen: the card never shows a zero then. */
   signups: Stat | null;
+  /** Null when nothing counts as a sale yet. */
+  sales: Stat | null;
   /** Both periods have zero visitors: the "No data yet" state. */
   noData: boolean;
 };
 
 export function deriveStats(
   totals: Payloads["totals"] | null,
-  actions: Payloads["actions"] | null,
+  actions: EventCounts | null,
   signupEvent: string | null,
   comparable: boolean,
+  /** What counts as a sale: an event (from `actions`) or views of a page (`sale_page_total`). */
+  sale: {
+    event: string | null;
+    page: string | null;
+    pageTotal: Payloads["sale_page_total"] | null;
+  } = { event: null, page: null, pageTotal: null },
 ): Stats | null {
   if (!totals) return null;
   const { current, previous } = totals;
@@ -44,6 +52,22 @@ export function deriveStats(
       : { value: null, change: null };
   }
 
+  let sales: Stat | null = null;
+  if (sale.event) {
+    const now = actions?.current[sale.event];
+    const before = actions?.previous[sale.event] ?? 0;
+    sales = actions
+      ? { value: now ?? 0, change: change(now ?? 0, before) }
+      : { value: null, change: null };
+  } else if (sale.page) {
+    sales = sale.pageTotal
+      ? {
+          value: sale.pageTotal.current,
+          change: change(sale.pageTotal.current, sale.pageTotal.previous),
+        }
+      : { value: null, change: null };
+  }
+
   return {
     visitors: { value: current.visitors, change: change(current.visitors, previous.visitors) },
     pageViews: { value: current.pageViews, change: change(current.pageViews, previous.pageViews) },
@@ -52,6 +76,7 @@ export function deriveStats(
       change: avgNow !== null && avgBefore !== null ? change(avgNow, avgBefore) : null,
     },
     signups,
+    sales,
     noData: current.visitors === 0 && previous.visitors === 0,
   };
 }

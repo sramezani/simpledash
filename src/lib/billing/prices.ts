@@ -1,16 +1,19 @@
-import { plans, type BillingInterval } from "@/config/plans";
+import { plan, type BillingInterval } from "@/config/plans";
 import { formatDate, formatPrice } from "@/lib/format";
-import type { PlanState } from "./plan";
+import type { Access } from "./plan";
 
 type Prices = { month: number; year: number };
 
-/** Months saved by paying yearly, worked out from the prices: (12 × 9 − 90) ÷ 9 = 2. Never typed by hand. */
-export function monthsFreeOnYearly(prices: Prices = plans.pro.prices): number {
+/** Rounds money to cents, so 12 × 4.9 − 49 is 9.8, not 9.800000000000004. */
+const cents = (amount: number) => Math.round(amount * 100) / 100;
+
+/** Months saved by paying yearly, from the prices: (12 × 4.90 − 49) ÷ 4.90 = 2. Never typed by hand. */
+export function monthsFreeOnYearly(prices: Prices = plan.prices): number {
   return Math.round((12 * prices.month - prices.year) / prices.month);
 }
 
-/** "$9 a month" / "$90 a year". */
-export function priceInWords(interval: BillingInterval, prices: Prices = plans.pro.prices): string {
+/** "$4.90 a month" / "$49 a year". */
+export function priceInWords(interval: BillingInterval, prices: Prices = plan.prices): string {
   return `${formatPrice(prices[interval])} a ${interval}`;
 }
 
@@ -20,14 +23,19 @@ export function yearlyLabel(): string {
 }
 
 /**
- * The plan in plain words for Settings → Billing (docs/SPEC.md section 16):
- * "Free", "Pro · $90 a year · renews on 11 Oct 2027", "Pro · $9 a month · ends on 4 Nov 2026".
+ * The account in plain words for Settings → Billing (docs/SPEC.md section 16): "Free trial ·
+ * 12 days left · ends on 10 Dec 2026", "Trial ended on 28 Nov 2026", "$49 a year · renews on
+ * 11 Oct 2027", "$4.90 a month · ends on 4 Dec 2026".
  */
-export function planInWords(state: PlanState): string {
-  if (state.kind === "free") return plans.free.name;
-  const plan = plans[state.plan];
-  const parts: string[] = [plan.name];
-  if (state.interval) parts.push(priceInWords(state.interval, plan.prices));
+export function accessInWords(state: Access): string {
+  if (state.kind === "trial") {
+    const left = state.daysLeft === 1 ? "last day" : `${state.daysLeft} days left`;
+    return `Free trial · ${left} · ends on ${formatDate(state.endsAt)}`;
+  }
+  if (state.kind === "ended") return `Free trial ended on ${formatDate(state.endedAt)}`;
+  const parts: string[] = [];
+  if (state.interval) parts.push(priceInWords(state.interval));
+  else parts.push("Subscribed");
   if (state.renewsAt) {
     parts.push(
       `${state.cancelAtPeriodEnd ? "ends on" : "renews on"} ${formatDate(state.renewsAt)}`,
@@ -37,12 +45,12 @@ export function planInWords(state: PlanState): string {
 }
 
 /** "2 months free", for the note next to the Monthly / Yearly switch. */
-export function monthsFreeLabel(prices: Prices = plans.pro.prices): string {
+export function monthsFreeLabel(prices: Prices = plan.prices): string {
   const free = monthsFreeOnYearly(prices);
   return `${free} ${free === 1 ? "month" : "months"} free`;
 }
 
-/** What paying yearly saves: 12 × $9 − $90 = $18. */
-export function yearlySaving(prices: Prices = plans.pro.prices): number {
-  return 12 * prices.month - prices.year;
+/** What paying yearly saves: 12 × $4.90 − $49 = $9.80. */
+export function yearlySaving(prices: Prices = plan.prices): number {
+  return cents(12 * prices.month - prices.year);
 }

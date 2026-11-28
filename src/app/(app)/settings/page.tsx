@@ -29,7 +29,7 @@ export default function ProfilePage({ searchParams }: PageProps<"/settings">) {
 }
 
 /** The query keys a site's settings page understands, carried over from old addresses. */
-const SITE_KEYS = ["search", "sale", "revenue"] as const;
+const SITE_KEYS = ["search", "sale"] as const;
 
 async function Profile({ searchParams }: Pick<PageProps<"/settings">, "searchParams">) {
   const user = await requireUser();

@@ -3,12 +3,12 @@ title: The SimpleDash dashboard, card by card
 menuTitle: "The dashboard"
 seoTitle: The SimpleDash dashboard, card by card
 description: What every number, chart and list on the SimpleDash dashboard means, which Google Analytics 4 metric is behind it, and where to find it in GA4.
-updated: 2026-10-24
+updated: 2026-11-28
 ---
 
-The dashboard is one page: four numbers and a chart at the top, then what changed and where, then lists of where visitors came from, what they read and where they are. Every number comes from your Google Analytics 4 property, in plain words, with the same number one click away in GA4 if you want to check.
+The dashboard is one page: the numbers and a chart at the top, then what changed and where, then lists of where visitors came from, what they read and where they are. Every number comes from your Google Analytics 4 property, in plain words, with the same number one click away in GA4 if you want to check.
 
-## The four numbers
+## The numbers [#the-four-numbers]
 
 Each number is compared with the period before (for example the 7 days before), with an arrow and a word, never only a colour.
 
@@ -17,9 +17,10 @@ Each number is compared with the period before (for example the 7 days before), 
 | **Visitors** | People Google Analytics counted. People who refuse cookies or block GA aren't included. | Active users |
 | **Page views** | How many times your pages were viewed. One visitor can view many pages. | Views |
 | **Avg. time** | How long a visitor spends with your site open and in view, on average. | User engagement duration ÷ active users |
-| **Signups** | How many times the action you chose as a signup happened. | Event count of that event |
+| **Signups** | How many times the event you chose as a signup happened. | Event count of that event |
+| **Sales** | How many times what you chose as a sale happened: an event, or views of a thank-you page. | Event count, or views of that page |
 
-Signups stays empty, never a fake zero, until you choose an action. See [Choose what counts as a signup](/docs/signups).
+Signups and Sales stay empty, never a fake zero, until you choose them. See [Choose what counts as a signup](/docs/signups) and [What counts as a sale](/docs/what-counts-as-a-sale).
 
 ## Visitors over time
 
@@ -31,7 +32,7 @@ Add a note to a day ("Launched on Product Hunt") with **+ Add note**, or by pick
 
 ## What changed
 
-Right under the chart: which sources moved your visitors against the period before, and the landing pages behind each move. With Pro, it does the same for signups and sales, and adds the Google searches. [What changed](/docs/what-changed).
+Right under the chart: which sources moved your visitors against the period before, and the landing pages behind each move. It does the same for signups and sales, and adds the Google searches. [What changed](/docs/what-changed).
 
 ## Sources and Channels
 
@@ -71,7 +72,19 @@ Visitors who came from AI assistants such as ChatGPT, Perplexity, Claude, Gemini
 
 ## Actions
 
-Downloads, outbound clicks, form submits and your signups, as GA4 recorded them. GA4 counts the first three only when **Enhanced measurement** is on in its data stream settings, so the card says so if they're all empty.
+Every event Google Analytics recorded, in plain words, with its GA4 name under it: how many times it happened, by how many people (and their share of your visitors), and the change against the period before. When an event stops, the row says **None now** with the count before, which often means tracking broke.
+
+The events come in groups:
+
+- **Your signups and sales**: the events you chose.
+- **Key events**: the ones marked as key events in GA4, with a star.
+- **What people did**: GA4's Enhanced Measurement (reading to the end of a page, clicks to other sites, forms, downloads, site search, videos) and Google's recommended events such as `login` or `add_to_cart`.
+- **Your own events**: events your site sends with its own names, shown by their name.
+- **Counted automatically**: page views, visits, first visits and time-on-page checks, behind **Show automatic events**.
+
+Click an event to open it: per day, the pages where it happened, where those visits came from and, for some events, more (the sites people went to, the files downloaded, what they searched for). From there, **Use as signup** or **Use as sale** sets it in one click.
+
+GA4 records the Enhanced Measurement events only when **Enhanced measurement** is on in its data stream settings, so the card says so when there are only page views.
 
 ## Right now
 
@@ -82,7 +95,7 @@ Click it (**Open the globe**) for the live view: a globe with a drawn face for e
 - **Places**: cities, busiest first. Pick one and the globe flies there.
 - **Pages**: the pages people are on. Google's realtime data has page titles rather than page addresses, so the list shows titles.
 - **Devices**: desktop, mobile and tablet.
-- **Actions**: downloads, outbound clicks, form submits and signups, as on the Actions card.
+- **Actions**: every event in the last 30 minutes but the automatic ones, in plain words, as on the Actions card.
 
 The faces are only decoration: Google tells SimpleDash how many people are in a city, never who they are. Google's realtime data doesn't say where visitors came from, so there's no sources list here. The map is part of SimpleDash: nothing is loaded from a map service.
 
@@ -98,11 +111,10 @@ The faces are only decoration: Google tells SimpleDash how many people are in a 
 
 Each list shows its top 10. **More** opens the whole list with a search box and a CSV download. The overview's download menu exports the chart and the four numbers.
 
-## Pro cards
+## Customers and Google search
 
-With [Pro](/docs/plans), the dashboard also shows:
+Under the lists, the dashboard also shows:
 
-- **Revenue** and **New customers** from your Stripe account, with revenue bars under the visitors chart. [Revenue from Stripe](/docs/revenue).
 - **What brings customers**: where the people behind your signups and sales first found you, next to the visit it happened on, and how long it took. [What brings customers](/docs/what-brings-customers).
 - **Google search**: one page to work on this week, the pages that bring signups with their searches, searches close to page 1, what changed and more. [Google search insights](/docs/google-search).
 

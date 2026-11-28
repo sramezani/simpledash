@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { plans } from "@/config/plans";
+import { plan } from "@/config/plans";
 import { purchaseFromSession, type CheckoutSessionLike } from "@/lib/billing/purchase";
 import { authEvent, checkoutEvent, purchaseEvent } from "./events";
 
@@ -13,17 +13,17 @@ describe("authEvent", () => {
 });
 
 describe("checkoutEvent", () => {
-  it("sends the chosen interval's price from plans.ts, with Pro as the item", () => {
+  it("sends the chosen interval's price from plans.ts, with the plan as the item", () => {
     const event = checkoutEvent("year");
     expect(event.name).toBe("begin_checkout");
     expect(event.params).toEqual({
       currency: "USD",
-      value: plans.pro.prices.year,
+      value: plan.prices.year,
       items: [
         {
           item_id: "pro_year",
-          item_name: "SimpleDash Pro (yearly)",
-          price: plans.pro.prices.year,
+          item_name: "SimpleDash (yearly)",
+          price: plan.prices.year,
           quantity: 1,
         },
       ],
@@ -59,9 +59,7 @@ describe("purchase", () => {
         currency: "EUR",
         value: 9,
         tax: 1.89,
-        items: [
-          { item_id: "pro_month", item_name: "SimpleDash Pro (monthly)", price: 9, quantity: 1 },
-        ],
+        items: [{ item_id: "pro_month", item_name: "SimpleDash (monthly)", price: 9, quantity: 1 }],
       },
     });
   });
@@ -76,7 +74,20 @@ describe("purchase", () => {
     const purchase = purchaseFromSession({ ...session, metadata: null }, "user-1")!;
     expect(purchase.interval).toBeNull();
     expect(purchaseEvent(purchase).params.items).toEqual([
-      { item_id: "pro", item_name: "SimpleDash Pro", price: 9, quantity: 1 },
+      { item_id: "pro", item_name: "SimpleDash", price: 9, quantity: 1 },
     ]);
+  });
+
+  it("counts subscribing during the free trial, with nothing paid today", () => {
+    const trial = purchaseFromSession(
+      {
+        ...session,
+        payment_status: "no_payment_required",
+        amount_total: 0,
+        total_details: { amount_tax: 0 },
+      },
+      "user-1",
+    );
+    expect(trial).toMatchObject({ value: 0, tax: 0, interval: "month" });
   });
 });

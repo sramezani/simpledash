@@ -2,19 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/marketing/legal-page";
 import { legal, operator } from "@/config/legal";
-import { FREE_HISTORY_DAYS, plans } from "@/config/plans";
+import { plan, TRIAL_DAYS } from "@/config/plans";
 import { brand } from "@/config/theme";
 import { priceInWords } from "@/lib/billing/prices";
 import { formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description: `The terms for using ${brand.name}: Free and Pro, prices, billing through Stripe, cancelling and refunds.`,
+  description: `The terms for using ${brand.name}: the free trial, prices, billing through Stripe, cancelling and refunds.`,
   alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
-  const { free, pro } = plans;
   const email = legal.contactEmail;
   return (
     <LegalPage
@@ -39,36 +38,38 @@ export default function TermsPage() {
         <p>
           Everything {brand.name} shows (numbers, changes, the lines about what brings customers,
           the weekly Google search page and its steps) is information worked out from Google&apos;s
-          and Stripe&apos;s data. It isn&apos;t business, financial, marketing, legal or tax advice,
-          and it never says why something happened. You decide what to do with it, and you&apos;re
-          responsible for those decisions.
+          data. It isn&apos;t business, financial, marketing, legal or tax advice, and it never says
+          why something happened. You decide what to do with it, and you&apos;re responsible for
+          those decisions.
         </p>
       </LegalSection>
 
-      <LegalSection title="Google, Stripe and other services">
+      <LegalSection title="Google and other services">
         <p>
-          {brand.name} works with services you have your own accounts for: Google Analytics, Google
-          Search Console and, if you connect it, Stripe. Their terms apply to your use of them. We
-          don&apos;t control them, and we aren&apos;t responsible for their data, outages, changes,
-          limits or charges. If one of them changes or stops its service, a feature that depends on
-          it may change or stop too.
+          {brand.name} works with services you have your own accounts for: Google Analytics and
+          Google Search Console. Their terms apply to your use of them. We don&apos;t control them,
+          and we aren&apos;t responsible for their data, outages, changes, limits or charges. If one
+          of them changes or stops its service, a feature that depends on it may change or stop too.
         </p>
       </LegalSection>
 
-      <LegalSection title="Free">
+      <LegalSection title="Free trial">
         <p>
-          New accounts are on {free.name}: all your sites, the last {FREE_HISTORY_DAYS} days and
-          public pages, with no card and no time limit. We may change what {free.name} includes; if
-          we do, we&apos;ll tell you by email at least 30 days before.
+          New accounts get a free trial of {TRIAL_DAYS} days with everything {brand.name} does, for
+          all their sites. No card is needed and nothing is charged during the trial. If you
+          subscribe during the trial, your first payment is on the day the trial ends. If you
+          don&apos;t subscribe, {brand.name} pauses when the trial ends: the dashboard, the Monday
+          email and public pages stop until you subscribe. Your account and settings are kept, and
+          you can delete them at any time. We may change the trial for new accounts; a trial you
+          already started keeps its length.
         </p>
       </LegalSection>
 
       <LegalSection title="Prices and billing">
         <ul>
           <li>
-            The {pro.name} plan costs {priceInWords("month")} or {priceInWords("year")}, and adds 12
-            months and any dates, the Monday email, Google search insights and revenue from Stripe.
-            Prices include tax.
+            {plan.name} costs {priceInWords("month")} or {priceInWords("year")}, with everything it
+            does, for all your sites. Prices include tax.
           </li>
           <li>
             Launch price: if you subscribe at today&apos;s price, it stays the same for as long as
@@ -76,9 +77,9 @@ export default function TermsPage() {
           </li>
           <li>
             You can switch between monthly and yearly in Settings → Plan &amp; billing. Stripe shows
-            the exact amount for the rest of your period before you confirm. Going back to{" "}
-            {free.name} keeps your sites and their settings; {pro.name}&apos;s extras stop until you
-            upgrade again.
+            the exact amount for the rest of your period before you confirm. When a subscription
+            ends, {brand.name} pauses and keeps your sites and their settings until you subscribe
+            again.
           </li>
           <li>
             Payments are handled by Stripe, which acts as the merchant of record: Stripe sells the
@@ -116,7 +117,7 @@ export default function TermsPage() {
           <li>use {brand.name} for anything illegal, or for data you have no right to see;</li>
           <li>try to break, overload, scrape or reverse-engineer the service;</li>
           <li>publish a public page that misleads people about where the numbers come from;</li>
-          <li>connect a Stripe key or a Google account that isn&apos;t yours to use.</li>
+          <li>connect a Google account that isn&apos;t yours to use.</li>
         </ul>
         <p>We may suspend or close accounts that break these rules, and we&apos;ll tell you why.</p>
       </LegalSection>

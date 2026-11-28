@@ -38,7 +38,7 @@ The first sentence names the category in the words people search ("simple GA4 da
 1. **Keep GA4, make it simple:** no new script, and the history GA4 already has.
 2. **Plain words** instead of GA4 jargon.
 3. **Honest numbers:** nothing guessed, and missing data says so.
-4. **Free for all your sites.** Pro adds full history, the Monday email, Google search insights and revenue. Prices always come from `src/config/plans.ts`.
+4. **One plan with everything, for all your sites, 30 days free with no card.** Since Nov 28, 2026 there is no Free plan and no Stripe revenue. Prices and the trial's days always come from `src/config/plans.ts`.
 5. **Read-only, little stored, open source.**
 
 ## 4. The strategy
@@ -130,7 +130,7 @@ Pages are grouped into clusters. "Hook" is how SimpleDash helps with that questi
 | `/guides/add-google-analytics-to-framer`, `-webflow`, `-wordpress`, `-ghost` | The same for each platform (four pages) | Where our readers build | 3 |
 | `/guides/add-google-analytics-to-lovable` | The same for a site built with Lovable (check demand for Bolt, v0 and Replit too) | Indie hackers build here now, and good answers are few | 3 |
 | `/guides/exclude-internal-traffic-ga4` | How do I stop counting my own visits? | Cleaner numbers in every card | 3 |
-| `/guides/ga4-data-retention` | How long does GA4 keep data, and what should I set? | Full history on Pro depends on it | 3 |
+| `/guides/ga4-data-retention` | How long does GA4 keep data, and what should I set? | Full history depends on it | 3 |
 | `/guides/ga4-cookie-consent` | Do I need a cookie banner for GA4, and what is Consent Mode? Facts and links, not legal advice | First-hand: simpledash.app does it | 3 |
 | `/guides/add-google-analytics-to-shopify`, `-squarespace`, `-wix`, `-carrd`, `-astro`, `-html` | The same for each platform (six pages) | Wider reach | 4 |
 | `/guides/add-google-analytics-with-google-tag-manager` | How do I add GA4 through Tag Manager? | Wider reach | 4 |
@@ -162,7 +162,7 @@ Terms that already have a guide (key events, direct, unassigned) link to that gu
 | `/guides/ga4-data-delay` | Why are today's numbers missing or low? | The dashed "still updating" part of the chart | 2 |
 | `/guides/ga4-unassigned-traffic` | What does "Unassigned" mean? | Channels | 3 |
 | `/guides/ga4-numbers-differ` | Why do GA4, Stripe, Search Console and my host's analytics all show different numbers? | Honest numbers | 3 |
-| `/guides/traffic-dropped` | My traffic dropped: how do I find what changed? (facts only) | The summary line, and "What changed" on Pro | 3 |
+| `/guides/traffic-dropped` | My traffic dropped: how do I find what changed? (facts only) | The summary line, and "What changed" | 3 |
 | `/guides/understand-website-traffic` (hub) | How to read Google Analytics: what matters and what doesn't (retitled Nov 8, 2026) | The whole dashboard | 4 |
 
 ### Cluster C2: GA4 made simple (guides, added Nov 8, 2026 from `docs/KEYWORD-RESEARCH.md`)
@@ -178,26 +178,30 @@ Terms that already have a guide (key events, direct, unassigned) link to that gu
 | `/guides/what-is-google-analytics-4` | What is GA4, what can it tell me, and is it free? (second round, Nov 8) | The whole dashboard | Written Nov 8 |
 | `/guides/google-analytics-vs-search-console` | What's the difference between Google Analytics and Search Console? | Google search insights | Written Nov 8 |
 | `/guides/ga4-bot-traffic` | Does GA4 filter out bot traffic? | What changed | Written Nov 8 |
+| `/guides/connect-google-analytics-to-claude` | How do I ask Claude about my Google Analytics? | The assistants link | Written Nov 28 |
+| `/guides/connect-google-analytics-to-chatgpt` | How do I ask ChatGPT about my Google Analytics? | The assistants link | Written Nov 28 |
+| `/guides/google-analytics-mcp-server` | Is there a Google Analytics MCP server, and which one should I use? | One hosted link instead of a local install | Written Nov 28 |
 
 ### Cluster D: Google search with Search Console (guides)
 
 | Page | The question it answers | Hook | Phase |
 | --- | --- | --- | --- |
 | `/guides/add-site-to-search-console` | How do I add and verify my site (domain or URL prefix)? | Needed to connect Search Console | 2 |
-| `/guides/keywords-close-to-page-1` | Which searches am I almost on page 1 for? | "Close to page 1" (Pro) | 3 |
-| `/guides/low-click-rate-pages` | Which pages are seen on Google but not clicked? | "Seen but not clicked" (Pro) | 3 |
-| `/guides/branded-vs-non-branded-traffic` | How much of my Google traffic is people looking for me, and how much is new people? | "Your name vs new people" (Pro) | 3 |
-| `/guides/google-clicks-what-changed` | Which searches changed when my Google clicks went up or down? | "What changed" (Pro) | 4 |
-| `/guides/google-search-console` (hub) | Using Search Console to grow Google traffic, simply | The Google search card (Pro) | 4 |
+| `/guides/keywords-close-to-page-1` | Which searches am I almost on page 1 for? | "Close to page 1" | 3 |
+| `/guides/low-click-rate-pages` | Which pages are seen on Google but not clicked? | "Seen but not clicked" | 3 |
+| `/guides/branded-vs-non-branded-traffic` | How much of my Google traffic is people looking for me, and how much is new people? | "Your name vs new people" | 3 |
+| `/guides/google-clicks-what-changed` | Which searches changed when my Google clicks went up or down? | "What changed" | 4 |
+| `/guides/google-search-console` (hub) | Using Search Console to grow Google traffic, simply | The Google search card | 4 |
 
-### Cluster E: revenue and sales by source (guides)
+### Cluster E: sales by source (guides)
+
+Revenue from Stripe was removed on Nov 28, 2026. `/guides/stripe-restricted-key` moved with a permanent redirect to `/guides/track-purchases-ga4`; the other pages stay, with their SimpleDash parts about GA4's sales.
 
 | Page | The question it answers | Hook | Phase |
 | --- | --- | --- | --- |
-| `/guides/stripe-restricted-key` | How do I create a read-only (restricted) Stripe key? | Needed to connect Stripe (Pro) | 2 |
 | `/guides/thank-you-page-conversions` | Can I count sales from a thank-you page instead of an event? | "Views of a page" in What counts as a sale | 3 |
-| `/guides/stripe-mrr` | What is MRR, and how is it worked out from Stripe? | Revenue's MRR line | 4 |
-| `/guides/traffic-to-revenue` (hub) | Which traffic sources bring paying customers? | Revenue and Sales by source (Pro) | 4 |
+| `/guides/stripe-mrr` | What is MRR, and how is it worked out from Stripe? | Sales from GA4 and What brings customers | 4 |
+| `/guides/traffic-to-revenue` (hub) | Which traffic sources bring paying customers? | Sales by source | 4 |
 
 ### Cluster F: build in public (guides)
 
@@ -215,13 +219,13 @@ Terms that already have a guide (key events, direct, unassigned) link to that gu
 | `/docs` (hub) | What SimpleDash is and isn't, on one page, with links to everything |
 | `/docs/getting-started` | Signing in, how your site gets picked, your first dashboard |
 | `/docs/google-access` | What we can and can't see, the read-only scopes, why Google calls Analytics access "sensitive", how to remove access |
-| `/docs/plans` | Free and Pro exactly (from `plans.ts`), and what happens when Pro ends |
+| `/docs/plans` | The one plan and the free trial exactly (from `plans.ts`), and what happens when the trial ends |
 | `/docs/sites` | The site menu: every GA4 site, switching, the gear, removing a site |
 | `/docs/troubleshooting` | One section per message the app shows (list below) |
 | `/docs/numbers-differ-from-ga4` | Why a number can differ from GA4's own screens, and which one to trust |
 | `/docs/plain-words` | GA4 term → SimpleDash word, built from the same list as the app |
 | `/docs/data-and-security` | What we store and never store, how tokens are kept, how to report a problem |
-| `/docs/freshness-and-limits` | How fresh the numbers are, Google's limits, and Free vs Pro, all from the code |
+| `/docs/freshness-and-limits` | How fresh the numbers are and Google's limits, all from the code |
 | `/docs/open-source` | The code, the license, contributing, self-hosting status |
 | `/docs/what-simpledash-cant-do` | So nobody, person or assistant, picks us for the wrong job |
 
@@ -249,15 +253,15 @@ A section grows into its own page only when it has enough to say. A short page p
 | Page | What it covers |
 | --- | --- |
 | `/docs/dashboard` | Every card, with a section each: the numbers, Sources and Channels, Pages, Countries, Devices, Actions, AI traffic, Right now, chart notes, CSV |
-| `/docs/signups` | Choosing which action counts as a signup |
-| `/docs/date-ranges` | Today included, the dashed part, comparisons, custom ranges, Free's 30 days |
+| `/docs/signups` | Choosing which event counts as a signup |
+| `/docs/date-ranges` | Today included, the dashed part, comparisons, custom ranges |
 | `/docs/summary-line` | How the summary is written: only from the numbers, never a guess |
 | `/docs/public-page` | Turning it on, choosing cards, the address, search engines |
 | `/docs/monday-email` | What's in it, when it arrives, turning it off |
 | `/docs/google-search` | Connecting Search Console, and the five views |
-| `/docs/revenue` | Connecting Stripe with a read-only key, and what's shown |
-| `/docs/what-counts-as-a-sale` | A key event or a thank-you page |
-| `/docs/settings-and-billing` | The settings pages, upgrading, monthly or yearly, cancelling, invoices |
+| `/docs/what-counts-as-a-sale` | Any event or a thank-you page |
+| `/docs/ai-assistants` | Asking Claude, ChatGPT and other assistants about your numbers: the link, the steps per app, what they can see, disconnecting |
+| `/docs/settings-and-billing` | The settings pages, subscribing, monthly or yearly, cancelling, invoices |
 | `/docs/delete-account` | Disconnecting Google and deleting the account |
 
 ### Cluster H: compare
@@ -461,7 +465,7 @@ Each page gets used, not only published.
 7. How can I get a weekly email with my Google Analytics numbers?
 8. How do I make a public analytics page for my startup?
 9. Plausible or Google Analytics for a small SaaS?
-10. Which traffic sources bring my Stripe revenue?
+10. Which traffic sources bring my sales?
 11. Why does Stripe show up as a referral in GA4?
 12. How do I add Google Analytics to my Framer, Next.js or Lovable site?
 13. What is SimpleDash? (is the definition right?)

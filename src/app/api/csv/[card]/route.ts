@@ -4,14 +4,14 @@ import { findOpenSite, getApiUser } from "@/lib/auth/session";
 import { csvFilename, toCsv } from "@/lib/csv";
 import { csvReports, csvTable } from "@/lib/csv-cards";
 import { loadReports } from "@/lib/ga4/data";
-import { getPlan } from "@/lib/billing/billing";
-import { entitlements } from "@/lib/billing/plan";
-import { parseRange, rangeForPlan } from "@/lib/ga4/ranges";
+import { getAccess } from "@/lib/billing/billing";
+import { hasAccess } from "@/lib/billing/plan";
+import { parseRange } from "@/lib/ga4/ranges";
 
 /**
  * "Download CSV" for a card (docs/SPEC.md section 13): /api/csv/<card>?site=<id>&range=30d.
- * Built from the same cached reports as the dashboard; only the user's own sites,
- * and on Free only the last 30 days.
+ * Built from the same cached reports as the dashboard; only the user's own sites, and
+ * only while the free trial runs or the account pays (402 after the trial ends).
  */
 export async function GET(request: Request, ctx: RouteContext<"/api/csv/[card]">) {
   await connection();
@@ -25,8 +25,11 @@ export async function GET(request: Request, ctx: RouteContext<"/api/csv/[card]">
   if (!site) return new Response("Connect a Google Analytics site first.", { status: 404 });
 
   const id = card as CardId;
-  const { fullHistory } = entitlements(await getPlan(user.id));
-  const { range } = rangeForPlan(parseRange(search.get("range")), fullHistory, site.timeZone);
+  if (!hasAccess(await getAccess(user.id)))
+    return new Response("Your free trial ended. Subscribe to download your numbers.", {
+      status: 402,
+    });
+  const range = parseRange(search.get("range"));
   const result = await loadReports(site, range, csvReports[id] ?? []);
   const data = Object.fromEntries(Object.entries(result.reports).map(([r, v]) => [r, v.data]));
   const table = csvTable(id, data, result.window, site.signupEvent);

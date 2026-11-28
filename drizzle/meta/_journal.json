@@ -64,6 +64,20 @@
       "when": 1792269164771,
       "tag": "0008_search_action_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795866648243,
+      "tag": "0009_trial_one_plan",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795873547373,
+      "tag": "0010_ai_assistants",
+      "breakpoints": true
     }
   ]
 }

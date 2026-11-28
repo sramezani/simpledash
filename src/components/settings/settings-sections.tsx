@@ -1,15 +1,16 @@
 import type { Route } from "next";
 import Link from "next/link";
-import { UpgradeForm } from "@/components/dashboard/upgrade-form";
+import { SubscribeForm } from "@/components/dashboard/upgrade-form";
 import { Notice } from "@/components/shared/notice";
 import { PopoverButton } from "@/components/shared/popover-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cards } from "@/config/cards";
-import { plans } from "@/config/plans";
-import type { PlanState } from "@/lib/billing/plan";
-import { planInWords } from "@/lib/billing/prices";
+import { plan as thePlan } from "@/config/plans";
+import type { Access } from "@/lib/billing/plan";
+import { accessInWords } from "@/lib/billing/prices";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AppearancePicker } from "./appearance-picker";
 import { PublicPageForm, type PublicPageValues } from "./public-page-form";
@@ -148,14 +149,14 @@ export function DeleteAccountSettings({
   );
 }
 
-/** Plan & billing → the plan in words, then upgrading (Free) or Stripe's portal (Pro). */
+/** Plan & billing → the account in words, then subscribing (trial) or Stripe's portal (paid). */
 export function BillingSettings({
-  plan,
+  access,
   error,
   upgrade,
   manageBilling,
 }: {
-  plan: PlanState;
+  access: Access;
   /** `?billing=error`: Stripe didn't open. */
   error: boolean;
   upgrade: Action;
@@ -168,26 +169,35 @@ export function BillingSettings({
           Something went wrong on the way to Stripe. Nothing was charged. Please try again.
         </Notice>
       ) : null}
-      {plan.kind === "paid" && plan.pastDue ? (
+      {access.kind === "paid" && access.pastDue ? (
         <Notice tone="warning" title="Your last payment didn't go through">
-          Update your card in Manage billing to keep {plans.pro.name} running.
+          Update your card in Manage billing to keep {thePlan.name} running.
         </Notice>
       ) : null}
-      <p className="text-sm font-medium">{planInWords(plan)}</p>
-      {plan.kind === "paid" ? (
+      <p className="text-sm font-medium">{accessInWords(access)}</p>
+      {access.kind === "paid" ? (
         <form action={manageBilling} className="flex flex-col gap-2">
           <Button type="submit" variant="outline" className={buttonClass}>
             Manage billing
           </Button>
           <p className="text-xs text-pretty text-muted-foreground">
             Card, invoices, switching between monthly and yearly, and cancelling, on Stripe. After
-            cancelling, {plans.pro.name} runs to the end of the period you paid for, then
-            you&apos;re on {plans.free.name}.
+            cancelling, {thePlan.name} runs to the end of the period you paid for, then pauses.
+            Nothing is deleted.
           </p>
         </form>
       ) : (
         <>
-          <UpgradeForm action={upgrade} className="max-w-sm" />
+          <SubscribeForm
+            action={upgrade}
+            className="max-w-sm"
+            note={
+              // Stripe needs the trial's end 2 days away; closer, the first payment is today.
+              access.kind === "trial" && access.daysLeft > 2
+                ? `Subscribe now and keep your free days: the first payment is on ${formatDate(access.endsAt)}, when the trial ends.`
+                : undefined
+            }
+          />
           <p className="text-xs text-muted-foreground">
             Prices include tax. Payments are handled by Stripe; cancel any time.
           </p>
@@ -197,30 +207,29 @@ export function BillingSettings({
   );
 }
 
-/** Monday email → on or off (Pro), or what it is (Free). */
+/** Monday email → on or off, or paused when the free trial ended. */
 export function EmailSettings({
-  plan,
+  access,
   on,
   email,
   siteCount,
   action,
   billingHref,
 }: {
-  plan: PlanState;
+  access: Access;
   on: boolean;
   email: string;
   siteCount: number;
   action: Action;
   billingHref: string;
 }) {
-  if (plan.kind !== "paid") {
+  if (access.kind === "ended") {
     return (
       <SettingsSection id="email" title="Monday email">
         <p className="text-sm text-pretty text-muted-foreground">
-          The Monday email is part of {plans.pro.name}: every Monday afternoon, last week&apos;s
-          numbers for each of your sites in your inbox.{" "}
+          Paused: your free trial ended. Subscribe and it starts again the next Monday.{" "}
           <Link href={billingHref as Route} className={linkClass}>
-            See {plans.pro.name}
+            Subscribe
           </Link>
         </p>
       </SettingsSection>
@@ -279,7 +288,7 @@ export function PublicPageSettings({
             title: c.title,
             note:
               c.id === "signups" && !hasSignupEvent
-                ? "Pick a signup action on the dashboard first"
+                ? "Choose your signup event below first"
                 : c.id === "live"
                   ? "Visitors in the last 30 minutes"
                   : undefined,

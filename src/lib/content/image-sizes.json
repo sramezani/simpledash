@@ -2,27 +2,27 @@
   "dashboard-overview": {
     "src": "/content/dashboard-overview.webp",
     "width": 1600,
-    "height": 1069
+    "height": 1016
   },
   "live-view": {
     "src": "/content/live-view.webp",
-    "width": 1599,
+    "width": 1600,
     "height": 957
   },
   "monday-email": {
     "src": "/content/monday-email.webp",
     "width": 1216,
-    "height": 2252
+    "height": 2254
   },
   "public-page-settings": {
     "src": "/content/public-page-settings.webp",
     "width": 1408,
-    "height": 1416
+    "height": 1324
   },
   "public-stats-page": {
     "src": "/content/public-stats-page.webp",
     "width": 1600,
-    "height": 1320
+    "height": 1321
   },
   "search-this-week": {
     "src": "/content/search-this-week.webp",
@@ -32,12 +32,12 @@
   "settings-pages": {
     "src": "/content/settings-pages.webp",
     "width": 1600,
-    "height": 755
+    "height": 810
   },
   "signups-picker": {
     "src": "/content/signups-picker.webp",
-    "width": 736,
-    "height": 472
+    "width": 833,
+    "height": 1306
   },
   "site-menu": {
     "src": "/content/site-menu.webp",
@@ -52,11 +52,11 @@
   "what-changed-card": {
     "src": "/content/what-changed-card.webp",
     "width": 1600,
-    "height": 679
+    "height": 664
   },
   "what-counts-as-a-sale": {
     "src": "/content/what-counts-as-a-sale.webp",
     "width": 1408,
-    "height": 668
+    "height": 1296
   }
 }

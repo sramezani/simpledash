@@ -5,9 +5,9 @@ describe("contentToMarkdown", () => {
   it("writes plan facts as their values from plans.ts", () => {
     expect(
       contentToMarkdown(
-        'Pro is <Price plan="pro" interval="month" /> a month or <Price plan="pro" interval="year" /> a year. Free shows <FreeDays /> days.',
+        'It is <Price interval="month" /> a month or <Price interval="year" /> a year, after <TrialDays /> days free.',
       ),
-    ).toBe("Pro is $9 a month or $90 a year. Free shows 30 days.\n");
+    ).toBe("It is $4.90 a month or $49 a year, after 30 days free.\n");
   });
 
   it("writes code facts: freshness, scopes and the plain-words table", () => {
@@ -22,8 +22,8 @@ describe("contentToMarkdown", () => {
     );
   });
 
-  it("lists a plan's features", () => {
-    expect(contentToMarkdown('<PlanFeatures plan="pro" />')).toContain("- The Monday email");
+  it("lists the plan's features", () => {
+    expect(contentToMarkdown("<PlanFeatures />")).toContain("- The Monday email");
   });
 
   it("leaves screenshots out", () => {

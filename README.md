@@ -5,13 +5,14 @@
 SimpleDash ([simpledash.app](https://simpledash.app)) is a simple dashboard for Google Analytics 4 (GA4). It takes the Google Analytics 4 data a site already has and turns it into:
 
 - one simple dashboard page, in plain words instead of GA jargon, that also shows what changed and where
+- every event your site sends, with plain names, and your signups and sales
 - a Monday email with last week's numbers
 - an optional public stats page
+- one link that lets Claude, ChatGPT and other AI assistants answer questions about your numbers
 
 There is **no tracking script**. Everything comes from your own GA4 property through Google's read-only APIs, including the history GA4 already has. It's built for indie hackers and small SaaS or content sites that run GA4 and find it confusing.
 
-- **Free:** all your Google Analytics sites, the last 30 days, a public stats page per site. No card, no time limit.
-- **Pro:** $9 a month or $90 a year (tax included). Everything in Free, plus 12 months and any dates, the Monday email, what brings customers (where the people behind your signups and sales first found you, next to the visit it happened on), Google search insights from Search Console with one page to work on each week, and revenue from Stripe.
+There is one plan with everything: **$4.90 a month or $49 a year** (tax included), for all your Google Analytics sites. It includes 12 months and any dates, the Monday email, what brings customers (where the people behind your signups and sales first found you), Google search insights from Search Console with one page to work on each week, public pages and the AI assistants link. Every account starts with a **30-day free trial**, with no card. When it ends unpaid, SimpleDash pauses and keeps everything until you subscribe.
 
 Use it at **[simpledash.app](https://simpledash.app)**. The code is open source under the [AGPL-3.0](LICENSE).
 
@@ -26,9 +27,10 @@ As little as possible, and never data about individual visitors: no IP addresses
 | `site` | The GA4 properties you added: name, domain, time zone, your chosen signup and sale events, the Search Console property | Until removed or the account is deleted |
 | `report_cache` | Copies of report **totals** from Google (visitors per day, top pages, sources, countries, and top searches when Search Console is on), so pages open fast and stay within Google's limits | 7 days without use; never in backups |
 | `chart_note`, `user_settings`, `public_page` | Your notes on the chart (a note from the weekly Google search pick also keeps that page's address and the search), the email switch, public page choices | Until deleted |
-| `billing`, `stripe_event` | Plan, Stripe customer and subscription IDs, renewal date. Card details stay with Stripe | Until the account is deleted |
+| `billing`, `stripe_event` | Plan, Stripe customer and subscription IDs, renewal date, when the free trial ends and which trial emails went out. Card details stay with Stripe | Until the account is deleted |
 | `email_send` | Which week's Monday email went out, so it's never sent twice | Until the account is deleted |
-| `revenue_source`, `revenue_day` | Pro, only if you connect Stripe: your read-only key, **encrypted**, and daily totals (charged, refunded, new customers, MRR). No customer names, emails or IDs | Until Stripe is removed in Settings |
+| `oauth_client`, `oauth_consent`, `oauth_access_token`, `oauth_refresh_token` and the other `oauth_*` tables, `jwks` | Only if you connect an AI assistant: the assistant's name and address, your consent, and its tokens (signing keys are **encrypted**) | Tokens until they expire; the consent until you disconnect it or delete the account |
+| `mcp_day` | How many questions your assistants asked each day: a count only, never the questions or answers | A year |
 
 Nightly database backups (`docs/backup.md`) leave out the report caches and sign-in sessions, and are deleted after 30 days. The full policy is at [simpledash.app/privacy](https://simpledash.app/privacy).
 
@@ -42,7 +44,7 @@ Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Se
 
 ## Status
 
-V1 (Sprints 0–4) and V2 (Sprints 5–7) are built: Google sign-in with read-only Analytics, the GA4 data layer with its cache, the full dashboard, the landing page with a live demo and pricing, the Monday email, public pages, Stripe billing, several sites, Google search insights from Search Console, and revenue from a read-only Stripe key. Since 14 Oct 2026 the plans are Free and Pro (no trial). Progress is in [docs/CHECKLIST.md](docs/CHECKLIST.md) and the session log in [docs/STORY.md](docs/STORY.md).
+V1 (Sprints 0–4) and V2 (Sprints 5–7) are built: Google sign-in with read-only Analytics, the GA4 data layer with its cache, the full dashboard, the landing page with a live demo and pricing, the Monday email, public pages, Stripe billing, several sites, Google search insights from Search Console, and, until 28 Nov 2026, revenue from a read-only Stripe key. Since 28 Nov 2026 there is one plan with a 30-day free trial (no Free plan), the Actions card reads every GA4 event, and AI assistants can connect through `/mcp`. Progress is in [docs/CHECKLIST.md](docs/CHECKLIST.md) and the session log in [docs/STORY.md](docs/STORY.md).
 
 ## Requirements
 
@@ -66,12 +68,14 @@ Pages:
 | --- | --- |
 | `/` | Landing page: the live demo in a browser frame, how it works, pricing (`/#pricing`), FAQ, and a footer whose word "SimpleDash" is a chart of SimpleDash's own last 10 days (from the public page in `src/config/footer.ts`). Shows "Dashboard" instead of "Sign in" when you're signed in |
 | `/demo` | The live demo: a real public stats page, set in `src/config/demo.ts` (sample data, live globe included, if that page is off) |
-| `/signin` | "Continue with Google" (needs `GOOGLE_CLIENT_ID` and the redirect URI on the Google client) |
-| `/dashboard` | The dashboard (signed in). `?site=<id>` names the site (default: the one opened last). `?range=today`, `yesterday`, `7d` (default), `30d`, `12m`, or a custom range like `?range=2026-09-01..2026-09-30`. On Free, anything older than 30 days shows Last 30 days |
+| `/signin` | "Continue with Google" (needs `GOOGLE_CLIENT_ID` and the redirect URI on the Google client). When an AI assistant sent you, it carries on to `/connect` afterwards |
+| `/connect` | "Let Claude read your SimpleDash numbers?": the page an AI assistant opens to ask for access, with Allow and Cancel (signed in) |
+| `/dashboard` | The dashboard (signed in). `?site=<id>` names the site (default: the one opened last). `?range=today`, `yesterday`, `7d` (default), `30d`, `12m`, or a custom range like `?range=2026-09-01..2026-09-30`. |
 | `/settings` | Settings → Profile: your account, Appearance (System, Light or Dark), disconnect Google, delete account (signed in). A menu on the left links every settings page; each site shows its Google Analytics name with its address and property number, and sites made in Google Analytics since the last visit join the list on their own |
-| `/settings/billing` | Settings → Plan & billing: upgrade to Pro or manage billing (signed in) |
+| `/settings/billing` | Settings → Plan & billing: subscribe, see the trial's days left, or manage billing (signed in) |
 | `/settings/email` | Settings → Monday email: on or off (signed in) |
-| `/settings/sites/<id>` | Settings for one of your sites: public page, Google search, revenue, sales, remove (signed in). The gear next to a site in the dashboard's site menu opens it |
+| `/settings/assistants` | Settings → AI assistants: the link to paste, steps for Claude, ChatGPT, Claude Code, Codex and Cursor, and the assistants you've connected, each with Disconnect (signed in) |
+| `/settings/sites/<id>` | Settings for one of your sites: public page, Google search, signups and sales, remove (signed in). The gear next to a site in the dashboard's site menu opens it |
 | `/docs`, `/guides`, `/glossary`, `/compare` | Docs, Google Analytics guides, GA4 terms in plain words and comparisons, from the MDX files in `content/` (Fumadocs). Add `.md` to any page's address for its Markdown copy |
 | `/llms-full.txt` | Every docs page and guide in one Markdown file, for AI assistants (`/llms.txt` lists them) |
 | `/admin` | Usage counts (only for `ADMIN_EMAILS`; a 404 for everyone else) |
@@ -81,7 +85,7 @@ Pages:
 | `/privacy`, `/terms` | Legal pages (details in `src/config/legal.ts`) |
 | `/ui-kit` | Every theme token and shared component (development only) |
 | `/ui-kit/dashboard?state=…` | The dashboard on sample data, in every state (development only) |
-| `/ui-kit/settings?state=…&page=…`, `/ui-kit/public?state=…` | Settings (`page=account`, `billing`, `email` or `site`) and a public page on sample data (development only) |
+| `/ui-kit/settings?state=…&page=…`, `/ui-kit/public?state=…` | Settings (`page=account`, `billing`, `email`, `assistants` or `site`) and a public page on sample data (development only) |
 | `/ui-kit/email` | The weekly email on sample data (`?text=1` for the plain-text version, `?sites=3` for several sites; development only) |
 | `/api/health` | `{"status":"ok"}` when the database answers |
 | `/robots.txt`, `/sitemap.xml`, `/llms.txt` | SEO files |
@@ -89,6 +93,9 @@ Pages:
 | `/api/live?site=` | The live count; with `&view=full` everything the live view shows; with `&fresh=1` (the dashboard's one early ask) an answer at most 5 seconds old (signed in, own sites only) |
 | `/api/p/<slug>/live` | The same for a public page with "Right now" turned on |
 | `/api/stripe/webhook` | Stripe events (signature checked) |
+| `/api/events?site=&range=&event=` | One event's detail for the Actions card: days, pages, sources and one breakdown (signed in, own sites only) |
+| `/mcp` | The AI assistants' address (MCP, Streamable HTTP). Needs a token from the sign-in below; answers 401 with where to sign in otherwise (`docs/mcp.md`) |
+| `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server/api/auth`, `/api/auth/oauth2/*` | How assistants find the sign-in, register and get tokens (OAuth 2.1, from Better Auth) |
 | `/api/search-console/connected?site=` | Where Google returns after granting Search Console access; picks the property (signed in) |
 | `/api/email/unsubscribe` | One-click unsubscribe for mail apps (`List-Unsubscribe-Post`) |
 | `/api/icon/<domain>` | Cached site icons for Sources |
@@ -98,7 +105,8 @@ Pages:
 The pages at `/docs`, `/guides`, `/glossary` and `/compare` are MDX files in `content/`, one folder per section, rendered with [Fumadocs](https://fumadocs.dev) (`docs/SPEC.md` section 30).
 
 - **Add a page:** create `content/<section>/<slug>.mdx` with `title`, `description` (70 to 160 characters), `updated` and, for long titles, `seoTitle` and `menuTitle`, then add the slug to that folder's `meta.json`.
-- **Prices and plan facts** come from components (`<Price plan="pro" interval="month" />`, `<FreeDays />`, `<PlanFeatures plan="free" />`), never typed.
+- **Prices and plan facts** come from components (`<Price interval="month" />`, `<TrialDays />`, `<MonthsFree />`, `<PlanFeatures />`), never typed.
+- **Removed pages** get a permanent redirect in `src/config/redirects.ts`, never a 404.
 - **Screenshots:** `<ImageSlot id="…" alt="…">what to capture</ImageSlot>`, then `npm run content:images`. A slot shows nothing in production until `public/content/<id>.webp` (or `.png`) exists and `npm run content:images` has recorded its size. Screens of SimpleDash itself are retaken from the previews with `npm run content:screenshots` (dev server running).
 - `npm test` checks every page's frontmatter, links and anchors, menus and screenshot list.
 
@@ -108,9 +116,10 @@ Jobs are `POST /api/internal/jobs/<job>` with `Authorization: Bearer $CRON_SECRE
 
 ```bash
 node scripts/run-job.mjs warm-cache     # hourly at :05
-node scripts/run-job.mjs weekly-email   # hourly at :00 (Pro; sends on Mondays, 13:00–17:59 local time)
+node scripts/run-job.mjs weekly-email   # hourly at :00 (paying or in the trial; sends on Mondays, 13:00–17:59 local time)
+node scripts/run-job.mjs trial-emails   # hourly at :10 (3 days before the trial ends, and on the day)
 node scripts/run-job.mjs cleanup        # daily at 03:30 UTC
-node scripts/run-job.mjs revenue-sync   # hourly at :20 (Pro sites with Stripe connected)
+node scripts/run-job.mjs plan-change-email  # once, by hand, after the one-plan deploy
 ```
 
 ## Scripts
@@ -144,16 +153,16 @@ All of them are listed with comments in [.env.example](.env.example). `src/lib/e
 
 | Name | Used for | Needed from |
 | --- | --- | --- |
-| `APP_URL` | Absolute links, canonical URLs, the Better Auth base URL. Also read at build time | Sprint 0 |
+| `APP_URL` | Absolute links, canonical URLs, the Better Auth base URL, and the AI assistants' address (`APP_URL/mcp`, which tokens are bound to). Also read at build time | Sprint 0 |
 | `DATABASE_URL` | Postgres: local Docker, or the Supabase **session** pooler (port 5432) for development. On the server, `deploy/compose.yaml` sets it | Sprint 0 |
 | `POSTGRES_PASSWORD` | Server only: the Postgres container's password (set once by `deploy/setup.sh`) | Oct 14 |
-| `BETTER_AUTH_SECRET` | Signs sessions and encrypts the stored Google tokens | Sprint 1 |
+| `BETTER_AUTH_SECRET` | Signs sessions, encrypts the stored Google tokens and the assistants' signing keys | Sprint 1 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in and read-only Analytics access | Sprint 1 |
 | `CRON_SECRET` | Protects `/api/internal/jobs/*` | Sprint 1 |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Sending the weekly email | Sprint 4 |
 | `EMAIL_TOKEN_SECRET` | Signs unsubscribe links | Sprint 4 |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe API and webhook signatures | Sprint 4 |
-| `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | Pro's two prices ($9 a month, $90 a year, tax included) | Sprint 4 |
+| `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | The plan's two prices ($4.90 a month, $49 a year, tax included) | Sprint 4 |
 | `STRIPE_MANAGED_PAYMENTS` | `true` (default): Stripe is the merchant of record in Checkout | Sprint 4 |
 | `STRIPE_PUBLISHABLE_KEY` | Not used by the server; kept for reference | — |
 | `SENTRY_DSN` | Server error reports (optional) | Sprint 4 |
@@ -198,9 +207,10 @@ deploy/setup.sh azureuser@<new-ip> --from azureuser@<old-ip>  # move to a new se
 | [docs/ga4.md](docs/ga4.md) | The GA4 data layer: reports, cache, errors, property choice, jobs |
 | [docs/auth.md](docs/auth.md) | Sign-in, sessions, Google tokens and access checks |
 | [docs/google-verification.md](docs/google-verification.md) | Google's OAuth app verification: what to set up, the scope justification, the demo video script |
-| [docs/billing.md](docs/billing.md) | Free and Pro, plan states, Checkout, the Portal, the webhook and Stripe setup |
+| [docs/billing.md](docs/billing.md) | The one plan and its free trial, access, Checkout, the Portal, the webhook, trial emails and Stripe setup |
 | [docs/search-console.md](docs/search-console.md) | Google search insights: connecting Search Console, the window, the five views, the weekly pick, errors |
-| [docs/revenue.md](docs/revenue.md) | Revenue from Stripe (the pasted key, daily totals, MRR, the sync), what brings customers and what changed |
+| [docs/revenue.md](docs/revenue.md) | Sales from GA4, what brings customers and what changed (revenue from Stripe was removed on 28 Nov 2026) |
+| [docs/mcp.md](docs/mcp.md) | AI assistants: the sign-in, the `/mcp` endpoint, the tools, limits, usage and how to test it |
 | [docs/email.md](docs/email.md) | The Monday email: when it's sent, content, unsubscribe, Resend setup |
 | [docs/public-page.md](docs/public-page.md) | Public stats pages: settings, caching, what's shown and what never is |
 | [docs/backup.md](docs/backup.md) | Nightly backups to R2 and how to restore one |

@@ -295,10 +295,10 @@ describe("getReports", () => {
     expect(deps.logError).toHaveBeenCalled();
   });
 
-  it("keys Actions on the chosen signup event", async () => {
+  it("keeps one Actions row whatever the signup event is", async () => {
     const deps = makeDeps();
     await getReports({ ...site, signupEvent: "sign_up" }, "7d", ["actions"], deps, { now: NOW });
-    expect([...deps.rows.keys()]).toEqual(["actions|signup=sign_up"]);
+    expect([...deps.rows.keys()]).toEqual(["actions|events=v2"]);
   });
 });
 

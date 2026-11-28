@@ -40,7 +40,7 @@ export default function ContentLayout({ children }: { children: ReactNode }) {
               url: "/dashboard",
               text: (
                 <>
-                  <span className="signed-in:hidden">Start free</span>
+                  <span className="signed-in:hidden">Try it free</span>
                   <span className="hidden signed-in:inline">Dashboard</span>
                 </>
               ),

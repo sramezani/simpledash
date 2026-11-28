@@ -18,7 +18,6 @@ import {
   SearchProblemCard,
   searchProblemNote,
   SearchSkeleton,
-  SearchTeaser,
 } from "@/components/search/search-states";
 import { loadSearch, loadWeeklyPick } from "@/lib/search-console/data";
 import { EmailNotice } from "@/components/dashboard/email-notice";
@@ -28,18 +27,23 @@ import { getSitePublicPage } from "@/lib/public-page/public-page";
 import { Notice } from "@/components/shared/notice";
 import { addNoteAction, deleteNoteAction, updateNoteAction } from "@/app/actions/notes";
 import { chooseSignupEvent, listMyProperties, openSite } from "@/app/actions/site";
-import { plans } from "@/config/plans";
+import { plan } from "@/config/plans";
+import { upgrade } from "@/app/actions/billing";
+import { TrialEnded } from "@/components/dashboard/trial-ended";
+import { TrialChip } from "@/components/shared/trial-chip";
+import { formatDate } from "@/lib/format";
 import { ChartNotes } from "@/components/charts/chart-notes";
 import { LiveButton } from "@/components/globe/live-button";
-import { SignupChange } from "@/components/cards/signup-change";
-import { SignupPicker } from "@/components/cards/signup-picker";
+import { GoalPicker } from "@/components/cards/goal-picker";
+import { PickerChange } from "@/components/cards/signup-change";
+import { chooseSaleAction } from "@/app/actions/sales";
+import { loadPickerEvents } from "@/lib/ga4/picker";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DashboardView, type DashboardReports } from "@/components/dashboard/dashboard-view";
 import { SiteSwitcher, type SwitcherSite } from "@/components/dashboard/site-switcher";
 import {
   AccessNotGranted,
   DashboardSkeleton,
-  HistoryNotice,
   NoAccessNotice,
   NoDataNotice,
   NoPropertyNotice,
@@ -56,13 +60,11 @@ import { loadReports } from "@/lib/ga4/data";
 import { getLiveCount } from "@/lib/ga4/realtime";
 import { listNotes } from "@/lib/notes/notes";
 import { classifyError } from "@/lib/ga4/errors";
-import { chooseFirstSite, listKeyEventNames, stillHasAccess } from "@/lib/ga4/properties";
+import { chooseFirstSite, stillHasAccess } from "@/lib/ga4/properties";
 import {
   comparisonGap,
-  freeFirstDay,
   parseRange,
   previousPeriodWords,
-  rangeForPlan,
   rangeWindow,
   type RangeType,
 } from "@/lib/ga4/ranges";
@@ -75,8 +77,6 @@ import { AUTH_PARAM, authEvent, purchaseEvent } from "@/lib/analytics/events";
 import { checkoutPurchase } from "@/lib/billing/checkout";
 import { WhatChangedCard } from "@/components/cards/what-changed-card";
 import { metricChanges } from "@/lib/changes/breakdown";
-import { revenueMetrics } from "@/components/dashboard/revenue-metrics";
-import { getRevenueSource, loadRevenue, needsSync, syncRevenue } from "@/lib/revenue/revenue";
 import { sampleReports, SAMPLE_DOMAIN, SAMPLE_SIGNUP_EVENT } from "@/lib/ga4/sample/sample";
 import { reportError } from "@/lib/report-error";
 import { getSiteContext, markSiteOpened, type SiteContext } from "@/lib/sites/sites";
@@ -109,7 +109,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
     getGoogleAccount(user.id),
     checkoutPurchase(user.id, params.session_id),
   ]);
-  // SimpleDash's own key events: signing up or in (`?auth=`), and Pro bought (`?session_id=`).
+  // SimpleDash's own key events: signing up or in (`?auth=`), and subscribing (`?session_id=`).
   const signedIn = authEvent(params[AUTH_PARAM]);
   const events = [...(signedIn ? [signedIn] : []), ...(purchase ? [purchaseEvent(purchase)] : [])];
   const tracked = (page: React.ReactNode) => (
@@ -118,6 +118,11 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
       <SendEvents events={events} clearParams={[AUTH_PARAM, "session_id"]} />
     </>
   );
+
+  // The free trial ended unpaid: one screen to subscribe, and no Google calls.
+  if (ctx.access.kind === "ended") {
+    return tracked(<TrialEnded endedOn={formatDate(ctx.access.endedAt)} subscribe={upgrade} />);
+  }
 
   if (!hasAnalyticsScope(account?.scope))
     return tracked(<AccessNotGranted signIn={allowAnalyticsAccess} />);
@@ -220,29 +225,22 @@ async function SiteDashboard({
 
   // One clock for the reports and the notes, so both cover the same days.
   const now = new Date();
-  // Free sees the last 30 days: a longer range (an old link) shows Last 30 days instead.
-  const { range, limited } = rangeForPlan(requestedRange, ctx.ent.fullHistory, site.timeZone, now);
+  const range = requestedRange;
   const window = rangeWindow(range, site.timeZone, now);
-  const proRevenue = ctx.ent.revenue;
-  const [result, notes, settings, publicPage, revenue] = await Promise.all([
-    loadReports(site, range, REPORTS, { now }),
+  // The Sales number from a thank-you page needs its own small report.
+  const names: ReportName[] = site.salePage ? [...REPORTS, "sale_page_total"] : [...REPORTS];
+  const [result, notes, settings, publicPage] = await Promise.all([
+    loadReports(site, range, names, { now }),
     listNotes(site.id, window.current.start, window.current.end),
     getSettings(site.userId),
     getSitePublicPage(site.id),
-    proRevenue ? loadRevenue(site, window).catch(() => null) : null,
   ]);
-  if (proRevenue) {
-    // Stripe totals older than an hour are brought up to date after the response.
-    after(async () => {
-      const source = await getRevenueSource(site.id);
-      if (source && needsSync(source)) await syncRevenue(site, source).catch(() => undefined);
-    });
-  }
   const label = site.domain ?? site.displayName;
   const totals = result.reports.totals.data;
   const anyData = REPORTS.some((r) => result.reports[r].data);
   const switcher = <Switcher site={site} ctx={ctx} range={range === "7d" ? null : range} />;
   const signupAction = chooseSignupEvent.bind(null, site.id);
+  const saleAction = chooseSaleAction.bind(null, site.id);
 
   let notice = null;
   if (result.problem === "revoked") notice = <RevokedNotice signIn={signInWithGoogle} />;
@@ -253,16 +251,28 @@ async function SiteDashboard({
   else if (totals && totals.current.visitors === 0 && totals.previous.visitors === 0)
     notice = <NoDataNotice site={label} />;
 
-  // Sites that can't reach Google (access ended or lost) don't ask it for key events either.
-  const picker =
-    site.status === "ok" ? (
-      <Suspense fallback={<Skeleton className="h-9 w-full" />}>
-        <SignupPickerLoader site={site} action={signupAction} />
-      </Suspense>
+  // The pickers list the last 30 days' events (cached); a site that can't reach Google
+  // still takes a typed event name.
+  const picker = (kind: "signup" | "sale") => (
+    <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+      <GoalPickerLoader
+        site={site}
+        kind={kind}
+        action={kind === "signup" ? signupAction : saleAction}
+      />
+    </Suspense>
+  );
+  const signupPicker = site.signupEvent ? (
+    <PickerChange picker={picker("signup")} />
+  ) : (
+    picker("signup")
+  );
+  const salePicker =
+    site.saleEvent || site.salePage ? (
+      <PickerChange id="sale-change" label="Change what counts as a sale" picker={picker("sale")} />
     ) : (
-      <SignupPicker keyEvents={null} current={site.signupEvent} action={signupAction} />
+      picker("sale")
     );
-  const signupPicker = site.signupEvent ? <SignupChange picker={picker} /> : picker;
 
   const fetchedAt = REPORTS.map((r) => result.reports[r].fetchedAt?.getTime() ?? 0).join(".");
 
@@ -276,17 +286,16 @@ async function SiteDashboard({
       site={switcher}
       siteId={site.id}
       siteName={label}
-      historyLimit={
-        ctx.ent.fullHistory
-          ? null
-          : { firstDay: freeFirstDay(result.window.today), upgradeHref: settingsRoutes.billing }
+      status={
+        ctx.access.kind === "trial" ? (
+          <TrialChip daysLeft={ctx.access.daysLeft} href={settingsRoutes.billing} />
+        ) : null
       }
       notices={
         <>
           {extra}
-          {limited ? <HistoryNotice /> : null}
           {notice}
-          {ctx.ent.weeklyEmail && settings.weeklyEmail && !settings.emailNoticeDismissed ? (
+          {settings.weeklyEmail && !settings.emailNoticeDismissed ? (
             <EmailNotice turnOff={setWeeklyEmailAction} dismiss={dismissEmailNoticeAction} />
           ) : null}
         </>
@@ -300,6 +309,10 @@ async function SiteDashboard({
         ) : null
       }
       signupPicker={signupPicker}
+      saleEvent={site.saleEvent}
+      salePage={site.salePage}
+      salePicker={salePicker}
+      useAs={{ signup: signupAction, sale: saleAction }}
       notes={notes}
       notesPanel={
         <ChartNotes
@@ -318,7 +331,6 @@ async function SiteDashboard({
           <Suspense fallback={<Skeleton className="h-60 rounded-2xl" />}>
             <ChangesLoader
               site={site}
-              ctx={ctx}
               range={range}
               reports={result.reports}
               missing={comparisonGap(result.window, site.propertyCreatedAt)}
@@ -339,20 +351,8 @@ async function SiteDashboard({
       }
       csv
       ownerTips
-      extraMetrics={
-        revenue
-          ? revenueMetrics({
-              view: revenue,
-              visitors: totals?.current.visitors ?? null,
-              comparable: comparisonGap(result.window, site.propertyCreatedAt) === null,
-              settingsHref: settingsRoutes.site(site.id, "revenue"),
-            })
-          : undefined
-      }
-      revenueByDay={revenue?.kind === "ready" ? revenue.current.byDay : undefined}
-      revenueCurrency={revenue?.kind === "ready" ? revenue.current.currency : undefined}
       sales={
-        proRevenue && site.status !== "needs_reconnect" ? (
+        site.status !== "needs_reconnect" ? (
           <Suspense fallback={<Skeleton className="h-[30rem] rounded-2xl" />}>
             <SalesLoader site={site} range={range} />
           </Suspense>
@@ -360,7 +360,7 @@ async function SiteDashboard({
       }
       search={
         site.status === "needs_reconnect" ? null : (
-          <SearchSection site={site} ctx={ctx} range={range} result={searchResult} />
+          <SearchSection site={site} range={range} result={searchResult} />
         )
       }
       dimmed={result.problem === "revoked" || result.problem === "no_access"}
@@ -370,22 +370,19 @@ async function SiteDashboard({
 }
 
 /**
- * The Google search card (docs/SPEC.md section 28.2): Pro with Search Console sees it,
- * streamed on its own; Pro without sees "Connect"; Free sees the teaser.
+ * The Google search card (docs/SPEC.md section 28.2): with Search Console connected it is
+ * streamed on its own; without, "Connect".
  */
 function SearchSection({
   site,
-  ctx,
   range,
   result,
 }: {
   site: Site;
-  ctx: SiteContext;
   range: RangeType;
   result: string | null;
 }) {
   const settingsHref = settingsRoutes.site(site.id, "search");
-  if (!ctx.ent.searchConsole) return <SearchTeaser href={settingsHref} />;
   const connect = connectSearchConsoleAction.bind(null, site.id, "dashboard");
   if (!site.searchConsoleUrl) {
     return (
@@ -475,33 +472,28 @@ async function SearchLoader({
 const loadSearchOnce = cache(loadSearch);
 
 /**
- * What changed and where (docs/SPEC.md section 31.2), streamed on its own. Visitors on
- * every plan; signups, sales and the Google search lines on Pro.
+ * What changed and where (docs/SPEC.md section 31.2), streamed on its own: visitors,
+ * signups, sales and the Google search lines.
  */
 async function ChangesLoader({
   site,
-  ctx,
   range,
   reports,
   missing,
 }: {
   site: Site;
-  ctx: SiteContext;
   range: RangeType;
   reports: DashboardReports;
   missing: string | null;
 }) {
-  const pro = ctx.ent.revenue;
   const names: ReportName[] = [
     "change_paths",
-    ...(pro && goalEvents(paramsFor(site)).length > 0 ? (["change_goals"] as const) : []),
-    ...(pro && site.salePage ? (["change_sale_page"] as const) : []),
+    ...(goalEvents(paramsFor(site)).length > 0 ? (["change_goals"] as const) : []),
+    ...(site.salePage ? (["change_sale_page"] as const) : []),
   ];
   const [result, search] = await Promise.all([
     loadReports(site, range, names).catch(() => null),
-    ctx.ent.searchConsole && site.searchConsoleUrl
-      ? loadSearchOnce(site, range).catch(() => null)
-      : null,
+    site.searchConsoleUrl ? loadSearchOnce(site, range).catch(() => null) : null,
   ]);
   const r = result?.reports;
   const ready = search?.kind === "ready" ? search : null;
@@ -518,7 +510,7 @@ async function ChangesLoader({
       signupEvent: site.signupEvent,
       saleEvent: site.saleEvent,
       salePage: site.salePage,
-      pro,
+      goals: true,
       search: ready?.insights.changed ?? null,
     },
   );
@@ -536,19 +528,6 @@ async function ChangesLoader({
         ready
           ? formatDayRange(ready.insightsWindow.current.start, ready.insightsWindow.current.end)
           : null
-      }
-      footer={
-        pro || !site.signupEvent ? null : (
-          <p className="pb-2 text-xs text-muted-foreground">
-            {plans.pro.name} also shows what moved your signups and sales.{" "}
-            <Link
-              href={settingsRoutes.billing as Route}
-              className="font-medium text-primary underline-offset-2 hover:underline"
-            >
-              See {plans.pro.name}
-            </Link>
-          </p>
-        )
       }
     />
   );
@@ -629,15 +608,28 @@ async function LiveLoader({ site, siteName }: { site: Site; siteName: string }) 
   );
 }
 
-async function SignupPickerLoader({
+async function GoalPickerLoader({
   site,
+  kind,
   action,
 }: {
   site: Site;
-  action: React.ComponentProps<typeof SignupPicker>["action"];
+  kind: "signup" | "sale";
+  action: React.ComponentProps<typeof GoalPicker>["action"];
 }) {
-  const keyEvents = await listKeyEventNames(site.userId, site.propertyId).catch(() => null);
-  return <SignupPicker keyEvents={keyEvents} current={site.signupEvent} action={action} />;
+  const events = await loadPickerEvents(site);
+  return (
+    <GoalPicker
+      kind={kind}
+      events={events}
+      current={
+        kind === "signup"
+          ? { event: site.signupEvent }
+          : { event: site.saleEvent, page: site.salePage }
+      }
+      action={action}
+    />
+  );
 }
 
 function SampleDashboard({ range, notice }: { range: RangeType; notice: React.ReactNode }) {
@@ -658,7 +650,7 @@ function SampleDashboard({ range, notice }: { range: RangeType; notice: React.Re
 
 function UpgradedNotice() {
   return (
-    <Notice title={`Thank you! ${plans.pro.name} is active.`}>
+    <Notice title={`Thank you! ${plan.name} is yours.`}>
       It can take a minute for Stripe to confirm. You&apos;ll find the plan and invoices in
       Settings.
     </Notice>

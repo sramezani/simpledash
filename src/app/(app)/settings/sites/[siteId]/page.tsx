@@ -2,9 +2,10 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { upgrade } from "@/app/actions/billing";
 import { savePublicPageAction } from "@/app/actions/public-page";
-import { removeStripeAction, saveSaleAction, saveStripeKeyAction } from "@/app/actions/revenue";
+import { chooseSaleAction } from "@/app/actions/sales";
+import { chooseSignupEvent } from "@/app/actions/site";
+import { GoalPicker } from "@/components/cards/goal-picker";
 import {
   chooseSearchPropertyAction,
   connectSearchConsoleAction,
@@ -12,9 +13,6 @@ import {
   saveBrandTermsAction,
 } from "@/app/actions/search-console";
 import { removeSiteAction } from "@/app/actions/site";
-import { UpgradePanel } from "@/components/dashboard/upgrade-panel";
-import { RevenueSettings } from "@/components/settings/revenue-settings";
-import { SaleSettings } from "@/components/settings/sale-settings";
 import { SearchConsoleSettings } from "@/components/settings/search-console-settings";
 import { PublicPageSettings, RemoveSiteSettings } from "@/components/settings/settings-sections";
 import {
@@ -28,24 +26,20 @@ import { SiteIcon } from "@/components/shared/site-icon";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { defaultPublicCardIds } from "@/config/cards";
-import { plans } from "@/config/plans";
 import { getGoogleAccount } from "@/lib/auth/google";
 import { hasSearchConsoleScope } from "@/lib/auth/scopes";
 import { requireUser } from "@/lib/auth/session";
 import type { Site } from "@/lib/db/schema";
 import { env } from "@/lib/env";
-import { formatAgo, formatDate } from "@/lib/format";
-import { listKeyEventNames } from "@/lib/ga4/properties";
+import { loadPickerEvents } from "@/lib/ga4/picker";
 import { getSitePublicPage } from "@/lib/public-page/public-page";
 import { slugFromDomain } from "@/lib/public-page/slug";
-import { getRevenueSource } from "@/lib/revenue/revenue";
 import { brandTerms } from "@/lib/search-console/brand";
 import { listProperties } from "@/lib/search-console/connect";
 import { propertyLabel } from "@/lib/search-console/match";
-import { settingsRoutes } from "@/lib/settings-routes";
 import { readSiteId } from "@/lib/sites/access";
 import { siteDetail, siteName } from "@/lib/sites/label";
-import { getSiteContext, type SiteContext } from "@/lib/sites/sites";
+import { getSiteContext } from "@/lib/sites/sites";
 
 export const metadata: Metadata = { title: "Site" };
 
@@ -53,8 +47,8 @@ type Props = PageProps<"/settings/sites/[siteId]">;
 
 /**
  * Settings → one site (docs/SPEC.md sections 5 and 28): its public page, Google Search
- * Console, revenue from Stripe and what counts as a sale, and removing it. Only the
- * user's own sites; anything else is a 404.
+ * Console, what counts as a sale, and removing it. Only the user's own sites; anything
+ * else is a 404.
  */
 export default function SiteSettingsPage(props: Props) {
   return (
@@ -141,17 +135,11 @@ async function SiteSettings({ params, searchParams }: Props) {
       <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
         <SearchConsoleSection
           site={site}
-          ctx={ctx}
           result={typeof query.search === "string" ? query.search : null}
         />
       </Suspense>
       <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
-        <RevenueSections
-          site={site}
-          ctx={ctx}
-          saleResult={typeof query.sale === "string" ? query.sale : null}
-          removed={query.revenue === "removed"}
-        />
+        <GoalSections site={site} />
       </Suspense>
       {remove}
       <ScrollToHash />
@@ -160,22 +148,7 @@ async function SiteSettings({ params, searchParams }: Props) {
 }
 
 /** Google Search Console for one site (docs/SPEC.md section 28.2). */
-async function SearchConsoleSection({
-  site,
-  ctx,
-  result,
-}: {
-  site: Site;
-  ctx: SiteContext;
-  result: string | null;
-}) {
-  if (!ctx.ent.searchConsole) {
-    return (
-      <div id="search" className="scroll-mt-20">
-        <UpgradePanel feature="search" upgrade={upgrade} />
-      </div>
-    );
-  }
+async function SearchConsoleSection({ site, result }: { site: Site; result: string | null }) {
   const account = await getGoogleAccount(site.userId);
   const granted = hasSearchConsoleScope(account?.scope);
   const listed = granted ? await listProperties(site.userId) : null;
@@ -214,68 +187,38 @@ async function SearchConsoleSection({
   );
 }
 
-/** Revenue from Stripe and "What counts as a sale?" for one site (docs/SPEC.md section 28.3). */
-async function RevenueSections({
-  site,
-  ctx,
-  saleResult,
-  removed,
-}: {
-  site: Site;
-  ctx: SiteContext;
-  saleResult: string | null;
-  removed: boolean;
-}) {
-  if (!ctx.ent.revenue) {
-    return (
-      <SettingsSection
-        id="revenue"
-        title="Revenue and sales"
-        description={`Revenue from Stripe next to your visitors, and what brings customers (where the people behind your signups and sales first found you), are part of ${plans.pro.name}, with Google search insights.`}
-      >
-        <Button asChild variant="outline" className="h-9 self-start pointer-coarse:h-11">
-          <Link href={settingsRoutes.billing as Route}>See {plans.pro.name}</Link>
-        </Button>
-      </SettingsSection>
-    );
-  }
-  const [source, keyEvents] = await Promise.all([
-    getRevenueSource(site.id),
-    site.status === "ok"
-      ? listKeyEventNames(site.userId, site.propertyId).catch(() => null)
-      : Promise.resolve(null),
-  ]);
+/**
+ * "What counts as a signup?" and "What counts as a sale?" for one site (docs/SPEC.md
+ * sections 11.2 and 28.3): any event GA4 recorded, or a thank-you page for sales.
+ */
+async function GoalSections({ site }: { site: Site }) {
+  const events = await loadPickerEvents(site);
   return (
     <>
-      <SettingsSection id="revenue" title="Revenue from Stripe">
-        {removed ? (
-          <Notice title="Stripe was removed, with every stored total for this site." />
-        ) : null}
-        <RevenueSettings
-          connection={
-            source
-              ? {
-                  keyHint: source.keyHint,
-                  livemode: source.livemode,
-                  status: source.status,
-                  synced: source.lastSyncAt ? `Synced ${formatAgo(source.lastSyncAt)}` : null,
-                  coversFrom: source.coversFrom
-                    ? formatDate(new Date(`${source.coversFrom}T12:00:00Z`))
-                    : null,
-                }
-              : null
-          }
-          save={saveStripeKeyAction.bind(null, site.id)}
-          remove={removeStripeAction.bind(null, site.id)}
+      <SettingsSection
+        id="signups"
+        title="What counts as a signup?"
+        description="The Signups number, the Monday email and What brings customers count this event."
+      >
+        <GoalPicker
+          kind="signup"
+          layout="section"
+          events={events}
+          current={{ event: site.signupEvent }}
+          action={chooseSignupEvent.bind(null, site.id)}
         />
       </SettingsSection>
-      <SettingsSection id="sales" title="What counts as a sale?">
-        <SaleSettings
-          saleEvent={site.saleEvent}
-          salePage={site.salePage}
-          keyEvents={keyEvents}
-          result={saleResult}
-          action={saveSaleAction.bind(null, site.id)}
+      <SettingsSection
+        id="sales"
+        title="What counts as a sale?"
+        description="The Sales number and What brings customers count this: an event, or views of the page people see after paying."
+      >
+        <GoalPicker
+          kind="sale"
+          layout="section"
+          events={events}
+          current={{ event: site.saleEvent, page: site.salePage }}
+          action={chooseSaleAction.bind(null, site.id)}
         />
       </SettingsSection>
     </>

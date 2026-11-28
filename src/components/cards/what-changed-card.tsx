@@ -95,7 +95,7 @@ export function WhatChangedCard({
   exportInfo: ListExport;
   /** The Search Console days behind the Google lines: "16 Sep – 15 Oct". */
   searchDays?: string | null;
-  /** Under the card's lines, e.g. Free's line about Pro. */
+  /** Under the card's lines. */
   footer?: ReactNode;
 }) {
   const card = cardById["what-changed"];

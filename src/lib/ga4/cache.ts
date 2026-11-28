@@ -190,12 +190,18 @@ export async function getReports<R extends ReportName>(
   rangeType: RangeType,
   names: readonly R[],
   deps: CacheDeps,
-  options: { audience?: Audience; now?: Date; cacheOnly?: boolean } = {},
+  options: {
+    audience?: Audience;
+    now?: Date;
+    cacheOnly?: boolean;
+    /** Inputs on top of the site's own, e.g. the event whose detail is asked for. */
+    params?: Partial<ReportParams>;
+  } = {},
 ): Promise<ReportsResult<R>> {
   const audience = options.audience ?? "owner";
   const now = options.now ?? new Date();
   const window = rangeWindow(rangeType, site.timeZone, now);
-  const params = paramsFor(site);
+  const params = { ...paramsFor(site), ...options.params };
   const keys: CacheKey[] = names.map((report) => ({
     report,
     paramsHash: paramsKey(report, params),
@@ -239,7 +245,7 @@ export async function getReports<R extends ReportName>(
   ) {
     refreshing = true;
     const staleKeys = keys.filter((k) => stale.includes(k.report as R));
-    deps.schedule(() => refreshInBackground(deps, site, rangeType, staleKeys, now));
+    deps.schedule(() => refreshInBackground(deps, site, rangeType, staleKeys, now, options.params));
   }
 
   const reports = Object.fromEntries(
@@ -266,12 +272,13 @@ export async function refreshInBackground(
   rangeType: RangeType,
   keys: CacheKey[],
   now: Date = new Date(),
+  extra: Partial<ReportParams> = {},
 ): Promise<void> {
   try {
     const leased = await deps.store.lease(site.propertyId, rangeType, keys);
     if (leased.length === 0) return;
     const window = rangeWindow(rangeType, site.timeZone, now);
-    const params = paramsFor(site);
+    const params = { ...paramsFor(site), ...extra };
     const { rows, error } = await fetchAndStore(
       deps,
       site,
