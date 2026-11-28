@@ -12,7 +12,13 @@ People paste one link, `https://simpledash.app/mcp`, into their assistant, sign 
 | --- | --- | --- |
 | `src/app/mcp/route.ts` | The endpoint: token check (`requireMcpAuth`), consent check, access check, then the MCP server for this request | checked on a local database |
 | `src/lib/mcp/server.ts` | `buildMcpServer` and `MCP_INSTRUCTIONS`, what every assistant reads first | |
-| `src/lib/mcp/tools.ts` | The 10 tools and the `weekly_review` prompt, the usage count, the page-in-Google cache | |
+| `src/lib/mcp/tools.ts` | The first 10 tools | |
+| `src/lib/mcp/explore-tools.ts`, `src/lib/mcp/seo-tools.ts` | The explore tools (`list_fields`, `explore_analytics`, `explore_search`) and the SEO tools (`search_opportunities`, `pages_in_google`, `list_sitemaps`, `page_report`, `list_notes`) | |
+| `src/lib/mcp/fields.ts` | The explore menu: plain field names to GA4's and Search Console's, requests, answers | yes |
+| `src/lib/mcp/opportunities.ts`, `src/lib/mcp/page-report.ts` | The SEO quick wins, and Search Console joined with GA4 per page | yes |
+| `src/lib/mcp/explore.ts` | The cached runner every new tool uses: `report_cache`, the fresh-question budget, Google's errors | |
+| `src/lib/mcp/kit.ts` | What every tool shares: inputs, the checks, `site: "all"`, the usage count, the page-check cache | |
+| `src/lib/mcp/prompts.ts` | The ready-made prompts | |
 | `src/lib/mcp/shape.ts` | Finding the site and range from a tool's input, changes, top searches, the text answer | yes |
 | `src/lib/mcp/limits.ts` | Per-user limits, in memory | yes |
 | `src/lib/mcp/resource.ts` | The resource address (`APP_URL/mcp`) and the `mcp:read` scope | |
@@ -51,10 +57,22 @@ Every tool is marked read-only (`readOnlyHint: true`), checks its input with Zod
 | `what_brings_customers` | First and last visit sources for signups and sales, landing pages, and days from first visit |
 | `get_google_search` | Clicks, seen, click rate and position; top searches; near page one; seen but not clicked |
 | `check_page_in_google` | Whether one page is in Google: verdict, coverage, last crawl, the page Google chose (cached 24 hours) |
+| `pages_in_google` | Up to 20 pages in Google's index at once: the ones given, or the most viewed in GA4 |
+| `list_sitemaps` | The sitemaps in Search Console: sent, last read, errors and warnings |
+| `search_opportunities` | Close to page one, low click rate for the position, competing pages, movers, pages losing clicks |
+| `page_report` | Per page: Google clicks, seen and position, then visitors from Google, then signups, sales and revenue |
+| `list_fields` | The explore menu |
+| `explore_analytics` | Any GA4 report from the menu: up to 3 breakdowns, 6 measures, filters, a minimum, sort, 250 rows, compare |
+| `explore_search` | Any Search Console report: search, page, country, device, day, result type, filters, 1,000 rows, compare |
+| `list_notes` | The site's chart notes |
 
-One prompt, `weekly_review` ("How did my sites do last week?"), uses last Monday to Sunday (`lastWeekRange`).
+`site: "all"` on `get_overview`, `explore_analytics` and `explore_search` asks every site (up to 25) at once.
 
-Tools only call `src/lib` functions (`loadReports`, `loadSearch`, `metricChanges`, the customer counts, `getLive`), so they share the dashboard's cache, the per-property limiter and the quota blocks. No tool takes a raw report or a free-form query.
+Prompts: `weekly_review` ("How did my sites do last week?", last Monday to Sunday from `lastWeekRange`), `weekly_seo_report`, `seo_quick_wins`, `index_audit`, `launch_day` and `monthly_update` (for a client or investors).
+
+**How the explore tools stay safe:** they take names from the menu in `fields.ts` only, never a raw API name or query. Answers are totals, cached in `report_cache` under `range_type` `mcp` (reports `mcp_ga4`, `mcp_search`, `mcp_pages`, `mcp_seo`, `mcp_sitemaps`, keyed by a hash of the request): 30 minutes when the period is still updating, 12 to 24 hours otherwise, and deleted by `cleanup` after 7 days unused like every report. A site that's blocked (needs reconnect, no access, quota, the breaker) isn't asked; Google's errors have the dashboard's effects, and a combination Google refuses comes back in Google's words.
+
+Tools only call `src/lib` functions (`loadReports`, `loadSearch`, `metricChanges`, the customer counts, `getLive`), so they share the dashboard's cache, the per-property limiter and the quota blocks. The explore tools build reports only from the menu in `fields.ts`.
 
 ## Limits
 
@@ -62,8 +80,8 @@ Per user, in memory (`limits.ts`), like the GA4 limiter:
 
 | Limit | Value | Why |
 | --- | --- | --- |
-| Tool calls | 120 an hour | One busy assistant can't use a property's GA4 quota |
-| New custom ranges | 20 an hour | Each one is a Google call; preset ranges come from the cache |
+| Tool calls | 300 an hour | Stops a runaway chat; normal analysis never reaches it |
+| Fresh Google questions | 120 an hour | A custom range, or an explore or SEO answer that isn't cached. Each site has its own GA4 quota (SimpleDash gets 14,000 tokens an hour per property) |
 | Page-in-Google checks | 50 a day | Search Console allows 2,000 a day per site |
 
 A limit answers in words: "Too many questions this hour. Try again in N minutes." (or, for ranges, "Use a preset range, or try again in N minutes"). Cloudflare's rate limit (Siamak's part) sits in front of all of it.
@@ -96,5 +114,5 @@ Checked on Nov 28, 2026 on a throwaway local database: registration, signed-out 
 ## Deploy (Siamak)
 
 - Nothing to set: the address comes from `APP_URL`, the keys are made on first use and stored encrypted in `jwks`.
-- **Cloudflare:** a rate-limit rule for `/mcp` and `/api/auth/oauth2/*` like the one on `/api/`; no caching on `/mcp` and `/.well-known/*`; bot rules must let Claude in (it calls from `160.79.104.0/21`).
+- **Cloudflare:** the one rate-limiting rule on `/api/` already covers `/api/auth/oauth2/*`. Don't rate-limit `/mcp` by IP: Claude and ChatGPT call from a few shared addresses, so one per-IP limit would throttle every user at once; the app limits each user itself (section "Limits"). The cache rule lists only public pages, so `/mcp` and `/.well-known/*` aren't cached (check for `cf-cache-status: DYNAMIC`). A WAF custom rule "AI assistants" skips the managed rules for `/mcp`, `/.well-known/*`, `/api/auth/oauth2/*` and `/api/auth/jwks`. It goes by path, not by address, so Claude, ChatGPT, Gemini and any other assistant work wherever they call from (the app checks every token itself). Bot Fight Mode is off and Block AI bots is "Do not block": both stop non-browser clients. Anthropic publishes its addresses (https://platform.claude.com/docs/en/api/ip-addresses), but an address list would leave out every other assistant.
 - After the deploy, add `https://simpledash.app/mcp` in Claude (Settings → Connectors → Add custom connector) and in ChatGPT, and ask a few questions.

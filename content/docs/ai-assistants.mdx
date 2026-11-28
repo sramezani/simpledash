@@ -5,7 +5,7 @@ description: "Paste one link into Claude, ChatGPT, Claude Code, Codex or Cursor 
 updated: 2026-11-28
 ---
 
-SimpleDash works as a connector for AI assistants (an MCP server). Paste **simpledash.app/mcp** into Claude, ChatGPT, Claude Code, Codex or Cursor, sign in once, and ask about your sites in the chat you already use: "How did my sites do last week?", "Which sources brought signups this month?", "Is /pricing in Google?". The assistant gets the same numbers as your dashboard, and it can't change anything.
+SimpleDash works as a connector for AI assistants (an MCP server). Paste **simpledash.app/mcp** into Claude, ChatGPT, Claude Code, Codex or Cursor, sign in once, and ask about your sites in the chat you already use: "How did my sites do last week?", "Which pages rank on Google but bring no signups?", "Which searches am I almost on page one for?". The assistant can read your Google Analytics and Search Console through SimpleDash, build its own reports from them, and it can't change anything.
 
 ## Connect your assistant
 
@@ -33,16 +33,27 @@ The first time, SimpleDash asks you to sign in with Google (the same account as 
 | Where the people behind signups and sales first found you | `what_brings_customers` |
 | Google searches: clicks, searches close to page 1, pages seen but not clicked | `get_google_search` |
 | Whether one page is in Google's index | `check_page_in_google` |
+| Many pages at once in Google's index (your most visited, or the ones you name) | `pages_in_google` |
+| Your sitemaps: when Google last read them, errors and warnings | `list_sitemaps` |
+| Search quick wins: searches close to page 1, low click rate for the position, two pages competing for one search, the biggest movers, pages losing clicks | `search_opportunities` |
+| Per page: Google position and clicks, then visitors from Google, then signups and sales | `page_report` |
+| Anything else from Google Analytics: its own breakdowns, measures, filters and comparisons | `explore_analytics` |
+| Anything else from Search Console: searches, pages, countries, devices, days | `explore_search` |
+| What the two explore tools can ask for | `list_fields` |
+| Your chart notes (launches, price changes) | `list_notes` |
 
-Each answer covers the period you ask for (today, yesterday, 7 or 30 days, 12 months, or any dates), compared with the period before, in your site's time zone. There's also a ready prompt, **How did my sites do last week?**, where your assistant offers prompts.
+Each answer covers the period you ask for (today, yesterday, 7 or 30 days, 12 months, or any dates), compared with the period before, in your site's time zone. Ask about **all** your sites at once for the overview and the two explore tools.
+
+There are ready prompts too, where your assistant offers them (in Claude, type **/**): **How did my sites do last week?**, **Weekly Google search report**, **Find my SEO quick wins**, **Are my pages in Google?**, **How is my launch going?** and **Write my monthly update**.
 
 ## What it can't do
 
 - **Change anything.** The access is read-only, in SimpleDash and in Google.
 - **Guess why.** Like the dashboard, it says what changed, with the numbers. The assistant is told never to guess the reason.
-- **Read raw Google Analytics.** It answers from the same short summaries as your dashboard. That keeps it fast and keeps Google's hourly limit for your dashboard.
+- **Estimate.** Every number is Google's own count or a comparison with your own site, never a guess such as "clicks you'd get at position 3".
+- **Send anything to Google.** It never submits sitemaps or asks Google to index a page.
 
-An assistant can ask up to 120 questions an hour, and up to 20 new custom date ranges an hour. Page checks in Google are limited to 50 a day.
+An assistant can ask up to 300 questions an hour, and up to 120 of them can be new questions to Google (anything SimpleDash hasn't cached yet). Page checks in Google are limited to 50 a day.
 
 ## Disconnect
 

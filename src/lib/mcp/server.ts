@@ -1,6 +1,10 @@
 import "server-only";
 import { McpServer } from "@modelcontextprotocol/server";
-import { registerTools, type McpUser } from "./tools";
+import type { McpUser } from "./kit";
+import { registerExploreTools } from "./explore-tools";
+import { registerPrompts } from "./prompts";
+import { registerSeoTools } from "./seo-tools";
+import { registerTools } from "./tools";
 
 /** What every assistant reads before using the tools (docs/SPEC.md section 32). */
 export const MCP_INSTRUCTIONS = `SimpleDash reads the person's own Google Analytics 4 and Google Search Console, read-only, and answers in plain words.
@@ -9,14 +13,19 @@ export const MCP_INSTRUCTIONS = `SimpleDash reads the person's own Google Analyt
 - null means Google has no number for it, not zero. Don't show it as 0.
 - Periods end today, so far, except "yesterday". Today and yesterday are still updating: Google adds visits a few hours late.
 - People who block Google Analytics or refuse cookies aren't counted.
-- When the person has several sites, call list_sites first and say which site you're talking about.`;
+- When the person has several sites, call list_sites first and say which site you're talking about. site "all" on get_overview, explore_analytics and explore_search asks every site at once.
+- The ready tools answer common questions. For anything else, build a report: explore_analytics (GA4) or explore_search (Search Console), with list_fields for the menu. search_opportunities has the SEO quick wins, page_report joins Google search with visitors, signups and sales per page, pages_in_google and list_sitemaps check Google's index, list_notes has the person's chart notes (launches, changes).
+- Explore answers carry Google's own notes (rows cut off, "(other)" rows, hidden small numbers): pass them on.`;
 
 /** One fresh server per request (the endpoint is stateless), for one signed-in user. */
 export function buildMcpServer(user: McpUser, ended: boolean): McpServer {
   const server = new McpServer(
-    { name: "simpledash", title: "SimpleDash", version: "1.0.0" },
+    { name: "simpledash", title: "SimpleDash", version: "1.1.0" },
     { instructions: MCP_INSTRUCTIONS },
   );
   registerTools(server, user, ended);
+  registerExploreTools(server, user, ended);
+  registerSeoTools(server, user, ended);
+  registerPrompts(server, user);
   return server;
 }

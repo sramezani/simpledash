@@ -29,6 +29,7 @@ Nothing here costs money beyond the server: GitHub Actions (2,000 minutes a mont
    - **Cache rule:** cache everything for `/`, `/privacy`, `/terms`, `/p/*`, `/demo`, `/_next/static/*`, `/flags/*` and `/api/icon/*`, respecting the origin's cache headers. (Cloudflare doesn't cache paths like `/api/icon/google.com` unless a rule says so; the icons are sent with a 30-day cache header.) Public pages send `Cache-Control: public, s-maxage=600`, so Cloudflare keeps each one about 10 minutes. Leave `/api/p/<slug>/live` out.
    - **WAF custom rule:** block requests where the URI path starts with `/api/internal/`. (The proxy refuses them too; the jobs run inside the app container.)
    - **Rate limiting rule** (the free plan has one): for `/api/`, for example 100 requests per 10 seconds per IP, then block for 10 seconds.
+   - **AI assistants (since Nov 28, 2026):** leave `/mcp` out of the rate-limiting rule (assistants share a few addresses; the app limits each user), add a **WAF custom rule** "AI assistants" that skips the managed rules for `/mcp`, `/.well-known/*`, `/api/auth/oauth2/*` and `/api/auth/jwks` (by path, so every assistant works from any address), keep **Bot Fight Mode** off and **Block AI bots** set to "Do not block". `/mcp` and `/.well-known/*` need no cache rule: they aren't cached. Details in `docs/mcp.md`.
 7. **Email Routing:** `hello@simpledash.app` → your inbox.
 
 ## 2. R2 for backups (once)

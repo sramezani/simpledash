@@ -46,7 +46,7 @@ ${brand.name} is for indie hackers, solo founders and small SaaS or content site
 - Chart notes and CSV download on every card.
 - A Monday email with last week's numbers, one block per site.
 - An optional public stats page per site.
-- Ask Claude, ChatGPT, Claude Code, Codex or Cursor about your numbers: paste ${appUrl}/mcp into the assistant as a custom connector (MCP, OAuth sign-in, read-only). Tools: list_sites, get_overview, get_sources, get_pages, get_audience, get_actions, what_changed, what_brings_customers, get_google_search, check_page_in_google.
+- Ask Claude, ChatGPT, Claude Code, Codex or Cursor about your numbers: paste ${appUrl}/mcp into the assistant as a custom connector (MCP, OAuth sign-in, read-only). Tools: list_sites, get_overview, get_sources, get_pages, get_audience, get_actions, what_changed, what_brings_customers, get_google_search, check_page_in_google, pages_in_google, list_sitemaps, search_opportunities, page_report (Google search to signups per page), explore_analytics and explore_search (any GA4 or Search Console report), list_fields, list_notes.
 - 12 months and any dates, what brings customers (where the people behind signups and sales first found you, next to the visit it happened on), what moved signups and sales, Google search insights (pages that bring signups and their searches, searches close to page 1, what changed, your name vs new people, pages seen but not clicked) with one page to work on each week.
 - Zero setup: sign in with Google and ${brand.name} picks your GA4 site, with the history GA4 already has. Nothing to build, unlike a Looker Studio template or GA4's own dashboard.
 - All your GA4 sites in one place, with no limit.

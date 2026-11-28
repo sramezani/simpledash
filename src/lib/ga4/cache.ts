@@ -162,7 +162,7 @@ async function fetchAndStore(
 }
 
 /** Records what Google's error means for the site, and returns the problem to show. */
-async function handleError(deps: CacheDeps, site: Site, error: unknown, now: Date) {
+export async function handleError(deps: CacheDeps, site: Site, error: unknown, now: Date) {
   const classified = classifyError(error);
   const context = { propertyId: site.propertyId, problem: classified.problem };
   let quotaUntil: Date | null = null;

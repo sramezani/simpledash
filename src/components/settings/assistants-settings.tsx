@@ -135,7 +135,9 @@ export function AssistantLinkSettings({ url }: { url: string }) {
             "Which sources brought signups in the last 30 days?",
             "What changed on yoursite.com since last month?",
             "Which Google searches are close to page 1?",
-            "Is /pricing in Google?",
+            "Which pages rank on Google but bring no signups?",
+            "Visitors from Germany on mobile by landing page, this month vs last?",
+            "Are my most visited pages in Google?",
           ].map((q) => (
             <li key={q} className="rounded-lg bg-muted px-3 py-2">
               &ldquo;{q}&rdquo;
@@ -143,8 +145,9 @@ export function AssistantLinkSettings({ url }: { url: string }) {
           ))}
         </ul>
         <p className="text-xs text-pretty text-muted-foreground">
-          The assistant gets the same numbers as your dashboard, in plain words. It&apos;s told to
-          say what changed and never guess why.
+          The assistant reads your Google Analytics and Search Console through SimpleDash and can
+          build its own reports, in plain words. It&apos;s told to say what changed and never guess
+          why.
         </p>
       </SettingsSection>
     </>

@@ -441,6 +441,8 @@ What's done and what's next, in plain words.
 - [x] Settings → AI assistants: the link, steps per app, connected assistants and Disconnect, which works at once (28 Nov)
 - [x] Landing section "Ask Claude about your Google Analytics", FAQ, `llms.txt`, a docs page and three guides (28 Nov)
 - [x] Checked on a local database: registration, sign-in, consent, token, tools, usage count, Disconnect and the ended trial (28 Nov)
+- [x] More powerful tools: `explore_analytics` and `explore_search` (any GA4 or Search Console report from a plain-named menu, `list_fields`), `site: "all"`, `search_opportunities`, `pages_in_google`, `list_sitemaps`, `page_report` (Google search to signups per page), `list_notes`, five more prompts, limits of 300 calls and 120 fresh Google questions an hour; unit tested (28 Nov)
+- [ ] Try the new tools against a real GA4 property and Search Console after the deploy
 
 ### Checks
 
@@ -458,15 +460,4 @@ What's done and what's next, in plain words.
 - [x] Migrations 0009 and 0010: production applies them on deploy. Not run locally: the Supabase dev project isn't reachable, and Siamak deploys straight to the server for now (28 Nov)
 - [ ] After the deploy, run `simpledash job plan-change-email` once
 - [ ] Read the new free trial clause in the terms
-- [ ] Cloudflare: a rate-limit rule for `/mcp` and `/api/auth/oauth2/*`, no caching on `/mcp` and `/.well-known/*`, and bot rules that let Claude in (`160.79.104.0/21`)
-- [ ] After the deploy, add `https://simpledash.app/mcp` in Claude (Settings → Connectors) and ChatGPT, and ask a few questions
-- [ ] Update `docs/ROADMAP.md`: one plan at $4.90 / $49 with a 30-day trial, no Stripe revenue, and the assistants link
-
-## V3: later (postponed 13 Oct; `docs/SPEC.md` section 29)
-
-- X mentions on the chart · Ask your data in plain English · Milestone images · Hacker News and Product Hunt markers · "Tracking looks broken" alert
-- Not decided yet: traffic-drop alert, "new site linked to you", signup funnel
-
-## Ongoing (Siamak)
-
-- [ ] Build in public on X, at least 3 posts a week from Sprint 0
+- [ ] Cloudflare: a WAF custom rule "AI assistants" that skips the managed rules for `/mcp`, `/.well-known/*`, `/api/auth/oauth2/*` and `/api/auth/jwks` (by path, so every assistant works from any address), Bot Fight Mode off and Block AI bots set to "Do not block". Nothing else: the `/api/` rate limit already covers OAuth, `/mcp` is never cached, and it isn't rate-limited per IP on purpose (`docs/mcp.md`)

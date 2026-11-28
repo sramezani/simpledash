@@ -136,10 +136,11 @@ export default function PrivacyPage() {
       <LegalSection title="AI assistants you connect">
         <p>
           If you connect an AI assistant (such as Claude or ChatGPT) to {brand.name}, it can read
-          the same numbers as your dashboard when you ask it, and they reach the assistant&apos;s
-          provider, under that provider&apos;s terms and privacy policy. Access is read-only: an
-          assistant can&apos;t change anything. You can disconnect it at any time in Settings → AI
-          assistants, and it&apos;s cut off at once.
+          your dashboard&apos;s numbers and other reports from your Google Analytics and Search
+          Console (totals, never single visitors) when you ask it, and they reach the
+          assistant&apos;s provider, under that provider&apos;s terms and privacy policy. Access is
+          read-only: an assistant can&apos;t change anything. You can disconnect it at any time in
+          Settings → AI assistants, and it&apos;s cut off at once.
         </p>
       </LegalSection>
 

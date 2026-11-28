@@ -87,6 +87,7 @@ Pages:
 | `/ui-kit/dashboard?state=…` | The dashboard on sample data, in every state (development only) |
 | `/ui-kit/settings?state=…&page=…`, `/ui-kit/public?state=…` | Settings (`page=account`, `billing`, `email`, `assistants` or `site`) and a public page on sample data (development only) |
 | `/ui-kit/email` | The weekly email on sample data (`?text=1` for the plain-text version, `?sites=3` for several sites; development only) |
+| `/ui-kit/email/trial?kind=plan_change\|ending\|ended` | The free trial's emails (`?text=1` for plain text). A POST with `to` (and `kind`) sends one to that address through Resend, to see it in a real inbox (development only) |
 | `/api/health` | `{"status":"ok"}` when the database answers |
 | `/robots.txt`, `/sitemap.xml`, `/llms.txt` | SEO files |
 | `/api/csv/<card>?site=&range=` | "Download CSV" for a card (signed in, own sites only) |

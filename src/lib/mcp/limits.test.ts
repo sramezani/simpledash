@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { MCP_LIMITS, resetMcpLimits, takeCall, takeInspection } from "./limits";
+import { MCP_LIMITS, resetMcpLimits, takeCall, takeFresh, takeInspection } from "./limits";
 
 afterEach(() => resetMcpLimits());
 
@@ -12,6 +12,13 @@ describe("MCP limits", () => {
     // Another user has their own budget, and the window slides.
     expect(takeCall("v", now).ok).toBe(true);
     expect(takeCall("u", now + 60 * 60 * 1000 + 1).ok).toBe(true);
+  });
+
+  it("keeps fresh Google questions to their own hourly budget", () => {
+    for (let i = 0; i < MCP_LIMITS.freshPerHour; i++) expect(takeFresh("u", i).ok).toBe(true);
+    expect(takeFresh("u", 200).ok).toBe(false);
+    // Calls are counted apart: a cached answer still goes through.
+    expect(takeCall("u", 200).ok).toBe(true);
   });
 
   it("counts page checks per day", () => {

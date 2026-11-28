@@ -91,11 +91,28 @@ export async function listSearchConsoleSites(userId: string): Promise<ScSite[]> 
   return (body.siteEntry ?? []).filter((e) => typeof e.siteUrl === "string");
 }
 
+/** Any searchAnalytics.query body: the dashboard's reports, or an MCP explore question. */
+export type SearchQueryBody =
+  | ScRequest
+  | {
+      startDate: string;
+      endDate: string;
+      dimensions?: string[];
+      dimensionFilterGroups?: {
+        groupType: "and";
+        filters: { dimension: string; operator: string; expression: string }[];
+      }[];
+      rowLimit?: number;
+      type: string;
+      dataState: "final" | "all";
+      aggregationType: "auto";
+    };
+
 /** One Search Analytics query for a property. */
 export function querySearchAnalytics(
   userId: string,
   siteUrl: string,
-  request: ScRequest,
+  request: SearchQueryBody,
 ): Promise<ScResponse> {
   return call<ScResponse>(
     userId,
@@ -135,4 +152,26 @@ export async function inspectUrl(
     status: body.inspectionResult?.indexStatusResult ?? {},
     link: body.inspectionResult?.inspectionResultLink ?? null,
   };
+}
+
+/** A sitemap as Search Console lists it (sitemaps.list, read-only). */
+export type SitemapEntry = {
+  path?: string;
+  lastSubmitted?: string;
+  lastDownloaded?: string;
+  isPending?: boolean;
+  isSitemapsIndex?: boolean;
+  type?: string;
+  warnings?: string;
+  errors?: string;
+  contents?: { type?: string; submitted?: string; indexed?: string }[];
+};
+
+/** The sitemaps sent to Search Console for a property, with when Google last read them. */
+export async function listSitemaps(userId: string, siteUrl: string): Promise<SitemapEntry[]> {
+  const body = await call<{ sitemap?: SitemapEntry[] }>(
+    userId,
+    `/sites/${encodeURIComponent(siteUrl)}/sitemaps`,
+  );
+  return body.sitemap ?? [];
 }

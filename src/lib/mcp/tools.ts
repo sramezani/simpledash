@@ -1,37 +1,45 @@
 import "server-only";
 import type { McpServer } from "@modelcontextprotocol/server";
-import { after } from "next/server";
-import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { EVENT_NAME, eventInfo } from "@/config/events";
 import { metricChanges } from "@/lib/changes/breakdown";
 import { customerCounts } from "@/lib/customers/counts";
-import { db } from "@/lib/db/client";
-import { mcpDay, type Site } from "@/lib/db/schema";
+import type { Site } from "@/lib/db/schema";
 import { loadReports } from "@/lib/ga4/data";
 import { deriveStats } from "@/lib/ga4/derive";
 import { eventDetail } from "@/lib/ga4/event-detail";
 import { eventSections } from "@/lib/ga4/event-rows";
-import {
-  comparisonGap,
-  customDays,
-  lastWeekRange,
-  rangeLabel,
-  type RangeType,
-  type RangeWindow,
-} from "@/lib/ga4/ranges";
+import { comparisonGap, rangeLabel, type RangeType } from "@/lib/ga4/ranges";
 import { getLiveCount } from "@/lib/ga4/realtime";
 import { goalEvents, type ReportName } from "@/lib/ga4/reports";
 import { paramsFor } from "@/lib/ga4/cache";
 import { pointLabel } from "@/lib/charts/series";
-import { reportError } from "@/lib/report-error";
-import { inspectUrl, type IndexStatus } from "@/lib/search-console/client";
 import { loadSearch } from "@/lib/search-console/data";
 import { siteList } from "@/lib/sites/access";
 import { siteName } from "@/lib/sites/label";
 import { getUserSites } from "@/lib/sites/sites";
-import { takeCall, takeCustomRange, takeInspection } from "./limits";
-import { change, resolveRange, resolveSite, topSearches, toolText, RANGE_NAMES } from "./shape";
+import { takeCall } from "./limits";
+import { change, topSearches } from "./shape";
+import {
+  ENDED,
+  countCall,
+  fail,
+  inspectPage,
+  inspectionFields,
+  limit,
+  numberLine,
+  ok,
+  period,
+  periodInput,
+  prepare,
+  prepareEach,
+  problemNote,
+  site,
+  siteInfo,
+  siteOrAll,
+  sitePageUrl,
+  type McpUser,
+} from "./kit";
 
 /**
  * SimpleDash's MCP tools (docs/SPEC.md section 32): read-only questions about the signed-in
@@ -40,152 +48,63 @@ import { change, resolveRange, resolveSite, topSearches, toolText, RANGE_NAMES }
  * Google's quota is shared with the dashboard.
  */
 
-export type McpUser = { id: string };
-
-type ToolResult = {
-  content: { type: "text"; text: string }[];
-  structuredContent?: Record<string, unknown>;
-  isError?: boolean;
-};
-
-const ok = (summary: string, data: Record<string, unknown>): ToolResult => ({
-  content: [{ type: "text", text: toolText(summary, data) }],
-  structuredContent: data,
-});
-const fail = (message: string): ToolResult => ({
-  content: [{ type: "text", text: message }],
-  isError: true,
-});
-
-const ENDED =
-  "This SimpleDash account's free trial has ended, so its numbers are paused. Subscribe at https://simpledash.app/settings/billing to see them again; nothing was deleted.";
-
-// ── Inputs ──────────────────────────────────────────────────────────────
-
-const site = z
-  .string()
-  .max(200)
-  .optional()
-  .describe(
-    "Which site: its id or address from list_sites. Leave it out for the site the dashboard opens with.",
-  );
-const range = z
-  .enum(RANGE_NAMES)
-  .optional()
-  .describe(
-    "The period: today, yesterday, 7d (last 7 days, the default), 30d or 12m. Periods end today, so far, except yesterday.",
-  );
-const start = z
-  .string()
-  .optional()
-  .describe("Instead of range: the first day, YYYY-MM-DD, in the site's time zone.");
-const end = z
-  .string()
-  .optional()
-  .describe("Instead of range: the last day, YYYY-MM-DD. Days after today are cut off.");
-const limit = z
-  .number()
-  .int()
-  .min(1)
-  .max(100)
-  .optional()
-  .describe("How many rows, busiest first (default 20).");
-const periodInput = { site, range, start, end };
-
-type PeriodInput = { site?: string; range?: string; start?: string; end?: string };
-
-// ── Shared steps ────────────────────────────────────────────────────────
-
-/** Counts one tool call for /admin: a number per user per day, nothing else. */
-function countCall(userId: string) {
-  after(async () => {
-    const day = new Date().toISOString().slice(0, 10);
-    await db
-      .insert(mcpDay)
-      .values({ userId, day, calls: 1 })
-      .onConflictDoUpdate({
-        target: [mcpDay.userId, mcpDay.day],
-        set: { calls: sql`${mcpDay.calls} + 1` },
-      })
-      .catch((error) => reportError("MCP usage count failed", error));
-  });
-}
-
-type Ready = { site: Site; range: RangeType };
-
-/** The checks every tool runs: access, the hourly budget, the site and the days. */
-async function prepare(
-  user: McpUser,
-  ended: boolean,
-  input: PeriodInput,
-): Promise<Ready | { error: string }> {
-  if (ended) return { error: ENDED };
-  const call = takeCall(user.id);
-  if (!call.ok) {
-    return {
-      error: `That's a lot of questions in one hour. Try again in ${call.retryMinutes} minutes.`,
-    };
-  }
-  countCall(user.id);
-  const sites = siteList(await getUserSites(user.id));
-  const found = resolveSite(sites, input.site);
-  if ("error" in found) return found;
-  if (found.site.status === "needs_reconnect") {
-    return {
-      error:
-        "SimpleDash's Google access for this account ended. Sign in again at https://simpledash.app/signin to see the numbers.",
-    };
-  }
-  if (found.site.status === "no_access") {
-    return {
-      error: `This Google account can't read ${siteName(found.site)} in Google Analytics any more.`,
-    };
-  }
-  const resolved = resolveRange(input, found.site.timeZone);
-  if ("error" in resolved) return resolved;
-  if (customDays(resolved.range)) {
-    const allowed = takeCustomRange(user.id);
-    if (!allowed.ok) {
-      return {
-        error: `Too many custom date ranges this hour. Use a preset range, or try again in ${allowed.retryMinutes} minutes.`,
-      };
-    }
-  }
-  return { site: found.site, range: resolved.range };
-}
-
-const siteInfo = (s: Site) => ({ id: s.id, name: siteName(s), domain: s.domain });
-
-function period(w: RangeWindow, r: RangeType, s: Site) {
+/** One site's main numbers for a period (get_overview). */
+async function overviewFor(
+  s: Site,
+  r: RangeType,
+): Promise<{ error: string } | { summary: string; data: Record<string, unknown> }> {
+  const names: ReportName[] = ["totals", "series", "actions"];
+  if (s.salePage) names.push("sale_page_total");
+  const [result, live] = await Promise.all([
+    loadReports(s, r, names),
+    getLiveCount(s).catch(() => null),
+  ]);
+  const rep = result.reports;
+  const totals = rep.totals?.data ?? null;
+  if (!totals) return { error: problemNote(result.problem) ?? "No numbers for this period yet." };
+  const comparable = comparisonGap(result.window, s.propertyCreatedAt) === null;
+  const stats = deriveStats(totals, rep.actions?.data ?? null, s.signupEvent, comparable, {
+    event: s.saleEvent,
+    page: s.salePage,
+    pageTotal: rep.sale_page_total?.data ?? null,
+  })!;
+  const series = rep.series?.data ?? null;
+  const data = {
+    site: siteInfo(s),
+    period: period(result.window, r, s),
+    visitors: numberLine(totals.current.visitors, totals.previous.visitors, comparable),
+    pageViews: numberLine(totals.current.pageViews, totals.previous.pageViews, comparable),
+    avgTimeSeconds: stats.avgTime.value === null ? null : Math.round(stats.avgTime.value),
+    signups: s.signupEvent
+      ? {
+          event: s.signupEvent,
+          value: stats.signups?.value ?? null,
+          changePercent: stats.signups?.change ?? null,
+        }
+      : "No signup event chosen yet (Settings → the site → What counts as a signup?).",
+    sales:
+      s.saleEvent || s.salePage
+        ? {
+            countedAs: s.saleEvent ? `event ${s.saleEvent}` : `views of ${s.salePage}`,
+            value: stats.sales?.value ?? null,
+            changePercent: stats.sales?.change ?? null,
+          }
+        : "Nothing counts as a sale yet.",
+    visitorsOverTime: series
+      ? series.points.map((p) => ({
+          when: pointLabel(p.key, series.granularity),
+          visitors: p.visitors,
+        }))
+      : null,
+    rightNow: live ? { visitors: live.total, inTheLastMinutes: live.minutes } : null,
+    note: problemNote(result.problem),
+  };
+  const v = data.visitors!;
   return {
-    label: rangeLabel(r),
-    start: w.current.start,
-    end: w.current.end,
-    comparedWith: { start: w.previous.start, end: w.previous.end },
-    timeZone: w.timeZone,
-    // Today isn't over, and Google adds visits a few hours late.
-    stillUpdating: w.endsToday || w.includesYesterday,
-    noComparison: comparisonGap(w, s.propertyCreatedAt),
+    summary: `${siteName(s)}, ${rangeLabel(r)}: ${v.value} visitors${v.changePercent !== null ? ` (${v.changePercent >= 0 ? "+" : ""}${v.changePercent}% vs the period before)` : ""}.`,
+    data,
   };
 }
-
-/** When the numbers couldn't be refreshed: what to tell the assistant. */
-function problemNote(problem: string | null): string | null {
-  if (!problem) return null;
-  if (problem === "quota")
-    return "Google's hourly limit for this site was reached: these numbers are from the last refresh.";
-  if (problem === "revoked") return "Google access ended: these numbers are from before.";
-  return "Google Analytics didn't answer just now: these numbers are from the last refresh.";
-}
-
-const numberLine = (now: number | null, before: number | null, comparable: boolean) =>
-  now === null
-    ? null
-    : {
-        value: now,
-        before,
-        changePercent: comparable && before !== null ? change(now, before) : null,
-      };
 
 // ── The tools ───────────────────────────────────────────────────────────
 
@@ -238,65 +157,27 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
     {
       title: "Overview",
       description:
-        "A site's main numbers for a period, each against the period before: visitors (GA4 active users), page views, average time per visitor, signups and sales (when chosen), visitors over time, and how many people are on the site right now. Start here for 'how is my site doing?'.",
-      inputSchema: z.object(periodInput),
+        'A site\'s main numbers for a period, each against the period before: visitors (GA4 active users), page views, average time per visitor, signups and sales (when chosen), visitors over time, and how many people are on the site right now. Start here for "how is my site doing?". With site "all", every site at once.',
+      inputSchema: z.object({ ...periodInput, site: siteOrAll }),
       annotations: readOnly,
     },
     async (input) => {
+      if (input.site?.trim().toLowerCase() === "all") {
+        const each = await prepareEach(user, ended, input);
+        if ("error" in each) return fail(each.error);
+        const answers = await Promise.all(
+          each.map(async (e) => {
+            if ("error" in e) return { site: siteInfo(e.site), error: e.error };
+            const one = await overviewFor(e.site, e.range);
+            return "error" in one ? { site: siteInfo(e.site), error: one.error } : one.data;
+          }),
+        );
+        return ok(`${answers.length} sites.`, { sites: answers });
+      }
       const ready = await prepare(user, ended, input);
       if ("error" in ready) return fail(ready.error);
-      const { site: s, range: r } = ready;
-      const names: ReportName[] = ["totals", "series", "actions"];
-      if (s.salePage) names.push("sale_page_total");
-      const [result, live] = await Promise.all([
-        loadReports(s, r, names),
-        getLiveCount(s).catch(() => null),
-      ]);
-      const rep = result.reports;
-      const totals = rep.totals?.data ?? null;
-      if (!totals) return fail(problemNote(result.problem) ?? "No numbers for this period yet.");
-      const comparable = comparisonGap(result.window, s.propertyCreatedAt) === null;
-      const stats = deriveStats(totals, rep.actions?.data ?? null, s.signupEvent, comparable, {
-        event: s.saleEvent,
-        page: s.salePage,
-        pageTotal: rep.sale_page_total?.data ?? null,
-      })!;
-      const series = rep.series?.data ?? null;
-      const data = {
-        site: siteInfo(s),
-        period: period(result.window, r, s),
-        visitors: numberLine(totals.current.visitors, totals.previous.visitors, comparable),
-        pageViews: numberLine(totals.current.pageViews, totals.previous.pageViews, comparable),
-        avgTimeSeconds: stats.avgTime.value === null ? null : Math.round(stats.avgTime.value),
-        signups: s.signupEvent
-          ? {
-              event: s.signupEvent,
-              value: stats.signups?.value ?? null,
-              changePercent: stats.signups?.change ?? null,
-            }
-          : "No signup event chosen yet (Settings → the site → What counts as a signup?).",
-        sales:
-          s.saleEvent || s.salePage
-            ? {
-                countedAs: s.saleEvent ? `event ${s.saleEvent}` : `views of ${s.salePage}`,
-                value: stats.sales?.value ?? null,
-                changePercent: stats.sales?.change ?? null,
-              }
-            : "Nothing counts as a sale yet.",
-        visitorsOverTime: series
-          ? series.points.map((p) => ({
-              when: pointLabel(p.key, series.granularity),
-              visitors: p.visitors,
-            }))
-          : null,
-        rightNow: live ? { visitors: live.total, inTheLastMinutes: live.minutes } : null,
-        note: problemNote(result.problem),
-      };
-      const v = data.visitors!;
-      return ok(
-        `${siteName(s)}, ${rangeLabel(r)}: ${v.value} visitors${v.changePercent !== null ? ` (${v.changePercent >= 0 ? "+" : ""}${v.changePercent}% vs the period before)` : ""}.`,
-        data,
-      );
+      const one = await overviewFor(ready.site, ready.range);
+      return "error" in one ? fail(one.error) : ok(one.summary, one.data);
     },
   );
 
@@ -760,82 +641,19 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
           "Search Console isn't connected for this site, so Google's index can't be checked.",
         );
       }
-      let pageUrl: string;
-      try {
-        pageUrl = new URL(input.url, s.domain ? `https://${s.domain}` : undefined).toString();
-      } catch {
-        return fail("Give a full address (https://…) or a path like /pricing.");
+      const pageUrl = sitePageUrl(s, input.url);
+      if (!pageUrl) {
+        return fail(
+          `Give a full address on ${s.domain ?? "the site"} (https://…) or a path like /pricing.`,
+        );
       }
-      const host = new URL(pageUrl).host.replace(/^www\./, "");
-      if (s.domain && !host.endsWith(s.domain.replace(/^www\./, ""))) {
-        return fail(`That page isn't on ${s.domain}.`);
-      }
-      const cached = inspections.get(`${s.id} ${pageUrl}`);
-      let result: { status: IndexStatus; link: string | null };
-      if (cached && cached.until > Date.now()) {
-        result = cached.result;
-      } else {
-        const allowed = takeInspection(user.id);
-        if (!allowed.ok)
-          return fail(
-            `That's the day's page checks. Try again in ${allowed.retryMinutes} minutes.`,
-          );
-        try {
-          result = await inspectUrl(s.userId, s.searchConsoleUrl, pageUrl);
-        } catch {
-          return fail("Search Console didn't answer the page check. Try again in a minute.");
-        }
-        inspections.set(`${s.id} ${pageUrl}`, { result, until: Date.now() + DAY });
-        if (inspections.size > 5000) inspections.clear();
-      }
-      const st = result.status;
-      const inGoogle = st.verdict === "PASS";
-      return ok(`${pageUrl}: ${st.coverageState ?? (inGoogle ? "in Google" : "not in Google")}.`, {
-        site: siteInfo(s),
-        page: pageUrl,
-        inGoogle,
-        verdict: st.verdict ?? null,
-        status: st.coverageState ?? null,
-        lastCrawl: st.lastCrawlTime ?? null,
-        pageFetch: st.pageFetchState ?? null,
-        robotsTxt: st.robotsTxtState ?? null,
-        indexing: st.indexingState ?? null,
-        googleCanonical: st.googleCanonical ?? null,
-        yourCanonical: st.userCanonical ?? null,
-        crawledAs: st.crawledAs ?? null,
-        searchConsoleLink: result.link,
-      });
-    },
-  );
-
-  server.registerPrompt(
-    "weekly_review",
-    {
-      title: "How did my sites do last week?",
-      description:
-        "Last week (Monday to Sunday) for every site, in plain words, with what changed.",
-    },
-    async () => {
-      const sites = siteList(await getUserSites(user.id));
-      const week = lastWeekRange(sites[0]?.timeZone ?? "UTC").split("..");
-      return {
-        messages: [
-          {
-            role: "user" as const,
-            content: {
-              type: "text" as const,
-              text: `Using SimpleDash, review last week (${week[0]} to ${week[1]}) for my sites. Call list_sites, then for each site get_overview, what_changed and get_actions with start ${week[0]} and end ${week[1]}, and get_google_search where Search Console is connected. Say what changed, with the numbers; never guess why. End with one thing worth looking at for each site.`,
-            },
-          },
-        ],
-      };
+      const checked = await inspectPage(user, s, pageUrl);
+      if ("error" in checked) return fail(checked.error);
+      const fields = inspectionFields(pageUrl, checked.result);
+      return ok(
+        `${pageUrl}: ${fields.status ?? (fields.inGoogle ? "in Google" : "not in Google")}.`,
+        { site: siteInfo(s), ...fields },
+      );
     },
   );
 }
-
-const DAY = 24 * 60 * 60 * 1000;
-/** Google's answer for a page, kept a day per site and address. */
-const inspections = new Map<
-  string,
-  { result: { status: IndexStatus; link: string | null }; until: number }
->();

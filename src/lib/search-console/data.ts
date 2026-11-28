@@ -103,7 +103,7 @@ function context(site: Site, window: SearchWindow): SearchContext {
 }
 
 /** Records what an error means and returns the problem to show. */
-async function handle(site: Site, error: unknown): Promise<SearchProblem> {
+export async function handle(site: Site, error: unknown): Promise<SearchProblem> {
   const problem = classifySearchError(error);
   if (problem === "revoked") await cacheDeps.sites.markNeedsReconnect(site.userId);
   if (problem === "unavailable" || problem === "bad_request") {
@@ -144,6 +144,23 @@ async function latestDay(
     if (cached) return { day: cached.day, problem };
     throw Object.assign(new Error("No newest day"), { problem });
   }
+}
+
+/**
+ * The Search Console days for a period, ending on Google's newest finished day, and the page
+ * filter that keeps a subdomain's own pages (the MCP explore tools, docs/SPEC.md section 32.1).
+ * Throws with `problem` when Google's newest day can't be found.
+ */
+export async function searchDaysFor(
+  site: Site,
+  rangeType: RangeType,
+  now: Date = new Date(),
+): Promise<{ window: SearchWindow; pageFilter: string | null; problem: SearchProblem | null }> {
+  const period = rangeWindow(rangeType, site.timeZone, now).current;
+  const base = context(site, searchWindow(period, period.end));
+  const latest = await latestDay(site, base, now);
+  const ctx = context(site, searchWindow(period, latest.day));
+  return { window: ctx.window, pageFilter: ctx.pageFilter, problem: latest.problem };
 }
 
 /** Fetches reports for a window and stores the ones that arrived. */
