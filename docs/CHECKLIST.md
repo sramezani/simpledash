@@ -469,4 +469,7 @@ What's done and what's next, in plain words.
 - [x] Audit: are our pages at risk of an "AI content" drop? Search Console numbers, indexing, how alike pages are (29 Nov, `docs/STORY.md` session 24)
 - [x] Screenshots from our own GA4 and Search Console on the four guides that get impressions: `ga4-built-in-dashboard`, `google-analytics-vs-search-console`, `ga4-too-complicated`, `add-site-to-search-console`, with their steps redone and corrected (29 Nov)
 - [x] "By Sia" and "Checked on" (or "Updated") under every page's description, in the Markdown copies and as the JSON-LD author (29 Nov)
-- [ ] Redo the steps of the other pages and fill their screenshots (25 slots left in `docs/CONTENT-IMAGES.md`), setting `checked` on each one
+- [x] Second round: 13 more screenshots from our own GA4, Search Console, ChatGPT and Gemini, and 14 guides corrected to match today's screens; `checked` on 12 guides in all (29 Nov)
+- [ ] Siamak: the 14 slots left in `docs/CONTENT-IMAGES.md` need your own accounts: Claude's connector dialog (Claude in Chrome can't open Claude's settings), Perplexity (not signed in), Cursor (needs the live `/mcp`), Google's consent screen (a test Google account), Tag Manager (no account) and the nine site builders (Wix, Squarespace, Shopify, Webflow, Framer, Lovable, Ghost, Carrd, WordPress)
+- [ ] After the deploy: connect `/mcp` in ChatGPT, Gemini, Claude, Perplexity and Cursor, finish each guide's steps, and set `checked` on those guides
+- [ ] Siamak's call, our own GA4: add `accounts.google.com` and `checkout.stripe.com` to unwanted referrals, define internal traffic and turn the Internal Traffic filter to Active, set event data retention to 14 months

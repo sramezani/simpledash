@@ -11,7 +11,7 @@ A page shows its screenshot as soon as the file exists; until then the slot rend
 
 Screens of SimpleDash itself (the ones whose instructions start with "From /ui-kit") are retaken in one go from the dev previews: start `npm run dev`, then run `npm run content:screenshots` (or `npm run content:screenshots -- <id>` for one). Do it whenever one of those screens changes.
 
-**18 of 43 added.**
+**31 of 45 added.**
 
 ## Ask Claude, ChatGPT or Gemini about your numbers
 
@@ -172,8 +172,8 @@ Page: `/guides/add-google-analytics-to-webflow`
 
 Page: `/guides/add-google-analytics-to-website`
 
-- [ ] `ga4-create-property` → `public/content/ga4-create-property.webp`
-  - **Shows:** Google Analytics' property setup: property name, reporting time zone and currency
+- [x] `ga4-create-property` → `public/content/ga4-create-property.webp`
+  - **Shows:** Google Analytics' Create a property page, step 1 of 4: property name, reporting time zone and currency
   - **Capture:** In analytics.google.com, start creating a new property and capture the "Property details" step showing the name, reporting time zone and currency fields.
 
 ## How to add Google Analytics 4 to Wix
@@ -220,9 +220,9 @@ Page: `/guides/connect-google-analytics-to-cursor`
 
 Page: `/guides/connect-google-analytics-to-gemini`
 
-- [ ] `gemini-add-custom-app` → `public/content/gemini-add-custom-app.webp`
-  - **Shows:** Gemini's Connected apps settings with the Add a custom app form and the simpledash.app/mcp address
-  - **Capture:** On gemini.google.com: Settings → Connected apps → Add a custom app, with https://simpledash.app/mcp pasted, before pressing Next. 1440 px wide, light theme.
+- [x] `gemini-add-custom-app` → `public/content/gemini-add-custom-app.webp`
+  - **Shows:** Gemini's Connect to an MCP server window, opened from Customise → Connectors → + Custom, with simpledash.app/mcp as the MCP server URL
+  - **Capture:** On gemini.google.com: Customise → Connectors → + Custom, with https://simpledash.app/mcp pasted, before pressing Next. 1440 px wide, light theme.
 
 ## How to connect Google Analytics and Search Console to Perplexity
 
@@ -236,9 +236,9 @@ Page: `/guides/connect-google-analytics-to-perplexity`
 
 Page: `/guides/connect-google-search-console-to-chatgpt`
 
-- [ ] `chatgpt-add-mcp-server` → `public/content/chatgpt-add-mcp-server.webp`
+- [x] `chatgpt-add-mcp-server` → `public/content/chatgpt-add-mcp-server.webp`
   - **Shows:** ChatGPT's Add custom MCP server form, with SimpleDash as the name, simpledash.app/mcp as the server URL and OAuth selected
-  - **Capture:** On chatgpt.com: Plugins → + → Add custom MCP server, with "SimpleDash", the URL https://simpledash.app/mcp and OAuth chosen, just before Create as a plugin. 1440 px wide, light theme.
+  - **Capture:** On chatgpt.com: Plugins → Add → Add custom MCP server, with "SimpleDash", the URL https://simpledash.app/mcp and OAuth chosen, just before Create as a plugin. 1440 px wide, light theme.
 
 ## How to connect Google Search Console to Claude
 
@@ -252,9 +252,20 @@ Page: `/guides/connect-google-search-console-to-claude`
 
 Page: `/guides/exclude-internal-traffic-ga4`
 
-- [ ] `ga4-internal-traffic-filter` → `public/content/ga4-internal-traffic-filter.webp`
-  - **Shows:** GA4's Data filters with the Internal Traffic filter set to Active
-  - **Capture:** In GA4, Admin → Data filters → Internal Traffic. Capture the filter's settings with the "Active" filter state selected.
+- [x] `ga4-internal-traffic-filter` → `public/content/ga4-internal-traffic-filter.webp`
+  - **Shows:** GA4's Internal Traffic data filter: exclude events where traffic_type exactly matches internal, with Testing, Active and Inactive as the filter states
+  - **Capture:** In GA4, Admin → Data filters → Internal Traffic. Capture the filter details and the filter state choices.
+
+## How to track ChatGPT, Perplexity and Claude traffic in GA4
+
+Page: `/guides/ga4-ai-traffic`
+
+- [x] `ga4-ai-assistant-channel` → `public/content/ga4-ai-assistant-channel.webp`
+  - **Shows:** GA4's Traffic acquisition table for simpledash.app over 28 days: Referral 39 sessions, AI Assistant 32, Direct 29, Organic Search 17, Organic Social 9, Unassigned 4
+  - **Capture:** In GA4, Reports → Traffic acquisition, last 28 days, with the first column on Session primary channel group. Capture the table with the AI Assistant row.
+- [x] `ga4-ai-channel-regex` → `public/content/ga4-ai-channel-regex.webp`
+  - **Shows:** GA4's Create new channel form: a channel named AI assistants, with Source set to partially matches regex and the list of assistant sources
+  - **Capture:** In GA4, Admin → Channel groups → Create new channel group → Add new channel. Name it AI assistants, add a Source condition with partially matches regex, and capture the condition before saving.
 
 ## How to use GA4's built-in dashboard, and when it's not enough
 
@@ -268,17 +279,17 @@ Page: `/guides/ga4-built-in-dashboard`
 
 Page: `/guides/ga4-data-retention`
 
-- [ ] `ga4-data-retention` → `public/content/ga4-data-retention.webp`
-  - **Shows:** GA4's Data retention settings with event data retention set to 14 months
-  - **Capture:** In GA4, Admin → Data retention. Capture the settings with "14 months" selected for event data retention.
+- [x] `ga4-data-retention` → `public/content/ga4-data-retention.webp`
+  - **Shows:** GA4's Data retention page: event data retention open, with 2 months and 14 months to choose from, and user data retention below it
+  - **Capture:** In GA4, Admin → Data retention. Open the event data retention menu and capture it with both choices showing.
 
 ## What are key events in GA4, and how to mark one
 
 Page: `/guides/ga4-key-events`
 
-- [ ] `ga4-mark-key-event` → `public/content/ga4-mark-key-event.webp`
-  - **Shows:** GA4's Events list in Admin, with the 'Mark as key event' switch turned on for sign_up
-  - **Capture:** In GA4, open Admin → Data display → Events on a property that has a sign_up (or similar) event. Capture the list with the "Mark as key event" column, the switch on for sign_up.
+- [x] `ga4-mark-key-event` → `public/content/ga4-mark-key-event.webp`
+  - **Shows:** GA4's Events page in Admin, Recent events tab: a star next to each event, sign_up among them, and the note 'To mark an event as a key event, select the star next to the event name'
+  - **Capture:** In GA4, open Admin → Data display → Events on a property that has a sign_up (or similar) event. Capture the Recent events tab with the stars and the note above it.
 
 ## Why is GA4 so hard to use? And what to look at instead
 
@@ -292,9 +303,9 @@ Page: `/guides/ga4-too-complicated`
 
 Page: `/guides/ga4-unwanted-referrals-stripe`
 
-- [ ] `ga4-unwanted-referrals` → `public/content/ga4-unwanted-referrals.webp`
-  - **Shows:** GA4's 'List unwanted referrals' settings with a 'Referral domain contains checkout.stripe.com' condition
-  - **Capture:** In GA4: Admin → Data streams → web stream → Configure tag settings → List unwanted referrals. Add "Referral domain contains" checkout.stripe.com (and paypal.com) and capture the screen before saving.
+- [x] `ga4-unwanted-referrals` → `public/content/ga4-unwanted-referrals.webp`
+  - **Shows:** GA4's List unwanted referrals, opened from the Google tag's settings: Referral domain contains checkout.stripe.com, and Referral domain contains paypal.com
+  - **Capture:** In GA4: Admin → Data streams → web stream → Configure tag settings → Settings → Show more → List unwanted referrals. Add "Referral domain contains" checkout.stripe.com and paypal.com and capture the screen before saving. Blur the tag ID.
 
 ## Google Analytics vs Search Console: what's the difference?
 
@@ -316,24 +327,24 @@ Page: `/guides/google-search-console-mcp-server`
 
 Page: `/guides/keyword-cannibalization`
 
-- [ ] `search-console-query-pages` → `public/content/search-console-query-pages.webp`
-  - **Shows:** Search Console's Performance report filtered to one search, with the Pages tab showing two pages sharing its impressions
+- [x] `search-console-query-pages` → `public/content/search-console-query-pages.webp`
+  - **Shows:** Search Console's Performance report filtered to the search engaged sessions, with the Pages tab showing two glossary pages: 9 and 3 impressions
   - **Capture:** In Search Console: Performance → Search results, last 3 months, filtered to one query (the +New → Query filter), with the Pages tab open showing two pages and their impressions, clicks and position. 1440 px wide.
 
 ## How to find searches you're almost on page 1 for
 
 Page: `/guides/keywords-close-to-page-1`
 
-- [ ] `search-console-position-filter` → `public/content/search-console-position-filter.webp`
-  - **Shows:** Search Console's queries table filtered to average position between 7.5 and 15.5, sorted by impressions
-  - **Capture:** In Search Console's Performance report, add the two position filters on the Queries table and sort by impressions. Capture the table (blur queries if they're private).
+- [x] `search-console-position-filter` → `public/content/search-console-position-filter.webp`
+  - **Shows:** Search Console's queries table with one position filter, sorted by impressions: ga4 hard to use at 10.9, new user vs returning users at 15.3, simple dash at 7.1
+  - **Capture:** In Search Console's Performance report, add a Position smaller than 15.5 filter on the Queries table and sort by impressions. Capture the table (blur queries if they're private).
 
 ## Why are my pages not indexed by Google?
 
 Page: `/guides/pages-not-indexed`
 
-- [ ] `search-console-page-indexing` → `public/content/search-console-page-indexing.webp`
-  - **Shows:** Search Console's Page indexing report with the Why pages aren't indexed table listing reasons and page counts
+- [x] `search-console-page-indexing` → `public/content/search-console-page-indexing.webp`
+  - **Shows:** Search Console's Why pages aren't indexed table for simpledash.app: noindex 7, Not found 7, Page with redirect 3, Blocked by robots.txt 1, Discovered not indexed 7, Crawled not indexed 5
   - **Capture:** In Search Console: Indexing → Pages, showing the chart and the "Why pages aren't indexed" table with a few reasons (such as Crawled - currently not indexed, Page with redirect, Not found (404)). 1440 px wide.
 
 ## How to share your Google Analytics stats publicly
@@ -348,6 +359,6 @@ Page: `/guides/public-analytics-page`
 
 Page: `/guides/track-signups-ga4`
 
-- [ ] `ga4-create-event-signup` → `public/content/ga4-create-event-signup.webp`
-  - **Shows:** GA4's Create event form: a sign_up event made from page_view where page_location contains /welcome
-  - **Capture:** In GA4, Admin → Data display → Events → Create event → Create. Fill in the custom event name sign_up and the two conditions (event_name equals page_view, page_location contains /welcome) and capture the form before saving.
+- [x] `ga4-create-event-signup` → `public/content/ga4-create-event-signup.webp`
+  - **Shows:** GA4's Create an event panel: the name sign_up, Create without code on the simpledash.app stream, page_view as the trigger and /welcome in the URL field
+  - **Capture:** In GA4, Admin → Data display → Events → Create event. Name it sign_up, keep Create without code, choose page_view and type /welcome in URL, then capture the panel before creating it.

@@ -3,7 +3,8 @@ title: How to track ChatGPT, Perplexity and Claude traffic in GA4
 menuTitle: "AI assistant traffic"
 seoTitle: How to track ChatGPT and AI traffic in GA4
 description: Find visitors from ChatGPT, Perplexity, Claude, Gemini and Copilot in Google Analytics 4, build an AI channel that groups them, and know what GA4 can't see.
-updated: 2026-11-08
+updated: 2026-11-29
+checked: 2026-11-29
 ---
 
 Visits from AI assistants show up in Google Analytics 4 as referrals from their websites, such as `chatgpt.com`, `perplexity.ai` and `claude.ai`. GA4 also groups many of them under an **AI Assistant** channel. To see them all in one place, filter Traffic acquisition by source, or create a custom channel group with a short rule.
@@ -13,7 +14,7 @@ Visits from AI assistants show up in Google Analytics 4 as referrals from their 
 <Steps>
 <Step>
 
-Open Reports → Acquisition → **Traffic acquisition**.
+Open Reports → Acquisition → **Traffic acquisition**. (If your reports menu is grouped by **Business objectives**, it's under **Generate leads**.)
 
 </Step>
 <Step>
@@ -27,6 +28,17 @@ In the table's search box, type `chatgpt`, then `perplexity`, `claude`, `gemini`
 
 </Step>
 </Steps>
+
+Left on its first column, the channel group, the same report already shows these visits together as **AI Assistant**:
+
+<ImageSlot
+  id="ga4-ai-assistant-channel"
+  alt="GA4's Traffic acquisition table for simpledash.app over 28 days: Referral 39 sessions, AI Assistant 32, Direct 29, Organic Search 17, Organic Social 9, Unassigned 4"
+  caption="Our own Traffic acquisition report, Nov 1 to 28, 2026. All 32 AI Assistant sessions had chatgpt.com as their source."
+>
+  In GA4, Reports → Traffic acquisition, last 28 days, with the first column on Session primary
+  channel group. Capture the table with the AI Assistant row.
+</ImageSlot>
 
 ## The sources to look for
 
@@ -44,34 +56,45 @@ ChatGPT also adds `utm_source=chatgpt.com` to many links it shows, so those visi
 
 ## See them all at once: an AI channel group [#ai-channel-group]
 
-GA4's default channels include **AI Assistant** for many of these. To make sure all of them are grouped, including newer assistants, create your own channel group:
+GA4's default channels include **AI Assistant** for many of these. You'll find it in Admin → Data display → **Channel groups** → **Default channel group**, as the last of its 19 channels, but Google doesn't show which sources it counts: its condition only reads "Default channel group matches exactly AI Assistant". To choose the sources yourself, including newer assistants, create your own channel group:
 
 <Steps>
 <Step>
 
-Admin → Data display → **Channel groups** → **Create new channel group**. Name it, for example, "Channels with AI".
+Admin → Data display → **Channel groups** → **Create new channel group**. Name it, for example, "Channels with AI". It starts as a copy of GA4's 19 channels, AI Assistant included.
 
 </Step>
 <Step>
 
-Choose **Add new channel**, name it "AI assistants", and add the condition **Source** · **matches regex** ·
+Choose **Add new channel**, name it "AI assistants", then **Add condition group**. Pick **Source**, choose **partially matches regex**, and paste:
 
 ```text
 chatgpt|openai|perplexity|claude|gemini|bard|copilot|deepseek|grok|meta\.ai|mistral|you\.com|phind|poe\.com
 ```
 
-</Step>
-<Step>
-
-Save, then use **Reorder** to move "AI assistants" **above Referral**, or GA4 sorts these visits into Referral first.
+Use **partially matches regex**, not **matches regex**: in GA4, "matches regex" has to match the whole source, so this list wouldn't match `chatgpt.com`. Choose **Apply**, then **Save channel**.
 
 </Step>
 <Step>
 
-In Traffic acquisition, switch the first column to your new channel group.
+Use **Reorder** to move "AI assistants" **above Referral**, or GA4 sorts these visits into Referral first.
+
+</Step>
+<Step>
+
+Choose **Save Group**. In Traffic acquisition, switch the first column to your new channel group.
 
 </Step>
 </Steps>
+
+<ImageSlot
+  id="ga4-ai-channel-regex"
+  alt="GA4's Create new channel form: a channel named AI assistants, with Source set to partially matches regex and the list of assistant sources"
+>
+  In GA4, Admin → Channel groups → Create new channel group → Add new channel. Name it AI
+  assistants, add a Source condition with partially matches regex, and capture the condition before
+  saving.
+</ImageSlot>
 
 ## Can GA4 show traffic from AI Overviews or AI Mode?
 
@@ -84,8 +107,8 @@ No. Clicks from Google's AI Overviews and AI Mode count as Google organic search
 
 <InSimpleDash>
   SimpleDash's **AI traffic** card does all of this for you: visitors from ChatGPT, Perplexity,
-  Claude, Gemini, Copilot and more, split by assistant, with the pages they landed on. It's on every
-  plan, and you can show it on your public stats page.
+  Claude, Gemini, Copilot and more, split by assistant, with the pages they landed on. You can show
+  it on your public stats page too.
 </InSimpleDash>
 
 ## Related

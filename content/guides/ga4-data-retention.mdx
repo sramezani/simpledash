@@ -3,10 +3,11 @@ title: "GA4 data retention: what it is and what to set"
 menuTitle: "Data retention"
 seoTitle: "GA4 data retention: 2 or 14 months? What to set"
 description: GA4's data retention setting keeps detailed data for 2 or 14 months. What it affects (explorations), what it doesn't (standard reports), and why to choose 14.
-updated: 2026-10-16
+updated: 2026-11-29
+checked: 2026-11-29
 ---
 
-GA4's data retention setting decides how long Google keeps detailed, user-level data: 2 months by default, or 14 months on standard properties. It affects **explorations**, not the standard reports, which keep their totals. Set it to 14 months: there's no downside for most sites.
+GA4's data retention settings decide how long Google keeps detailed, user-level data. **Event data** is kept 2 months by default, or 14 months on standard properties, and **user data** has its own setting below it. They affect **explorations**, not the standard reports, which keep their totals. Set event data to 14 months: there's no downside for most sites.
 
 ## Change it to 14 months
 
@@ -18,7 +19,7 @@ In GA4, open Admin → Data collection and modification → **Data retention**.
 </Step>
 <Step>
 
-Set **Event data retention** to **14 months**.
+Under **Event data**, set **Data retention** to **14 months**. (**User data** below it was already at 14 months on ours.)
 
 </Step>
 <Step>
@@ -30,10 +31,11 @@ Choose **Save**.
 
 <ImageSlot
   id="ga4-data-retention"
-  alt="GA4's Data retention settings with event data retention set to 14 months"
+  alt="GA4's Data retention page: event data retention open, with 2 months and 14 months to choose from, and user data retention below it"
+  caption="Our own GA4 was still on the default, 2 months."
 >
-  In GA4, Admin → Data retention. Capture the settings with "14 months" selected for event data
-  retention.
+  In GA4, Admin → Data retention. Open the event data retention menu and capture it with both
+  choices showing.
 </ImageSlot>
 
 ## What it affects
@@ -48,7 +50,7 @@ So the setting doesn't delete your visitor totals. It limits how far back you ca
 
 ## Reset on new activity
 
-The **Reset user data on new activity** switch restarts the retention clock for a user each time they come back. Leaving it on is fine for most sites.
+The **Reset on new user activity** switch, under **User data**, restarts the retention clock for a user each time they come back. Leaving it on is fine for most sites.
 
 <InSimpleDash>
   SimpleDash reads GA4's standard reports, so its history (12 months and custom dates) isn't limited

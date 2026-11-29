@@ -40,10 +40,34 @@ Siamak shared X posts from founders whose AI-written pages lost almost all Googl
 - `screencapture` from the shell fails here ("could not create image from display").
 - GA4 itself now has an "AI Assistant" default channel (seen in our Traffic acquisition report). `/guides/ga4-ai-traffic` may need a look.
 
+### Later the same day: the rest of the screenshots (Siamak: "do it")
+
+- **13 more screenshots** in Siamak's Chrome, nothing saved in any account (every form closed with Cancel or Discard): `ga4-ai-assistant-channel`, `ga4-ai-channel-regex` (both new, on `ga4-ai-traffic`), `ga4-mark-key-event`, `ga4-create-event-signup`, `ga4-data-retention`, `ga4-internal-traffic-filter`, `ga4-unwanted-referrals` (tag ID blurred), `ga4-create-property`, `search-console-page-indexing`, `search-console-query-pages` (two crops joined), `search-console-position-filter`, `chatgpt-add-mcp-server`, `gemini-add-custom-app`. 31 of 45 slots are filled.
+- **What had changed in Google's and the apps' screens, now fixed in 14 guides:**
+  - GA4 marks key events with a **star** on Admin → Events (tabs Key events and Recent events); the Key events admin page and its "New key event" button are gone. Counting method: Events → Key events tab → ⋮ → Change counting method.
+  - **Create event** is a new panel: name, a Mark as key event switch, and Create without code (stream, trigger event, "URL contains").
+  - **Data retention** has separate Event data (2 or 14 months) and User data settings.
+  - **Configure tag settings** opens the Google tag as a Tag Manager container inside GA4; unwanted referrals, internal traffic and cross-domain are under its Settings (Show more).
+  - The AI channel regex must use **partially matches regex**: GA4's "matches regex" matches the whole source, so the old step would never match `chatgpt.com`. GA4's built-in **AI Assistant** channel is the 19th of 19 and doesn't show its rule.
+  - Search Console's table takes **one filter per column**, so "positions 7.5 to 15.5" is now one Position smaller than 15.5 filter.
+  - ChatGPT: Plugins → **Add** (not +) → Add custom MCP server, and the menu offers it on a Go plan. Gemini: **Customise → Connectors → + Custom** ("Connect to an MCP server"), which opened from the Netherlands.
+- `checked: 2026-11-29` on 8 more guides (12 in all): `ga4-ai-traffic`, `ga4-key-events`, `track-signups-ga4`, `ga4-data-retention`, `ga4-unwanted-referrals-stripe`, `keywords-close-to-page-1`, `keyword-cannibalization`, `pages-not-indexed`. The rule for it is in DECISIONS.
+- **Found in our own accounts (not changed, Siamak's call):** `accounts.google.com` is the biggest source in our GA4 (34 of 127 sessions, Nov 1 to 28): people returning from Google sign-in, so signups get credited to it. No unwanted referrals are listed (Stripe Checkout isn't either), no internal traffic rule exists and the Internal Traffic filter is on Testing, event data retention is 2 months, and `sign_up` isn't a key event (SimpleDash doesn't need it to be). `chatgpt.com` brought all 32 AI Assistant sessions.
+- **Indexing:** 102 pages indexed and 30 not (Search Console, last updated Nov 23). The 5 "Crawled – currently not indexed" are fonts and icons; the 7 "Discovered – currently not indexed" are real pages Google hasn't crawled yet: `compare/simpledash-vs-google-analytics`, `compare/simpledash-vs-vercel-analytics`, `guides/add-google-analytics-to-shopify`, `guides/add-google-analytics-with-google-tag-manager`, `guides/check-ga4-is-working`, `guides/low-click-rate-pages`, `guides/track-purchases-ga4`.
+- **Not done:** Claude in Chrome isn't allowed to open Claude's own Settings, so `claude-add-custom-connector` needs Siamak; Perplexity wasn't signed in; Cursor needs the live server; the consent screen needs a test Google account; there's no Tag Manager account; the nine site builders need accounts or projects there. Nothing was signed up for or created.
+- Checks: `npm run check` passes (600 tests); all 14 changed guides return 200 in the dev server with their images and bylines.
+
+### Learned (second round)
+
+- Search Console's Performance URL takes `num_of_months=3`, `breakdown=query|page`, `metrics=CLICKS,IMPRESSIONS,POSITION` and `query=!<exact search>`, which saves clicks.
+- Clicking a query row in Search Console filters the whole report to it: an easy misclick.
+- The Tag Manager panel inside GA4 is an iframe, so `find` and `read_page` can't see into it; click by coordinates.
+
 ### Next
 
-- Redo the other pages' steps, fill their screenshots (25 left) and set `checked` on each.
-- Siamak's call, still open: test the 12 new assistant guides in each app before they go live, and publish two or three pages a week instead of in batches.
+- Siamak: the 14 screenshots that need your accounts, and the four settings in our own GA4 (CHECKLIST).
+- After the deploy: finish the assistant guides end to end and set `checked` on them.
+- Siamak's call, still open: publish two or three pages a week instead of in batches.
 
 ## 2026-11-28 · Session 23 · No Stripe revenue, one plan with a trial, real events, SimpleDash in AI assistants
 

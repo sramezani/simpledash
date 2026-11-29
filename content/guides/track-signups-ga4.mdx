@@ -3,7 +3,8 @@ title: How to track signups in Google Analytics 4
 menuTitle: "Track signups"
 seoTitle: How to track signups in GA4 (with or without code)
 description: "Two ways to count signups in GA4: send a sign_up event from your code, or create one from your welcome page with no code at all. Then mark it as a key event."
-updated: 2026-10-17
+updated: 2026-11-29
+checked: 2026-11-29
 ---
 
 There are two ways to count signups in Google Analytics 4. If you can edit your code, send GA4's recommended `sign_up` event when someone finishes signing up. If you can't, create a `sign_up` event in GA4 from views of the page people see right after signing up. Either way, then mark it as a key event.
@@ -40,43 +41,40 @@ window.dataLayer.push({ event: "sign_up", method: "Email" });
 <Steps>
 <Step>
 
-In GA4, open Admin → Data display → **Events** → **Create event** → **Create**.
+In GA4, open Admin → Data display → **Events** → **Create event**.
 
 </Step>
 <Step>
 
-Name the new event `sign_up`.
+Name the new event `sign_up`. To count it as a key event straight away, turn on **Mark as key event**.
 
 </Step>
 <Step>
 
-Add two matching conditions:
-
-- `event_name` **equals** `page_view`
-- `page_location` **contains** `/welcome` (use your own page's path)
+Keep **Create without code**, pick your web stream, and choose `page_view` as the event to start from. In **URL**, type your welcome page's path, such as `/welcome` (the match is "URL contains"). GA4 sums it up under the field: "Log event sign_up when someone loads a page on your website that contains /welcome."
 
 </Step>
 <Step>
 
-Leave **Copy parameters from the source event** on, and choose **Create**.
+Choose **Create**.
 
 </Step>
 </Steps>
 
 <ImageSlot
   id="ga4-create-event-signup"
-  alt="GA4's Create event form: a sign_up event made from page_view where page_location contains /welcome"
+  alt="GA4's Create an event panel: the name sign_up, Create without code on the simpledash.app stream, page_view as the trigger and /welcome in the URL field"
+  caption="Filled in on our own GA4, before choosing Create."
 >
-  In GA4, Admin → Data display → Events → Create event → Create. Fill in the custom event name
-  sign_up and the two conditions (event_name equals page_view, page_location contains /welcome) and
-  capture the form before saving.
+  In GA4, Admin → Data display → Events → Create event. Name it sign_up, keep Create without code,
+  choose page_view and type /welcome in URL, then capture the panel before creating it.
 </ImageSlot>
 
 GA4 creates `sign_up` from then on. It can't create it for visits before today.
 
 ## Then: mark it as a key event
 
-Admin → Data display → Events → turn on **Mark as key event** for `sign_up`. If it isn't in the list yet, add it under Key events → **New key event**. [Key events, step by step](/guides/ga4-key-events).
+Turn on **Mark as key event** while you create it, or later select the star next to `sign_up` in Admin → Data display → **Events**. [Key events, step by step](/guides/ga4-key-events).
 
 ## Check it works
 

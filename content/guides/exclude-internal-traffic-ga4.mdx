@@ -3,7 +3,7 @@ title: How to exclude your own visits from Google Analytics 4
 menuTitle: "Exclude your own visits"
 seoTitle: Exclude internal traffic (your own visits) in GA4
 description: "Stop GA4 counting you and your team: define internal traffic by IP address, then turn the internal traffic filter from Testing to Active. With checks."
-updated: 2026-10-16
+updated: 2026-11-29
 ---
 
 To stop Google Analytics 4 counting your own visits, define your IP address as **internal traffic** in your data stream's tag settings, then turn GA4's **Internal Traffic** filter from Testing to **Active**. It matters most on small sites, where your own visits can be a big share of the total.
@@ -22,7 +22,7 @@ In GA4, open Admin → Data collection and modification → **Data streams**, an
 </Step>
 <Step>
 
-Under **Google tag**, choose **Configure tag settings**, then **Show more** and **Define internal traffic**.
+Under **Google tag**, choose **Configure tag settings**. GA4 opens your tag in a Tag Manager window ("Your Google tag has been upgraded to a Tag Manager container"): open its **Settings**, choose **Show more**, then **Define internal traffic**.
 
 </Step>
 <Step>
@@ -46,10 +46,11 @@ The rule only labels your visits. To exclude them:
 
 <ImageSlot
   id="ga4-internal-traffic-filter"
-  alt="GA4's Data filters with the Internal Traffic filter set to Active"
+  alt="GA4's Internal Traffic data filter: exclude events where traffic_type exactly matches internal, with Testing, Active and Inactive as the filter states"
+  caption="Our own filter, still on Testing: choose Active to exclude the visits."
 >
-  In GA4, Admin → Data filters → Internal Traffic. Capture the filter's settings with the "Active"
-  filter state selected.
+  In GA4, Admin → Data filters → Internal Traffic. Capture the filter details and the filter state
+  choices.
 </ImageSlot>
 
 Once active, the filter is permanent for new data: excluded visits can't be brought back. Testing first lets you check it matches the right visits.

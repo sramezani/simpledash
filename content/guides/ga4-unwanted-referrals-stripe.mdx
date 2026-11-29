@@ -3,20 +3,22 @@ title: Why Stripe gets the credit for your sales in GA4, and how to fix it
 menuTitle: "Stripe taking the credit"
 seoTitle: Stripe showing as a referral in GA4? How to fix it
 description: When checkout.stripe.com shows up as a source in GA4, your sales are credited to Stripe. Add payment pages to GA4's list of unwanted referrals in two minutes.
-updated: 2026-10-16
+updated: 2026-11-29
+checked: 2026-11-29
 ---
 
 When a buyer goes from your site to Stripe Checkout and comes back, GA4 can start a new visit with `checkout.stripe.com` as its source, so the sale is credited to Stripe instead of Google, X or wherever the buyer came from. The fix takes two minutes: add the payment page to GA4's **List unwanted referrals**.
 
 ## Do you have this problem?
 
-In GA4, open Reports → Acquisition → **Traffic acquisition** and look for these sources:
+In GA4, open Reports → Acquisition → **Traffic acquisition** (under **Generate leads** if your reports menu is grouped by business objectives), switch the first column to **Session source**, and look for these sources:
 
 - `checkout.stripe.com`
 - `paypal.com`, `www.paypal.com`
 - `checkout.paddle.com`, Paddle
 - `lemonsqueezy.com` or your store's `*.lemonsqueezy.com` address
 - `polar.sh`
+- `accounts.google.com`, if people sign in with Google: they come back from Google's sign-in page. On our own site it was the biggest source in November 2026, with 34 of 127 visits.
 
 If any of them brings visitors or key events, your sales are being misattributed.
 
@@ -30,7 +32,7 @@ In GA4, open Admin → Data collection and modification → **Data streams**, an
 </Step>
 <Step>
 
-Under **Google tag**, choose **Configure tag settings**, then **Show more** (or **Show all**).
+Under **Google tag**, choose **Configure tag settings**. GA4 opens your tag in a Tag Manager window ("Your Google tag has been upgraded to a Tag Manager container"): open its **Settings** and choose **Show more**.
 
 </Step>
 <Step>
@@ -40,7 +42,7 @@ Choose **List unwanted referrals**.
 </Step>
 <Step>
 
-Add a condition: match type **Referral domain contains**, domain `checkout.stripe.com`. Add a row for each payment provider you use, for example `paypal.com`.
+Add a condition: match type **Referral domain contains**, domain `checkout.stripe.com`. Choose **Add condition** for each other provider you use, for example `paypal.com`, and for `accounts.google.com` if you have Google sign-in.
 
 </Step>
 <Step>
@@ -52,11 +54,12 @@ Choose **Save**.
 
 <ImageSlot
   id="ga4-unwanted-referrals"
-  alt="GA4's 'List unwanted referrals' settings with a 'Referral domain contains checkout.stripe.com' condition"
+  alt="GA4's List unwanted referrals, opened from the Google tag's settings: Referral domain contains checkout.stripe.com, and Referral domain contains paypal.com"
+  caption="Filled in on our own GA4, before choosing Save."
 >
-  In GA4: Admin → Data streams → web stream → Configure tag settings → List unwanted referrals. Add
-  "Referral domain contains" checkout.stripe.com (and paypal.com) and capture the screen before
-  saving.
+  In GA4: Admin → Data streams → web stream → Configure tag settings → Settings → Show more → List
+  unwanted referrals. Add "Referral domain contains" checkout.stripe.com and paypal.com and capture
+  the screen before saving. Blur the tag ID.
 </ImageSlot>
 
 ## What changes

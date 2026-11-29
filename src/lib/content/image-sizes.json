@@ -9,20 +9,70 @@
     "width": 1600,
     "height": 1891
   },
+  "chatgpt-add-mcp-server": {
+    "src": "/content/chatgpt-add-mcp-server.webp",
+    "width": 1017,
+    "height": 1176
+  },
   "dashboard-overview": {
     "src": "/content/dashboard-overview.webp",
     "width": 1600,
     "height": 1016
+  },
+  "ga4-ai-assistant-channel": {
+    "src": "/content/ga4-ai-assistant-channel.webp",
+    "width": 1568,
+    "height": 723
+  },
+  "ga4-ai-channel-regex": {
+    "src": "/content/ga4-ai-channel-regex.webp",
+    "width": 1400,
+    "height": 865
+  },
+  "ga4-create-event-signup": {
+    "src": "/content/ga4-create-event-signup.webp",
+    "width": 1232,
+    "height": 966
+  },
+  "ga4-create-property": {
+    "src": "/content/ga4-create-property.webp",
+    "width": 1400,
+    "height": 845
   },
   "ga4-dashboard-add-chart": {
     "src": "/content/ga4-dashboard-add-chart.webp",
     "width": 1568,
     "height": 709
   },
+  "ga4-data-retention": {
+    "src": "/content/ga4-data-retention.webp",
+    "width": 1513,
+    "height": 784
+  },
+  "ga4-internal-traffic-filter": {
+    "src": "/content/ga4-internal-traffic-filter.webp",
+    "width": 1268,
+    "height": 952
+  },
+  "ga4-mark-key-event": {
+    "src": "/content/ga4-mark-key-event.webp",
+    "width": 1344,
+    "height": 896
+  },
   "ga4-traffic-acquisition": {
     "src": "/content/ga4-traffic-acquisition.webp",
     "width": 1512,
     "height": 765
+  },
+  "ga4-unwanted-referrals": {
+    "src": "/content/ga4-unwanted-referrals.webp",
+    "width": 1568,
+    "height": 771
+  },
+  "gemini-add-custom-app": {
+    "src": "/content/gemini-add-custom-app.webp",
+    "width": 1024,
+    "height": 866
   },
   "live-view": {
     "src": "/content/live-view.webp",
@@ -49,10 +99,25 @@
     "width": 1232,
     "height": 973
   },
+  "search-console-page-indexing": {
+    "src": "/content/search-console-page-indexing.webp",
+    "width": 1456,
+    "height": 827
+  },
   "search-console-performance": {
     "src": "/content/search-console-performance.webp",
     "width": 1512,
     "height": 806
+  },
+  "search-console-position-filter": {
+    "src": "/content/search-console-position-filter.webp",
+    "width": 1479,
+    "height": 812
+  },
+  "search-console-query-pages": {
+    "src": "/content/search-console-query-pages.webp",
+    "width": 1568,
+    "height": 587
   },
   "search-this-week": {
     "src": "/content/search-this-week.webp",

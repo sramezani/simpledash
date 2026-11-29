@@ -3,10 +3,11 @@ title: What are key events in GA4, and how to mark one
 menuTitle: "Key events"
 seoTitle: "GA4 key events: what they are and how to mark one"
 description: Key events are GA4's new name for conversions. What they are, how to mark an event as a key event in a minute, and the counting setting most people miss.
-updated: 2026-10-16
+updated: 2026-11-29
+checked: 2026-11-29
 ---
 
-Key events are the events that matter most to your business, such as a signup or a purchase. They're what Google Analytics 4 called **conversions** until March 2024. To mark one, go to Admin → Data display → **Events** and turn on **Mark as key event** next to it.
+Key events are the events that matter most to your business, such as a signup or a purchase. They're what Google Analytics 4 called **conversions** until March 2024. To mark one, go to Admin → Data display → **Events** and select the star next to its name.
 
 ## Key events vs conversions
 
@@ -27,30 +28,31 @@ Under **Data display**, choose **Events**. You'll see every event your site has 
 </Step>
 <Step>
 
-Find your event (for example `sign_up`) and turn on the switch or star in the **Mark as key event** column.
+On the **Recent events** tab, find your event (for example `sign_up`) and select the star next to its name. It then shows on the **Key events** tab.
 
 </Step>
 </Steps>
 
 <ImageSlot
   id="ga4-mark-key-event"
-  alt="GA4's Events list in Admin, with the 'Mark as key event' switch turned on for sign_up"
+  alt="GA4's Events page in Admin, Recent events tab: a star next to each event, sign_up among them, and the note 'To mark an event as a key event, select the star next to the event name'"
+  caption="The Events page in our own GA4."
 >
   In GA4, open Admin → Data display → Events on a property that has a sign_up (or similar) event.
-  Capture the list with the "Mark as key event" column, the switch on for sign_up.
+  Capture the Recent events tab with the stars and the note above it.
 </ImageSlot>
 
 ## Mark an event that hasn't happened yet
 
 The Events list only shows events GA4 has received. To set one up in advance:
 
-1. Admin → Data display → **Key events** → **New key event**.
-2. Type the exact event name, for example `sign_up` (names are case-sensitive).
-3. Save. It counts from the first time the event arrives.
+1. Admin → Data display → **Events** → **Create event**.
+2. Type the exact event name, for example `sign_up` (names are case-sensitive), and turn on **Mark as key event**.
+3. Choose **Create with code**, the option for an event your site sends itself, then **Create**. It counts from the first time the event arrives.
 
 ## Choose how it's counted
 
-Each key event has a counting method: **Once per event** (the default: every signup counts) or **Once per session** (at most one per visit). Find it in Admin → Data display → Key events → the three dots next to the event → **Change counting method**. For signups and purchases, once per event is usually right.
+Each key event has a counting method: **Once per event** (the default: every signup counts) or **Once per session** (at most one per visit). Find it in Admin → Data display → Events → the **Key events** tab → the three dots next to the event → **Change counting method**. For signups and purchases, once per event is usually right.
 
 ## Good to know
 
