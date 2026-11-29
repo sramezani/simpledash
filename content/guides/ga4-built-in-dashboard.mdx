@@ -3,23 +3,24 @@ title: "How to use GA4's built-in dashboard, and when it's not enough"
 menuTitle: "GA4's built-in dashboard"
 seoTitle: "GA4 dashboard: how to build one inside Google Analytics"
 description: "GA4 can now show your own cards on one page. How to create a GA4 dashboard step by step, six cards worth adding for a small site, and its limits."
-updated: 2026-11-08
+updated: 2026-11-29
+checked: 2026-11-29
 ---
 
-Google Analytics 4 now has a built-in dashboard: one page of cards you build yourself, inside GA4. To make one, open **Reports**, click **+ Create** at the top of the left menu, choose **Dashboard**, drag charts onto the page, then **Save** and **Publish**.
+Google Analytics 4 now has a built-in dashboard: one page of cards you build yourself, inside GA4. To make one, open **Reports**, click **+ Create** at the top of the left menu, choose **Dashboard**, add cards from **Add chart**, then **Save** and **Publish**.
 
 You need the Editor or Administrator role to build one. Anyone with access to the property can view it once it's published.
 
 ## What it can show
 
-| Card        | Shows                                                |
-| ----------- | ---------------------------------------------------- |
-| Score card  | One number, with the % change when you compare dates |
-| Table       | Rows like pages or sources, with shaded bars         |
-| Line chart  | A metric over time, by day, week or month            |
-| Bar chart   | Rows compared side by side                           |
-| Donut chart | How parts make up a whole, like devices              |
-| Funnel      | Steps towards a goal, and where people drop off      |
+| Card      | Shows                                                |
+| --------- | ---------------------------------------------------- |
+| Scorecard | One number, with the % change when you compare dates |
+| Table     | Rows like pages or sources, with shaded bars         |
+| Line      | A metric over time, by day, week or month            |
+| Bar       | Rows compared side by side, across or up             |
+| Doughnut  | How parts make up a whole, like devices              |
+| Funnel    | Steps towards a goal, and where people drop off      |
 
 ## Create a dashboard
 
@@ -36,12 +37,12 @@ Click **+ Create** at the top of the reports menu, then **Dashboard**.
 </Step>
 <Step>
 
-Drag a card type, such as a score card, onto the grid.
+Click **Add chart** at the top and pick a card, such as **Scorecard**. It appears on the page, showing active users to start with.
 
 </Step>
 <Step>
 
-Drag the metrics and dimensions you want onto the card. Change its details in the panel on the right.
+Choose its metrics, and a filter if you want one, in the **Chart Editor** on the right. With no card selected, that panel lists every dimension and metric under **Data**.
 
 </Step>
 <Step>
@@ -51,20 +52,29 @@ Click **Save**, then **Publish** to add the dashboard to the reports menu, where
 </Step>
 </Steps>
 
+<ImageSlot
+  id="ga4-dashboard-add-chart"
+  alt="GA4's dashboard editor with the Add chart menu open: Scorecard, Table, Line, Bar, Doughnut and Funnel, and the Data panel on the right"
+  caption="A new dashboard in our own GA4, with the Add chart menu open."
+>
+  In GA4, Reports → Create → Dashboard, then open Add chart. Capture the editor with the menu open
+  and the Data panel, without the account picker or your photo.
+</ImageSlot>
+
 To change it later, open it from the reports menu and click the edit icon.
 
 ## Six cards for a small site
 
 These answer the questions that matter ([which ones and why](/guides/understand-website-traffic)), using GA4's names:
 
-1. **Score card: Active users.** Your visitors.
-2. **Score card: Key events.** Signups or sales, once you've [marked them](/guides/ga4-key-events).
-3. **Line chart: Active users by date.** The trend.
+1. **Scorecard: Active users.** Your visitors.
+2. **Scorecard: Key events.** Signups or sales, once you've [marked them](/guides/ga4-key-events).
+3. **Line: Active users by date.** The trend.
 4. **Table: Session source, with Active users.** Where people came from.
 5. **Table: Page path, with Views.** Your top pages.
 6. **Table: Landing page, with Sessions.** Where visits start.
 
-Then turn on **Compare** in the date menu, so the score cards show the change from the period before.
+Then turn on **Compare** in the date menu, so the scorecards show the change from the period before.
 
 ## Its limits
 

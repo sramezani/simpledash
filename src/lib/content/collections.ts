@@ -18,6 +18,12 @@ export const content = defineDocs({
       seoTitle: z.string().max(60).optional(),
       /** Moved only when the page really changed. */
       updated: z.iso.date(),
+      /**
+       * The day someone last did the page's steps for real and compared its screenshots with
+       * the product (docs/CONTENT-PLAN.md section 4.4, rule 3). The byline says "Checked on"
+       * with it, or "Updated" until then. Never moved without redoing the steps.
+       */
+      checked: z.iso.date().optional(),
     }),
     // The Markdown copies for AI assistants come from the processed content.
     postprocess: { includeProcessedMarkdown: true },

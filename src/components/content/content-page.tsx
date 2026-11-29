@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { brand } from "@/config/theme";
+import { bylineDate } from "@/lib/content/byline";
 import { type ContentPage, type ContentSection, markdownUrl, source } from "@/lib/content/source";
 import { env } from "@/lib/env";
 import { formatDay } from "@/lib/format";
@@ -40,6 +41,7 @@ export function contentMetadata(page: ContentPage): Metadata {
   return {
     title: seoTitle ?? title,
     description,
+    authors: [{ name: brand.makerName, url: brand.makerUrl }],
     alternates: { canonical: page.url },
     openGraph: {
       type: "article",
@@ -93,6 +95,28 @@ function ContentSkeleton() {
   );
 }
 
+/**
+ * Who wrote the page and when it was last checked: "By Sia · Checked on 29 Nov 2026", or
+ * "Updated" for a page whose steps nobody has redone yet (docs/SPEC.md section 30).
+ */
+function Byline({ updated, checked }: { updated: string; checked?: string }) {
+  const { label, date } = bylineDate({ updated, checked });
+  return (
+    <p className="text-sm text-fd-muted-foreground">
+      By{" "}
+      <a
+        href={brand.makerUrl}
+        rel="author"
+        className="font-medium text-fd-foreground underline-offset-2 hover:underline"
+      >
+        {brand.makerName}
+      </a>
+      {" · "}
+      {label} <time dateTime={date}>{formatDay(date, true)}</time>
+    </p>
+  );
+}
+
 /** One docs page, guide, glossary term or comparison (docs/SPEC.md section 30). */
 export function ContentPageView({ page }: { page: ContentPage }) {
   const MDX = page.data.body;
@@ -113,6 +137,7 @@ export function ContentPageView({ page }: { page: ContentPage }) {
     >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
+      <Byline updated={page.data.updated} checked={page.data.checked} />
       <div className="flex flex-row flex-wrap items-center gap-2 border-b pb-6">
         <MarkdownCopyButton markdownUrl={markdownUrl(page)} />
         <ViewOptionsPopover

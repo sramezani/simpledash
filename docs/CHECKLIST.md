@@ -464,3 +464,9 @@ What's done and what's next, in plain words.
 - [ ] After the deploy, run `simpledash job plan-change-email` once
 - [ ] Read the new free trial clause in the terms
 - [ ] Cloudflare: a WAF custom rule "AI assistants" that skips the managed rules for `/mcp`, `/.well-known/*`, `/api/auth/oauth2/*` and `/api/auth/jwks` (by path, so every assistant works from any address), Bot Fight Mode off and Block AI bots set to "Do not block". Nothing else: the `/api/` rate limit already covers OAuth, `/mcp` is never cached, and it isn't rate-limited per IP on purpose (`docs/mcp.md`)
+## Content that shows who checked it (Siamak's ask, 29 Nov 2026)
+
+- [x] Audit: are our pages at risk of an "AI content" drop? Search Console numbers, indexing, how alike pages are (29 Nov, `docs/STORY.md` session 24)
+- [x] Screenshots from our own GA4 and Search Console on the four guides that get impressions: `ga4-built-in-dashboard`, `google-analytics-vs-search-console`, `ga4-too-complicated`, `add-site-to-search-console`, with their steps redone and corrected (29 Nov)
+- [x] "By Sia" and "Checked on" (or "Updated") under every page's description, in the Markdown copies and as the JSON-LD author (29 Nov)
+- [ ] Redo the steps of the other pages and fill their screenshots (25 slots left in `docs/CONTENT-IMAGES.md`), setting `checked` on each one

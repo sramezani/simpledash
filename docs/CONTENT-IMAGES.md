@@ -11,7 +11,7 @@ A page shows its screenshot as soon as the file exists; until then the slot rend
 
 Screens of SimpleDash itself (the ones whose instructions start with "From /ui-kit") are retaken in one go from the dev previews: start `npm run dev`, then run `npm run content:screenshots` (or `npm run content:screenshots -- <id>` for one). Do it whenever one of those screens changes.
 
-**14 of 40 added.**
+**18 of 43 added.**
 
 ## Ask Claude, ChatGPT or Gemini about your numbers
 
@@ -204,9 +204,9 @@ Page: `/guides/add-google-analytics-with-google-tag-manager`
 
 Page: `/guides/add-site-to-search-console`
 
-- [ ] `search-console-add-property` → `public/content/search-console-add-property.webp`
-  - **Shows:** Search Console's 'Select property type' dialog with Domain and URL prefix options
-  - **Capture:** In Google Search Console, choose Add property and capture the "Select property type" dialog with the Domain and URL prefix options. Use an example domain.
+- [x] `search-console-add-property` → `public/content/search-console-add-property.webp`
+  - **Shows:** Search Console's 'Select property type' window: mysite.com typed in the Domain box, and the URL prefix box beside it
+  - **Capture:** In Google Search Console, choose Add property, then Add a website, and capture the "Select property type" window with the Domain and URL prefix options. Type an example domain.
 
 ## How to use Google Analytics and Search Console in Cursor
 
@@ -256,6 +256,14 @@ Page: `/guides/exclude-internal-traffic-ga4`
   - **Shows:** GA4's Data filters with the Internal Traffic filter set to Active
   - **Capture:** In GA4, Admin → Data filters → Internal Traffic. Capture the filter's settings with the "Active" filter state selected.
 
+## How to use GA4's built-in dashboard, and when it's not enough
+
+Page: `/guides/ga4-built-in-dashboard`
+
+- [x] `ga4-dashboard-add-chart` → `public/content/ga4-dashboard-add-chart.webp`
+  - **Shows:** GA4's dashboard editor with the Add chart menu open: Scorecard, Table, Line, Bar, Doughnut and Funnel, and the Data panel on the right
+  - **Capture:** In GA4, Reports → Create → Dashboard, then open Add chart. Capture the editor with the menu open and the Data panel, without the account picker or your photo.
+
 ## GA4 data retention: what it is and what to set
 
 Page: `/guides/ga4-data-retention`
@@ -272,6 +280,14 @@ Page: `/guides/ga4-key-events`
   - **Shows:** GA4's Events list in Admin, with the 'Mark as key event' switch turned on for sign_up
   - **Capture:** In GA4, open Admin → Data display → Events on a property that has a sign_up (or similar) event. Capture the list with the "Mark as key event" column, the switch on for sign_up.
 
+## Why is GA4 so hard to use? And what to look at instead
+
+Page: `/guides/ga4-too-complicated`
+
+- [x] `ga4-traffic-acquisition` → `public/content/ga4-traffic-acquisition.webp`
+  - **Shows:** GA4's Traffic acquisition report for simpledash.app, under Business objectives → Generate leads, titled 'Session primary channel group (Default channel group)', with sessions by channel per day
+  - **Capture:** In GA4, Reports → Traffic acquisition, last 28 days. Capture the reports menu, the report's title, the chart and the column names, without the account picker or your photo.
+
 ## Why Stripe gets the credit for your sales in GA4, and how to fix it
 
 Page: `/guides/ga4-unwanted-referrals-stripe`
@@ -279,6 +295,14 @@ Page: `/guides/ga4-unwanted-referrals-stripe`
 - [ ] `ga4-unwanted-referrals` → `public/content/ga4-unwanted-referrals.webp`
   - **Shows:** GA4's 'List unwanted referrals' settings with a 'Referral domain contains checkout.stripe.com' condition
   - **Capture:** In GA4: Admin → Data streams → web stream → Configure tag settings → List unwanted referrals. Add "Referral domain contains" checkout.stripe.com (and paypal.com) and capture the screen before saving.
+
+## Google Analytics vs Search Console: what's the difference?
+
+Page: `/guides/google-analytics-vs-search-console`
+
+- [x] `search-console-performance` → `public/content/search-console-performance.webp`
+  - **Shows:** Search Console's Performance report for simpledash.app over 3 months: total clicks, total impressions, average CTR and average position, with clicks and impressions by day
+  - **Capture:** In Search Console, Performance → Search results for your site, 3 months, with Total clicks and Total impressions ticked. Capture the date buttons, the four totals and the chart.
 
 ## Google Search Console MCP server: local or hosted?
 

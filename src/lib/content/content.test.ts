@@ -98,6 +98,17 @@ describe("content pages", () => {
     }
   });
 
+  it("only say Checked on with a real date that has already happened", () => {
+    // A day ahead of UTC, so a page checked just after midnight in Europe still passes.
+    const latest = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    for (const page of pages) {
+      const { checked } = frontmatter(page.text);
+      if (checked === undefined) continue;
+      expect(checked, `${page.file} checked`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(checked <= latest, `${page.file}: checked is in the future`).toBe(true);
+    }
+  });
+
   it("quote frontmatter values that contain a colon, so YAML can read them", () => {
     for (const page of pages) {
       const block = /^---\n([\s\S]*?)\n---/.exec(page.text)?.[1] ?? "";

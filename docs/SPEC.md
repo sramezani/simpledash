@@ -1692,14 +1692,16 @@ What and why: `docs/CONTENT-PLAN.md`, including the rules for keeping pages righ
 | `menuTitle` | Optional short label for the menu on the left (36 characters at most) |
 | `description` | 70 to 160 characters: the meta description and the line under the H1 |
 | `updated` | `YYYY-MM-DD`, moved only when the page was really changed |
+| `checked` | Optional `YYYY-MM-DD`: the day someone last did the page's steps for real and compared its screenshots with the product. Never moved without redoing them; a test fails on a date in the future |
 
 **Routes.** `src/app/(content)/{docs,guides,glossary,compare}/[[...slug]]/page.tsx`, all prerendered (`generateStaticParams`); the page reads its address inside a Suspense boundary (`ContentRoute`), as Cache Components asks. One layout, `src/app/(content)/layout.tsx`: Fumadocs' `RootProvider` (its own theme switching off: our theme script and `ThemeSwitch` drive it, section 18) and `DocsLayout`: the section tabs and the menu on the left, the page in the middle and "On this page" on the right, which follows the scroll. On phones the menu is a drawer and "On this page" folds into a button. Search (Ctrl/⌘ K) asks `/api/search`, built from the same pages.
 
 **Each page has:**
 
 - One H1 (the title), the description under it, then H2 and H3 headings for the questions it answers.
-- Metadata: the title, description, canonical address, Open Graph and Twitter cards with a page image from `/content-og/<page>/image.png` (a static route, because Next.js allows no image file under a catch-all route), drawn like the landing page's.
-- JSON-LD: `TechArticle` (docs) or `Article` (the rest), plus `BreadcrumbList`.
+- A byline under the description (added Nov 29, 2026): "By Sia · Checked on 29 Nov 2026" when the page has a `checked` date, otherwise "By Sia · Updated <updated>". "Sia" (`brand.makerName`) links to `brand.makerUrl` with `rel="author"`. `src/lib/content/byline.ts` (tested) picks the date and writes the same line into the Markdown copy.
+- Metadata: the title, description, author (Sia), canonical address, Open Graph and Twitter cards with a page image from `/content-og/<page>/image.png` (a static route, because Next.js allows no image file under a catch-all route), drawn like the landing page's.
+- JSON-LD: `TechArticle` (docs) or `Article` (the rest), with Sia as the author (`Person`, the same as the app's `creator`) and SimpleDash as the publisher, plus `BreadcrumbList`.
 - "Copy Markdown" and "Open" (in ChatGPT, Claude and others, and as Markdown), "Edit on GitHub" and the last updated date.
 - Previous and next links, and breadcrumbs.
 

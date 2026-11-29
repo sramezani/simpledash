@@ -38,7 +38,7 @@ export function softwareApplication(appUrl: string) {
     license: "https://www.gnu.org/licenses/agpl-3.0.html",
     sameAs: [...brand.profiles],
     publisher: organization(appUrl),
-    creator: { "@type": "Person", name: brand.makerName, url: brand.makerUrl },
+    creator: maker(),
     offers: [
       offer(plan.prices.month, `${plan.name}, monthly`, "MON"),
       offer(plan.prices.year, `${plan.name}, yearly`, "ANN"),
@@ -58,7 +58,12 @@ export function organization(appUrl: string) {
   };
 }
 
-/** A docs page or guide as schema.org JSON-LD (docs/SPEC.md section 30). */
+/** The person who makes SimpleDash and writes its pages: Sia, with a link to Sia's X profile. */
+export function maker() {
+  return { "@type": "Person", name: brand.makerName, url: brand.makerUrl } as const;
+}
+
+/** A docs page or guide as schema.org JSON-LD (docs/SPEC.md section 30), written by Sia. */
 export function contentArticle(input: {
   appUrl: string;
   url: string;
@@ -78,7 +83,7 @@ export function contentArticle(input: {
     mainEntityOfPage: `${input.appUrl}${input.url}`,
     dateModified: input.updated,
     inLanguage: "en",
-    author: publisher,
+    author: maker(),
     publisher,
   };
 }

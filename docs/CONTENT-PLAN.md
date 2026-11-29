@@ -80,7 +80,7 @@ The inventory in section 6 already scores Fit. Demand and Win chance get checked
 
 1. **One page, one question.** One search intent, answered better than anywhere else, or we don't publish. Two pages never target the same question: a glossary term that already has a guide links to the guide.
 2. **Answer first.** The first two sentences answer the question on their own. Assistants and featured snippets quote them.
-3. **First-hand.** Every step is done for real on our own accounts (simpledash.app's GA4, Search Console and Stripe), with our own screenshots and a "Checked on" date. No step we haven't done ourselves.
+3. **First-hand.** Every step is done for real on our own accounts (simpledash.app's GA4, Search Console and Stripe), with our own screenshots and a "Checked on" date. No step we haven't done ourselves. Since Nov 29, 2026 every page shows "By Sia" with the `checked` date from its frontmatter, or "Updated" until its steps have been redone (`docs/SPEC.md` section 30).
 4. **Never invent.** Facts link to the official source (Google's and Stripe's help pages). Prices, limits, scopes and freshness come from the code (section 12), so a page can't drift from the product.
 5. **Plain words, with the searched term once.** Use the GA4 name people type, then our word: "key events (GA4's name for conversions), which SimpleDash shows as Signups".
 6. **The product where it helps.** One "In SimpleDash" block per guide, showing the same thing in the dashboard, and one call to action. No pop-ups, no banners. For anyone not ready to sign in, link the live demo.

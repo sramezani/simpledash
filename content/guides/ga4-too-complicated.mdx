@@ -3,7 +3,8 @@ title: Why is GA4 so hard to use? And what to look at instead
 menuTitle: "Why GA4 is hard"
 seoTitle: "Why is GA4 so hard to use? The 5 numbers that matter"
 description: "GA4 feels hard because it was built for analysts, renamed its words and spreads simple answers over many reports. Why, and the five numbers a small site needs."
-updated: 2026-11-08
+updated: 2026-11-29
+checked: 2026-11-29
 ---
 
 Google Analytics 4 is hard to use because it was built to measure apps and websites for analysts and advertisers, not to answer a site owner's three questions: how many came, from where, and did they sign up. Its words changed from the old Google Analytics, and the answers you want are spread across several reports, so it isn't you.
@@ -19,6 +20,15 @@ The good news: a small site needs about five numbers, and you can ignore most of
 5. **Some answers need Explore.** Questions like "which blog post brought the people who signed up" need an exploration you build by dragging dimensions and metrics.
 6. **The numbers move.** Today's numbers arrive late ([why](/guides/ga4-data-delay)), small numbers can be hidden by [data thresholds](/glossary/data-thresholds), and rows like [(not set)](/glossary/not-set) and [Unassigned](/guides/ga4-unassigned-traffic) appear without explaining themselves.
 
+<ImageSlot
+  id="ga4-traffic-acquisition"
+  alt="GA4's Traffic acquisition report for simpledash.app, under Business objectives → Generate leads, titled 'Session primary channel group (Default channel group)', with sessions by channel per day"
+  caption="Where visitors came from, in our own GA4: the report is called Traffic acquisition: Session primary channel group (Default channel group)."
+>
+  In GA4, Reports → Traffic acquisition, last 28 days. Capture the reports menu, the report's title,
+  the chart and the column names, without the account picker or your photo.
+</ImageSlot>
+
 ## The 5 numbers a small site needs
 
 | Your question              | Plain word    | GA4's name                       | Where in GA4                                     |
@@ -28,6 +38,8 @@ The good news: a small site needs about five numbers, and you can ignore most of
 | Which pages do they read?  | Pages         | Views by page path               | Reports → Engagement → **Pages and screens**     |
 | Where do visits start?     | Landing pages | Landing page                     | Reports → Engagement → **Landing page**          |
 | Did anyone sign up or buy? | Signups       | Key events                       | Reports → Engagement → **Key events**            |
+
+Some properties, ours included, group the reports menu by **Business objectives** instead. There, **Traffic acquisition** and **Landing page** are under **Generate leads**, **Pages and screens** under **Understand web and/or app traffic**, and your events, key events among them, in **Events** under **View user engagement and retention**.
 
 Look at each one compared with the period before (the date picker has a **Compare** switch). A number on its own says little; "up 20% on last week, mostly from Google" says a lot. [How to read Google Analytics](/guides/understand-website-traffic) goes through each one.
 

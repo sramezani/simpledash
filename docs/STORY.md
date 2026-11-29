@@ -4,6 +4,47 @@ A dated log with one entry per session. **Newest entry first.**
 
 It is written for future Claude sessions: read the latest entry before starting work. Ideas that fall outside the roadmap go here too (Working rule 5).
 
+## 2026-11-29 · Session 24 · Content audit: are we at risk of an "AI content" drop?
+
+Siamak shared X posts from founders whose AI-written pages lost almost all Google impressions within weeks, and asked whether our content could go the same way. Read-only audit; nothing in `content/` or `src/` was changed.
+
+### Found
+
+- **Our numbers (Search Console, through SimpleDash's own MCP tools):** impressions per week 18 (Oct 30 to Nov 5), 347, 1,615, then 905 (Nov 20 to 26). Daily impressions were 250 to 290 on Nov 15 to 18 and 105 to 170 from Nov 19, while the average position improved (from about 48 to 32 to 45). That's a step down, not the drop to almost zero in the posts. 30 days: 7 clicks (mostly searches for "simpledash"), 2,886 impressions, 0.2% click rate, average position 46.
+- **Indexing:** the six pages checked are all "Submitted and indexed", including the most template-like ones (`add-google-analytics-to-wix`, `-squarespace`, `simpledash-vs-umami`).
+- **Not copies:** across all 120 pages, the closest two pages share 12% of their 5-word phrases (`connect-google-analytics-to-chatgpt` and `connect-google-search-console-to-chatgpt`); only 6 sentences appear on 3 or more pages.
+- **Weak spots:** 68 of 70 guides show no screenshot (2 of 27 slots filled; an empty `ImageSlot` renders nothing in production). No page has the "Checked on" date that section 4.4 of `docs/CONTENT-PLAN.md` promises (only `updated`), and the JSON-LD author is the organization, with no person named. Pages went out in batches: 53 dated Oct 16, 16 on Nov 8, 28 on Nov 28 and 29. The shortest guides are 139 to 240 words (Wix, HTML, Squarespace, Ghost, Carrd).
+- **The 12 new AI assistant guides (staged, not live yet):** their steps in Claude, ChatGPT, Gemini, Perplexity and Cursor come from those apps' help pages ("read Nov 28, 2026"), and session 23 says the `/mcp` connection hasn't been tried in Claude.ai or ChatGPT. That goes against rule 3 in section 4.4 ("no step we haven't done ourselves").
+- Web search didn't work in this session, so whether Google released an update around Nov 19 is unchecked.
+
+### Done (Siamak's ask: fixes 2 and 3; everything gets published together)
+
+- **Screenshots from our own accounts** on the four guides that get impressions, taken in Siamak's Chrome with Claude in Chrome (zoom with `save_to_disk`, cropped so no account name, photo or other property shows) and saved as WebP at quality 90 with sharp: `search-console-performance`, `search-console-add-property`, `ga4-dashboard-add-chart`, `ga4-traffic-acquisition`. `npm run content:images` now lists 18 of 43 slots filled.
+- **Steps redone while taking them, and corrected:**
+  - `add-site-to-search-console`: Add property now opens "Select a property type" with **Add a website** first (plus Instagram, TikTok, X and YouTube), then the Domain / URL prefix window.
+  - `ga4-built-in-dashboard`: cards come from an **Add chart** menu (Scorecard, Table, Line, Bar, Doughnut, Funnel) and are set up in a **Chart Editor** panel, not dragged in; the card names now match GA4's. Save and Publish weren't pressed (nothing was saved in our GA4).
+  - `ga4-too-complicated`: our property's reports menu is grouped by **Business objectives** (Traffic acquisition and Landing page under Generate leads, Events under View user engagement and retention), now explained under the table.
+  - `google-analytics-vs-search-console`: the Performance report screenshot at the top. The steps for linking GA4 and Search Console weren't redone (ours aren't linked).
+- **Byline:** `checked` (optional date) in the frontmatter schema; `src/lib/content/byline.ts` (tested) gives "By Sia · Checked on 29 Nov 2026", or "Updated" without it, under every page's description and in every Markdown copy; `<meta name="author">`; the JSON-LD author is Sia as a `Person` (`maker()`, also the app's `creator`). A content test fails on a checked date in the future. Only the four pages above have `checked`.
+- SPEC section 30, DECISIONS (two lines), CONTENT-PLAN section 4.4 rule 3, CHECKLIST (new section).
+
+### Checks
+
+- `npm run check` passes: 74 test files, 600 tests.
+- Browser (dev server): the four guides show their screenshot and "Checked on 29 Nov 2026"; `/glossary/not-set` and `/docs/plans` show "Updated"; the Markdown copy has the byline; the JSON-LD author is the Person. At 375 px nothing scrolls sideways; Tab reaches the "Sia" link with a visible outline. The console's only errors are the local database being unreachable (footer numbers, a public page), not these pages.
+- **Not checked:** `npm run build` and Lighthouse.
+
+### Learned
+
+- Claude in Chrome's `zoom` with `save_to_disk` saves the crop at about 1.4 to 1.6 times its CSS size (about 1,500 px wide for a full-width crop): right for `ImageSlot`. With `scale` below 1 it saves the small image, so leave it at 1. Moving the pointer off the crop first (`hover` at a corner) keeps the cursor out.
+- `screencapture` from the shell fails here ("could not create image from display").
+- GA4 itself now has an "AI Assistant" default channel (seen in our Traffic acquisition report). `/guides/ga4-ai-traffic` may need a look.
+
+### Next
+
+- Redo the other pages' steps, fill their screenshots (25 left) and set `checked` on each.
+- Siamak's call, still open: test the 12 new assistant guides in each app before they go live, and publish two or three pages a week instead of in batches.
+
 ## 2026-11-28 · Session 23 · No Stripe revenue, one plan with a trial, real events, SimpleDash in AI assistants
 
 Plan approved by Siamak: `/Users/slangroudi/.claude/plans/1-i-want-to-merry-trinket-of-fd8234ac-5fa8-4f1e-93b0-a0811e564d94.md` (four phases, one after another). Siamak's answers: the trial needs no card and starts at sign-up; when it ends unpaid everything pauses but nothing is deleted (dashboard, Monday email, assistants, public pages); nobody pays today, so existing accounts get 30 days from the migration; the events card is a grouped list; Sales takes Revenue's spot in the top numbers. The session ran over two usage limits; all four phases are done. Nothing is committed: Siamak handles git.

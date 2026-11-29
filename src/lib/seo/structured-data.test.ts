@@ -57,6 +57,36 @@ describe("contentArticle", () => {
       })["@type"],
     ).toBe("Article");
   });
+
+  it("names a person as the author, not the company", () => {
+    const data = contentArticle({
+      appUrl: "https://simpledash.app",
+      url: "/guides/ga4-built-in-dashboard",
+      title: "GA4 dashboard",
+      description: "How to build one.",
+      updated: "2026-11-29",
+      technical: false,
+    });
+    expect(data.author).toEqual({
+      "@type": "Person",
+      name: "Sia",
+      url: "https://x.com/siaramzee",
+    });
+    expect(data.publisher).toMatchObject({ "@type": "Organization", name: "SimpleDash" });
+  });
+
+  it("is the same person who made the app", () => {
+    expect(softwareApplication("https://simpledash.app").creator).toEqual(
+      contentArticle({
+        appUrl: "",
+        url: "/g",
+        title: "",
+        description: "",
+        updated: "",
+        technical: false,
+      }).author,
+    );
+  });
 });
 
 describe("breadcrumbList", () => {

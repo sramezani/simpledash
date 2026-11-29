@@ -1,6 +1,7 @@
 import type * as PageTree from "fumadocs-core/page-tree";
 import { loader } from "fumadocs-core/source";
 import { llms } from "fumadocs-core/source/llms";
+import { bylineText } from "@/lib/content/byline";
 import { content } from "@/lib/content/collections";
 import { contentToMarkdown } from "@/lib/content/markdown";
 import { env } from "@/lib/env";
@@ -38,12 +39,13 @@ export type ContentSection = (typeof contentSections)[number];
 export const markdownUrl = (page: Pick<ContentPage, "url">) => `${page.url}.md`;
 
 /**
- * Markdown for AI assistants: one page, or every page (llms-full.txt). Links are made
- * absolute, so a copy read on its own still points at the right pages.
+ * Markdown for AI assistants: one page, or every page (llms-full.txt), with the same byline
+ * as the page. Links are made absolute, so a copy read on its own still points at the right
+ * pages.
  */
 export const contentLlms = llms(source, {
   renderPage: async (page) => {
     const body = contentToMarkdown(await page.data.getText("processed"));
-    return `# ${page.data.title}\n\nURL: ${env.APP_URL}${page.url}\n\n${page.data.description}\n\n${body.replaceAll("](/", `](${env.APP_URL}/`)}`;
+    return `# ${page.data.title}\n\nURL: ${env.APP_URL}${page.url}\n\n${bylineText(page.data)}\n\n${page.data.description}\n\n${body.replaceAll("](/", `](${env.APP_URL}/`)}`;
   },
 });
