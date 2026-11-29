@@ -92,7 +92,7 @@ A limit answers in words: "Too many questions this hour. Try again in N minutes.
 
 ## Settings → AI assistants
 
-`/settings/assistants`: the link with a copy button, short steps for Claude, ChatGPT, Claude Code, Codex and Cursor, and the connected assistants (name, connected on, Disconnect). The dashboard's top bar links there ("Use in Claude", from medium screens up).
+`/settings/assistants`: the link with a copy button, short steps for Claude, ChatGPT, Gemini (and Gemini CLI), Perplexity, Claude Code, Codex and Cursor, and the connected assistants (name, connected on, Disconnect). The dashboard's top bar links there ("Use in Claude", from medium screens up).
 
 ## Test it locally
 

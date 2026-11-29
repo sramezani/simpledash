@@ -213,6 +213,13 @@ const SHOTS = {
       `const bottoms = [...document.querySelectorAll('main *')].filter(e => e.offsetParent && e.textContent.trim()).map(e => e.getBoundingClientRect().bottom); return { x: 0, y: 0, w: innerWidth, h: Math.max(...bottoms) + scrollY + 48 };`,
     );
   },
+  async "ai-assistants-settings"() {
+    await go("/ui-kit/settings?state=pro&page=assistants", 1100, 1300);
+    await shot(
+      "ai-assistants-settings",
+      `const bottoms = [...document.querySelectorAll('main *')].filter(e => e.offsetParent && e.textContent.trim()).map(e => e.getBoundingClientRect().bottom); return { x: 0, y: 0, w: innerWidth, h: Math.min(Math.max(...bottoms) + scrollY + 48, 1300) };`,
+    );
+  },
   async "public-page-settings"() {
     await go("/ui-kit/settings?state=public-on&page=site", 1100);
     await focus("#public");

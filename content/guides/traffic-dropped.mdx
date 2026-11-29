@@ -3,7 +3,7 @@ title: Your traffic dropped? How to find what changed
 menuTitle: "Traffic dropped?"
 seoTitle: Website traffic dropped? How to find what changed
 description: "A step-by-step check for a traffic drop in GA4: rule out tracking problems, then find which source, page, device or country fell, and what Search Console shows."
-updated: 2026-10-17
+updated: 2026-11-29
 ---
 
 When traffic drops, first check it's real: tracking breaks more often than traffic does. Then narrow it down: which source fell, which pages, which devices or countries, and, for Google, which searches. That tells you _what_ changed; the _why_ usually becomes obvious from there.
@@ -44,6 +44,14 @@ In Search Console → Performance → Search results, compare the two periods an
 
 Add a note on the day it started, so next time you remember what happened.
 
+## Ask your AI assistant
+
+With Google Analytics and Search Console connected to an assistant ([how](/docs/ai-assistants)), steps 2 to 5 become one question:
+
+> Use SimpleDash's what_changed for the last 7 days, then search_opportunities with section movers. Which sources and landing pages lost visitors, and which Google searches lost clicks? Only the numbers, no guesses.
+
+Step 1 still matters: ask "list every event from the last 7 days and say which ones stopped", to rule out broken tracking first.
+
 <InSimpleDash>
   SimpleDash's **What changed** card, right under the four numbers, shows which sources moved your
   visitors and the landing pages behind each move. It adds signups and sales too, and the Google
@@ -56,3 +64,4 @@ Add a note on the day it started, so next time you remember what happened.
 - [Understand your website traffic](/guides/understand-website-traffic)
 - [What changed](/docs/what-changed)
 - [The summary line](/docs/summary-line)
+- [Pages not indexed by Google](/guides/pages-not-indexed)

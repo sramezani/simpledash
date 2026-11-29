@@ -1,0 +1,85 @@
+---
+title: "How to connect Google Search Console to ChatGPT"
+menuTitle: "Search Console in ChatGPT"
+seoTitle: "Connect Google Search Console to ChatGPT"
+description: "Add Google Search Console to ChatGPT as a custom MCP server, then ask which searches to work on, which pages lost clicks and which titles to rewrite."
+updated: 2026-11-29
+---
+
+ChatGPT connects to Search Console through a custom MCP server: a web address that signs you in with Google and answers ChatGPT's questions. You add it once on chatgpt.com, then mention it in any chat. ChatGPT can't run a server on your computer, so the server has to be hosted on the web.
+
+## Before you start
+
+- A Search Console property for your site ([how to add one](/guides/add-site-to-search-console)).
+- ChatGPT on the web, at chatgpt.com, on a plan that allows custom MCP servers. OpenAI's help page (read Nov 29, 2026) says custom MCP servers are for **ChatGPT Business, Enterprise and Edu** on the web, and for **Pro** with read-only tools, which SimpleDash's all are. They don't work in the mobile apps, and the page doesn't list Free or Plus.
+- With SimpleDash, switch Search Console on for the site: **Settings → your site → Google Search Console**.
+
+## Add the server
+
+<Steps>
+<Step>
+
+On chatgpt.com, open **Plugins**, choose **+**, then **Add custom MCP server**.
+
+</Step>
+<Step>
+
+Name it SimpleDash, paste `https://simpledash.app/mcp` under **Connection**, and choose **OAuth** for sign-in. Tick **I understand and want to continue**.
+
+</Step>
+<Step>
+
+Choose **Create as a plugin** and install it. ChatGPT opens a SimpleDash window: sign in with Google and choose **Allow**.
+
+</Step>
+<Step>
+
+In a chat, mention **@SimpleDash** and ask your question.
+
+</Step>
+</Steps>
+
+<ImageSlot
+  id="chatgpt-add-mcp-server"
+  alt="ChatGPT's Add custom MCP server form, with SimpleDash as the name, simpledash.app/mcp as the server URL and OAuth selected"
+>
+  On chatgpt.com: Plugins → + → Add custom MCP server, with "SimpleDash", the URL
+  https://simpledash.app/mcp and OAuth chosen, just before Create as a plugin. 1440 px wide, light
+  theme.
+</ImageSlot>
+
+## Good first questions
+
+ChatGPT is at its best when you give it the numbers and ask it to write something. A few that work well:
+
+- "@SimpleDash Which of my pages are seen often in Google but rarely clicked? Write a better title and description for each, based on the searches that show it."
+- "@SimpleDash Which searches am I in positions 4 to 20 for, with the most impressions? Group them by page."
+- "@SimpleDash Compare my Google clicks this month with last month, and list the searches that moved most."
+- "@SimpleDash Is every page in my sitemap in Google? Check my 20 most visited pages."
+
+The answers come from Search Console's own counts. ChatGPT is asked to say what changed and never guess why, so it won't blame an algorithm update it can't see.
+
+## When it doesn't work
+
+- **"Search Console isn't connected for this site."** Turn it on in SimpleDash's settings for that site.
+- **ChatGPT answers from the web instead.** Mention **@SimpleDash** at the start of the message, or say "use SimpleDash".
+- **Yesterday is missing.** Search Console adds each day 2 to 3 days late, so the newest days aren't there yet.
+- **No Add custom MCP server option.** Check your plan (see above), and in a workspace ask an admin: they can limit custom servers.
+- **It isn't there on your phone.** Custom MCP servers only work in ChatGPT on the web for now.
+
+<InSimpleDash title="Search Console and GA4 in ChatGPT">
+  The same link answers about Google Analytics too: visitors, sources, events, signups and sales,
+  next to your Google searches, for every site. Read-only. [Connect an AI
+  assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [How to connect Google Analytics to ChatGPT](/guides/connect-google-analytics-to-chatgpt)
+- [Pages seen on Google but not clicked](/guides/low-click-rate-pages)
+- [Google Search Console MCP server: local or hosted](/guides/google-search-console-mcp-server)
+
+## Sources
+
+- OpenAI Help Center: [Connecting custom MCP servers in ChatGPT](https://help.openai.com/articles/12584461) (read Nov 29, 2026)
+- Google Search Console Help: [Performance report](https://support.google.com/webmasters/answer/7576553)

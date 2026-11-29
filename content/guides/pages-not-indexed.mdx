@@ -1,0 +1,77 @@
+---
+title: "Why are my pages not indexed by Google?"
+menuTitle: "Pages not indexed"
+seoTitle: "Why are my pages not indexed by Google? (and fixes)"
+description: "What each 'not indexed' reason in Search Console's Page indexing report means, which ones to fix, and how to check your important pages one by one."
+updated: 2026-11-29
+---
+
+A page is "not indexed" when Google knows about it but doesn't keep it in search results, so it can't show up for any search. Search Console's **Page indexing** report lists every reason Google gives. Most of them are fine or on purpose; a few mean a page you care about is missing.
+
+## Where to look
+
+Open Search Console → **Indexing → Pages**. The chart shows indexed and not indexed pages over time, and the table below it, **Why pages aren't indexed**, groups them by reason. Click a reason to see its pages.
+
+<ImageSlot
+  id="search-console-page-indexing"
+  alt="Search Console's Page indexing report with the Why pages aren't indexed table listing reasons and page counts"
+>
+  In Search Console: Indexing → Pages, showing the chart and the "Why pages aren't indexed" table
+  with a few reasons (such as Crawled - currently not indexed, Page with redirect, Not found (404)).
+  1440 px wide.
+</ImageSlot>
+
+## What each reason means
+
+Google's own names, grouped by what to do about them.
+
+**Usually fine, nothing to do**
+
+- **Page with redirect**: the address redirects somewhere else; the target is what gets indexed.
+- **Alternate page with proper canonical tag**: a copy that points to the main version, as it should.
+- **Not found (404)**: the page is gone. Fine if you removed it on purpose; fix the links if not.
+
+**On purpose, or a mistake: check**
+
+- **URL marked 'noindex'**: the page tells Google not to index it. Right for thank-you and account pages, wrong for anything you want found.
+- **URL blocked by robots.txt**: your robots.txt stops Google from crawling it.
+- **Blocked due to unauthorized request (401)** and **Blocked due to access forbidden (403)**: the page needs a login, or your server blocks Google.
+
+**Worth fixing**
+
+- **Crawled - currently not indexed**: Google read the page and chose not to keep it, usually because it's thin, very similar to another page, or not linked well. Improve the page and link to it from related pages.
+- **Discovered - currently not indexed**: Google knows the address but hasn't crawled it yet, often on new or large sites. Link to it from pages Google already visits, and make sure it's in your sitemap.
+- **Duplicate without user-selected canonical** and **Duplicate, Google chose different canonical than user**: Google sees the page as a copy and indexes another version. Make the main version clear with a canonical tag and consistent links.
+- **Soft 404**: the page loads but looks empty or like an error to Google.
+- **Server error (5xx)**, **Redirect error** and **URL blocked due to other 4xx issue**: something went wrong when Google tried to load it. Fix the page or the redirect.
+
+Google also flags two warnings: **Indexed, though blocked by robots.txt** and **Page indexed without content**.
+
+## Check one page
+
+Paste the page's address into the search bar at the top of Search Console (the **URL Inspection** tool). It says whether the page is in Google, when Google last crawled it, and which version Google chose as the main one. After fixing a page, **Request indexing** asks Google to look again; it doesn't promise anything.
+
+## Check your important pages at once
+
+The report lists every address Google found, including ones you don't care about. What matters is whether the pages people actually visit are in Google. With Search Console connected to an assistant, ask:
+
+> Use SimpleDash's pages_in_google to check my 20 most visited pages. List the ones that aren't in Google with Google's reason, and the ones where Google chose a different canonical than mine.
+
+It checks the pages your visitors use most, from Google Analytics, against Google's index, one by one, with the same answer as the URL Inspection tool. It's read-only, so it can't request indexing: that stays a button in Search Console.
+
+<InSimpleDash title="Your important pages, checked in one go">
+  SimpleDash's connector checks up to 20 pages at a time in Google's index, reads your sitemaps, and
+  shows which of your visited pages Google doesn't have. [Connect an AI
+  assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [Add your site to Search Console](/guides/add-site-to-search-console)
+- [How to do an SEO audit with Claude](/guides/seo-audit-with-claude)
+- [Keyword cannibalization](/guides/keyword-cannibalization)
+
+## Sources
+
+- Google Search Console Help: [Page indexing report](https://support.google.com/webmasters/answer/7440203) (read Nov 29, 2026)
+- Google Search Console Help: [URL Inspection tool](https://support.google.com/webmasters/answer/9012289)

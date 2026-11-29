@@ -1,0 +1,102 @@
+---
+title: "Keyword cannibalization: what it is and how to find it in Search Console"
+menuTitle: "Keyword cannibalization"
+seoTitle: "Keyword cannibalization: find it in Search Console"
+description: "Keyword cannibalization is when two of your pages compete for the same Google search. How to check for it in Search Console, and when it's worth fixing."
+updated: 2026-11-29
+---
+
+Keyword cannibalization is when two or more of your pages compete for the same Google search, so Google splits the impressions between them and neither ranks as well as one strong page would. You can check for it in Search Console in a few minutes: open one search, then look at which pages it showed.
+
+## An example
+
+Say you have a guide, "How to set up GA4", and a blog post, "Our GA4 setup checklist". Both answer the search "ga4 setup". In Search Console, that search shows:
+
+| Page                | Impressions | Clicks | Position |
+| ------------------- | ----------- | ------ | -------- |
+| /guides/ga4-setup   | 1,200       | 30     | 9.1      |
+| /blog/ga4-checklist | 900         | 12     | 11.4     |
+
+Neither page is in the top 5, and Google keeps swapping which one it shows. Merged into one page, they would often rank higher than either.
+
+## Is it always bad?
+
+No. It's normal for a site to show two pages for a search, and often fine:
+
+- **Your name.** Your home page and pricing page both showing for your brand name is good.
+- **Different intent.** A how-to guide and a product page can both rank for a broad search, and each gets different clicks.
+- **Both are high.** If your pages are at positions 1 and 2, you own the results.
+
+It's worth fixing when two pages with the **same purpose** both sit lower than they should, and the impressions are split roughly evenly.
+
+## How to find it in Search Console
+
+<Steps>
+<Step>
+
+Open Search Console → **Performance → Search results** and choose the last 3 months.
+
+</Step>
+<Step>
+
+In the **Queries** tab, pick a search you care about, or one with many impressions and a position worse than 5.
+
+</Step>
+<Step>
+
+Click it to filter the report to that search, then open the **Pages** tab.
+
+</Step>
+<Step>
+
+If two or more of your pages each have a real share of the impressions (say, 10% or more each), that search is split.
+
+</Step>
+</Steps>
+
+<ImageSlot
+  id="search-console-query-pages"
+  alt="Search Console's Performance report filtered to one search, with the Pages tab showing two pages sharing its impressions"
+>
+  In Search Console: Performance → Search results, last 3 months, filtered to one query (the +New →
+  Query filter), with the Pages tab open showing two pages and their impressions, clicks and
+  position. 1440 px wide.
+</ImageSlot>
+
+Doing this search by search is slow on a big site. Exporting the Performance report doesn't help either, because the export doesn't pair each search with its pages. An assistant can check every search at once (below).
+
+## How to fix it
+
+Pick the page that should rank, then choose one:
+
+1. **Merge them.** Move the useful parts of the weaker page into the stronger one, then redirect the weaker one (a 301) to it. This is the usual fix for two pages with the same purpose.
+2. **Make them different.** If both should exist, give each a clearly different topic and title, so each answers a different search.
+3. **Link them.** Link from the weaker page to the stronger one with the search's words, so Google can see which one you mean.
+4. **Use a canonical tag** only for near-copies (for example, the same product in two categories).
+
+After a change, give Google a few weeks, then check the same search again.
+
+## Check every search at once with an assistant
+
+With Search Console connected to Claude, ChatGPT or another assistant, ask:
+
+> Use SimpleDash's search_opportunities with section competing_pages for the last 3 months. For each search where two or more of my pages each get at least 10% of the impressions, show the pages with impressions, clicks and position, and say which one should be the main page and why, from the numbers.
+
+SimpleDash counts a page as competing when it has at least 10% of a search's impressions and at least 20 impressions, so a page seen once doesn't count.
+
+<InSimpleDash title="Competing pages, found for you">
+  SimpleDash's connector checks every search for competing pages, from Search Console's own rows,
+  next to searches close to page one and pages losing clicks. [Connect an AI
+  assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [How to do an SEO audit with Claude](/guides/seo-audit-with-claude)
+- [Searches close to page 1](/guides/keywords-close-to-page-1)
+- [Use Search Console to grow Google traffic](/guides/google-search-console)
+
+## Sources
+
+- Google Search Central: [Consolidate duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)
+- Google Search Console Help: [Performance report](https://support.google.com/webmasters/answer/7576553)

@@ -1,0 +1,67 @@
+---
+title: "How to use Google Analytics and Search Console in Cursor"
+menuTitle: "GA4 in Cursor"
+seoTitle: "Google Analytics MCP in Cursor, with Search Console"
+description: "Add Google Analytics 4 and Search Console to Cursor as a remote MCP server, so the agent can check traffic, searches and indexing while you work on the code."
+updated: 2026-11-29
+---
+
+Cursor's agent can read your Google Analytics and Search Console through a remote MCP server. Add one line to `mcp.json`, sign in once in the browser, and the agent can answer "how many people visit this page?" while it's editing that page.
+
+## Add the server
+
+Open `~/.cursor/mcp.json` for every project, or `.cursor/mcp.json` in a project's folder for just that one, and add:
+
+```json
+{
+  "mcpServers": {
+    "simpledash": {
+      "url": "https://simpledash.app/mcp"
+    }
+  }
+}
+```
+
+Cursor sees that the server needs sign-in and opens your browser. Sign in with the Google account that has your Analytics and choose **Allow**. Cursor keeps the sign-in from then on. You'll find the server, and whether it's connected, under **Customize** in Cursor's sidebar.
+
+<ImageSlot
+  id="cursor-mcp-connected"
+  alt="Cursor's MCP list showing the SimpleDash server connected, with its tools listed"
+>
+  In Cursor: Customize, showing the simpledash server switched on and connected, with its tools
+  listed. 1440 px wide, light theme.
+</ImageSlot>
+
+## Why have analytics in your editor
+
+The useful part is asking about the code you're looking at:
+
+- "Which pages of this site get the most visitors from Google? Open the busiest one."
+- "Is the page I just changed, /pricing, in Google? When was it last crawled?"
+- "We shipped the new landing page on the 20th. Compare visitors and signups for the week before and after."
+- "Which pages have a low click rate in Google for their position? Rewrite their title tags in this repo."
+- "Which events does the site send to GA4, and how often? Is `sign_up` still firing after my refactor?"
+
+That last one catches broken tracking early: if an event stops, the answer says it had none this period after some before.
+
+## Common problems
+
+- **The server shows as needing sign-in.** Turn it off and on under **Customize**, or reload the window; Cursor opens the browser again.
+- **The project's `mcp.json` isn't picked up.** It has to be inside a `.cursor` folder at the project's root.
+- **Your team uses it.** Each person signs in with their own Google account, so everyone only sees sites they have access to in SimpleDash.
+
+<InSimpleDash title="Your analytics, next to your code">
+  SimpleDash's server is read-only and answers in plain words: visitors, sources, pages, events,
+  signups and Google search, for every site in your account. [Connect an AI
+  assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [Google Analytics and Search Console in Claude Code and Codex](/guides/google-analytics-claude-code)
+- [Check that GA4 is working](/guides/check-ga4-is-working)
+- [Add Google Analytics with an AI coding agent](/guides/add-google-analytics-with-ai-coding-agent)
+
+## Sources
+
+- Cursor docs: [Model Context Protocol](https://cursor.com/docs/context/mcp) (read Nov 28, 2026)

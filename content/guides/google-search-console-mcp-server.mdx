@@ -1,0 +1,70 @@
+---
+title: "Google Search Console MCP server: local or hosted?"
+menuTitle: "Search Console MCP server"
+seoTitle: "Google Search Console MCP server: local or hosted"
+description: "What a Search Console MCP server does, the local and hosted options for Claude, ChatGPT and Cursor, and how to pick one for your site."
+updated: 2026-11-29
+---
+
+A Search Console MCP server lets an AI assistant read your Search Console: clicks, impressions, positions, searches and whether pages are in Google. Google publishes an official MCP server for Analytics, but we couldn't find one from Google for Search Console (checked Nov 29, 2026). So the choice is between open-source servers you run yourself and hosted ones you add with a link.
+
+## What it does
+
+MCP (Model Context Protocol) is how assistants such as Claude, ChatGPT, Gemini and Cursor use outside tools. A Search Console server turns the assistant's question into a Search Console API request, with your permission, and hands back the numbers. The assistant then writes the answer.
+
+The access can be read-only: Google has a separate read-only Search Console permission, so a server never needs to be able to change your property.
+
+<ImageSlot
+  id="ai-assistant-flow"
+  alt="How a hosted MCP server works: you ask your assistant, SimpleDash answers in plain words with read-only access, reading Google Analytics 4 and Search Console"
+>
+  A diagram: your assistant → SimpleDash (one link, read-only, totals only, cached) → Google
+  Analytics 4 and Search Console. Made from an HTML drawing with headless Chrome.
+</ImageSlot>
+
+## Local or hosted
+
+|           | Local (on your computer)                                         | Hosted (on the web)                                                            |
+| --------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Setup     | Python or Node, your own Google Cloud credentials, a config file | Paste a link, sign in with Google                                              |
+| Works in  | Desktop apps and coding tools on that computer                   | Claude, ChatGPT, Gemini and Perplexity on the web and phone, plus coding tools |
+| Your data | Stays between your computer and Google                           | Goes through the host's server                                                 |
+| Cost      | Free                                                             | Usually a subscription, sometimes with a free tier                             |
+
+A local server suits developers who want everything on their own machine. A hosted one suits everyone else: there's nothing to install or keep updated, and it works in the assistant on your phone.
+
+## The options we know of
+
+These are the ones people use most, with facts from their own pages on Nov 28, 2026. Check their pages for anything newer.
+
+- **[mcp-gsc](https://github.com/AminForou/mcp-gsc)** (open source, local). A Python server with search analytics, period comparison, URL inspection, sitemaps and ready-made SEO skills. Its README says the local version only works in the Claude Desktop app. The same author also sells a hosted version.
+- **[MCP Search Console](https://mcpsearchconsole.com)** (hosted). Search Console only, read-only, with SEO insights, index tracking and a chart in Claude. A free plan allows 15 data requests a day on one property; paid plans start at €4.99 a month before VAT.
+- **SimpleDash** (hosted, this site). Search Console and Google Analytics 4 together, read-only, for every site in your account. It's part of the SimpleDash subscription, with a <TrialDays />-day free trial.
+
+## What to check before you pick
+
+1. **Read-only.** The sign-in screen should ask Google for read-only access. Writing (for example, submitting sitemaps) should be a separate, optional permission.
+2. **Which assistants it works in.** Local servers don't work in Claude or ChatGPT on the web.
+3. **Search Console alone, or with Google Analytics.** Search Console stops at the click. To see whether people from Google sign up or buy, the server needs Google Analytics too.
+4. **Limits.** How many questions a day, and how many sites.
+5. **What it stores.** A good host keeps only short-lived copies of the totals, never single visits.
+
+<InSimpleDash title="Search Console and GA4 in one hosted server">
+  SimpleDash's server answers from both: your searches, clicks and positions, the quick wins,
+  whether your pages are in Google, and which pages bring visitors from Google who sign up. One
+  link, `https://simpledash.app/mcp`, for every site. [Connect an AI
+  assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [How to connect Google Search Console to Claude](/guides/connect-google-search-console-to-claude)
+- [How to connect Google Search Console to ChatGPT](/guides/connect-google-search-console-to-chatgpt)
+- [Google Analytics MCP server: local or hosted](/guides/google-analytics-mcp-server)
+
+## Sources
+
+- Model Context Protocol: [Introduction](https://modelcontextprotocol.io/docs/getting-started/intro)
+- Google Search Console API: [Search Analytics: query](https://developers.google.com/webmaster-tools/v1/searchanalytics/query)
+- mcp-gsc: [README on GitHub](https://github.com/AminForou/mcp-gsc) (read Nov 28, 2026)
+- MCP Search Console: [Pricing](https://mcpsearchconsole.com/pricing) (read Nov 28, 2026)

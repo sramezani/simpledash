@@ -3,7 +3,7 @@ title: "How to connect Google Analytics to ChatGPT"
 menuTitle: "GA4 in ChatGPT"
 seoTitle: "How to connect Google Analytics 4 to ChatGPT"
 description: "Add a Google Analytics connector to ChatGPT as a custom MCP server, sign in once, and ask about your visitors, sources and signups in a chat."
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 To ask ChatGPT about your Google Analytics 4, add a connector for it as a custom MCP server. On chatgpt.com, open **Plugins**, choose **+**, then **Add custom MCP server**, paste the server's address and choose OAuth. Then mention it in a chat with `@`.
@@ -13,17 +13,17 @@ To ask ChatGPT about your Google Analytics 4, add a connector for it as a custom
 <Steps>
 <Step>
 
-On chatgpt.com, open **Plugins**, choose **+**, then **Add custom MCP server**. Custom servers are added on the web; your workspace's settings may limit them.
+On chatgpt.com, open **Plugins**, choose **+**, then **Add custom MCP server**. OpenAI's help page (read Nov 29, 2026) says custom MCP servers are for **ChatGPT Business, Enterprise and Edu** on the web, and for **Pro** with read-only tools, which SimpleDash's all are. They don't work in the mobile apps, and the page doesn't list Free or Plus.
 
 </Step>
 <Step>
 
-Name it, and paste the connector's address as the **Server URL**. For SimpleDash it's `https://simpledash.app/mcp`.
+Name it, and paste the connector's address under **Connection**. For SimpleDash it's `https://simpledash.app/mcp`.
 
 </Step>
 <Step>
 
-Under authentication, choose **OAuth**. Confirm, then **Create as a plugin** and install it.
+Under authentication, choose **OAuth**. Tick **I understand and want to continue**, then **Create as a plugin** and install it.
 
 </Step>
 <Step>
@@ -52,4 +52,4 @@ Google's Analytics MCP server runs on your computer and needs a Google Cloud pro
 
 ## Sources
 
-- OpenAI: [Add a custom MCP server](https://developers.openai.com/api/docs/guides/developer-mode)
+- OpenAI Help Center: [Connecting custom MCP servers in ChatGPT](https://help.openai.com/articles/12584461) (read Nov 29, 2026)

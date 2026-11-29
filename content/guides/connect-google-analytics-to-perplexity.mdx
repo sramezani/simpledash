@@ -1,0 +1,77 @@
+---
+title: "How to connect Google Analytics and Search Console to Perplexity"
+menuTitle: "GA4 in Perplexity"
+seoTitle: "Connect Google Analytics to Perplexity"
+description: "Add Google Analytics 4 and Search Console to Perplexity as a custom remote connector with OAuth, then ask about your own site's numbers next to the web."
+updated: 2026-11-29
+---
+
+Perplexity lets you add your own connectors: a remote MCP server it signs in to with OAuth. Add one for your analytics and Perplexity can answer about your own site, not just the web. It takes about a minute.
+
+## Add the connector
+
+<Steps>
+<Step>
+
+In Perplexity, open **Plugins** in the sidebar, then choose **Add custom → Add MCP connector**, and pick **Remote**.
+
+</Step>
+<Step>
+
+Name it SimpleDash and paste `https://simpledash.app/mcp` as the **MCP server URL**.
+
+</Step>
+<Step>
+
+Open **Advanced**: choose **OAuth** for authentication and **Streamable HTTP** for the transport.
+
+</Step>
+<Step>
+
+Tick the box that you understand the risks of custom connectors, choose **Add**, then select the SimpleDash card to sign in with Google and choose **Allow**.
+
+</Step>
+</Steps>
+
+<ImageSlot
+  id="perplexity-add-mcp-connector"
+  alt="Perplexity's Add MCP connector form with SimpleDash, the simpledash.app/mcp address and OAuth chosen under Advanced"
+>
+  In Perplexity: Plugins → Add custom → Add MCP connector → Remote, with "SimpleDash", the URL
+  https://simpledash.app/mcp and Advanced open showing OAuth and Streamable HTTP. 1440 px wide,
+  light theme.
+</ImageSlot>
+
+The Mac app has the same under **Add custom → Connector → Add MCP connector**. If you use Perplexity through your company, an admin has to turn on **Allow members to add custom connectors** first.
+
+## What Perplexity is good at here
+
+Perplexity's strength is putting your numbers next to what's on the web:
+
+- "Which searches am I almost on page one for? For the top three, what do the pages ranking above me cover that mine doesn't?"
+- "My visitors from Google fell last week. Show the pages that lost the most, then check whether those topics are trending down in general."
+- "How much of my traffic comes from AI assistants like Perplexity and ChatGPT, and which pages do they land on?"
+
+The numbers come from your own Google Analytics and Search Console; anything about other sites comes from Perplexity's web search. It's worth asking it to say which is which.
+
+## Common problems
+
+- **The card says sign-in failed.** Select it again to retry. Make sure **OAuth** is chosen under **Advanced**.
+- **No Add custom option.** In a company account, ask an admin to allow custom connectors.
+- **Numbers stop a few days ago.** Search Console adds each day 2 to 3 days late; Google Analytics is close to live.
+
+<InSimpleDash title="Your analytics in Perplexity">
+  One link, read-only: visitors, sources, pages, events, signups and Google searches for every site
+  in your SimpleDash account. [Connect an AI assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [See ChatGPT and Perplexity traffic in GA4](/guides/ga4-ai-traffic)
+- [How to connect Google Analytics to ChatGPT](/guides/connect-google-analytics-to-chatgpt)
+- [Google Analytics MCP server: local or hosted](/guides/google-analytics-mcp-server)
+
+## Sources
+
+- Perplexity Help Center: [Adding custom remote connectors](https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors) (read Nov 28, 2026)
+- Perplexity Help Center: [Local and remote MCPs for Perplexity](https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity)

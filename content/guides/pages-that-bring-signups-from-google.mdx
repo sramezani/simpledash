@@ -1,0 +1,70 @@
+---
+title: "Which pages bring signups from Google search?"
+menuTitle: "Google search to signups"
+seoTitle: "Which pages bring signups from Google search?"
+description: "Search Console stops at the click and GA4 doesn't know the search. How to put them together per page, to see which pages rank and actually bring signups."
+updated: 2026-11-29
+---
+
+Search Console tells you which pages Google shows and how often people click. Google Analytics tells you who signs up. Neither tells you both, and GA4 never sees the search itself. The honest way to connect them is **by page**: for each landing page, Google's clicks and position next to the signups from visits that came from Google and started there.
+
+## Why not by search?
+
+Google doesn't pass the search to your site when someone clicks a result, so GA4 records the visit as "google / organic" with no search attached. Search Console has the searches but knows nothing after the click. Any tool that claims "this search brought 5 signups" is estimating. By page, every number is real.
+
+## Do it by hand
+
+<Steps>
+<Step>
+
+**Google's side.** In Search Console → **Performance → Search results**, open the **Pages** tab for the last 28 days and export it. You get clicks, impressions and position per page.
+
+</Step>
+<Step>
+
+**GA4's side.** In GA4 → **Reports → Engagement → Landing page**, add a filter for **Session source / medium** exactly `google / organic`. Add your signup event's count as a column (with **Key events** or the event count).
+
+</Step>
+<Step>
+
+**Put them together.** In a spreadsheet, match the two lists by the page's path (`/pricing`, `/blog/ga4-setup`). Search Console gives full addresses; GA4 gives paths, so trim the domain first.
+
+</Step>
+</Steps>
+
+Then sort by signups. You'll usually find three kinds of pages:
+
+| Page                               | What it means                                                                     |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| Ranks well, brings signups         | Your best Google pages: keep them fresh, link to them                             |
+| Ranks well, brings none            | Traffic without customers: add a clear next step, or accept it's research traffic |
+| Ranks badly, brings signups anyway | The biggest opportunity: better position here pays directly                       |
+
+## Why the numbers don't match
+
+Search Console's clicks and GA4's visitors from Google are never equal. GA4 misses people who block it or decline cookies, Search Console counts days in California time, and a click isn't always a visit. Compare pages with each other, not the two numbers with each other.
+
+## Ask an assistant instead
+
+With SimpleDash connected to Claude, ChatGPT or another assistant, the same join is one question:
+
+> Use SimpleDash's page_report for the last 3 months, sorted by signups. Which pages bring signups from Google search, which rank well but bring none, and which bring signups despite a weak position?
+
+It uses Search Console's days for both sides, counts only visits from Google search, and shows sales and revenue too when you've chosen a sale event.
+
+<InSimpleDash title="Google search and signups, per page">
+  The page report joins Search Console with GA4 for every page: position and clicks, visitors from
+  Google, signups, sales and revenue. Only possible with both, read-only. [Connect an AI
+  assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [How to track signups in GA4](/guides/track-signups-ga4)
+- [Google Analytics vs Search Console](/guides/google-analytics-vs-search-console)
+- [Which sources bring paying customers?](/guides/traffic-to-revenue)
+
+## Sources
+
+- Google Search Console Help: [Performance report](https://support.google.com/webmasters/answer/7576553)
+- Google Analytics Help: [Landing page report](https://support.google.com/analytics/answer/12931766)

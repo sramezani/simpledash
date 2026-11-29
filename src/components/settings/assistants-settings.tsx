@@ -60,12 +60,61 @@ export function AssistantLinkSettings({ url }: { url: string }) {
               <strong>Add custom MCP server</strong>.
             </>,
             <>
-              Name it SimpleDash, paste the link as the <strong>Server URL</strong> and choose{" "}
-              <strong>OAuth</strong>.
+              Name it SimpleDash, paste the link under <strong>Connection</strong>, choose{" "}
+              <strong>OAuth</strong> and tick the box.
             </>,
             <>
               Choose <strong>Create as a plugin</strong>, install it, sign in, then mention
               @SimpleDash in a chat.
+            </>,
+            <>ChatGPT allows custom servers on Business, Enterprise, Edu and Pro, on the web.</>,
+          ]}
+        />
+      ),
+    },
+    {
+      value: "gemini",
+      label: "Gemini",
+      content: (
+        <Steps
+          items={[
+            <>
+              On gemini.google.com, open <strong>Settings → Connected apps</strong>, then{" "}
+              <strong>Add a custom app</strong>.
+            </>,
+            <>
+              Paste the link, choose <strong>Next</strong>, sign in with Google and choose{" "}
+              <strong>Allow</strong>.
+            </>,
+            <>
+              Type <strong>@</strong> in a chat to pick SimpleDash. Custom apps are for personal
+              Google accounts in the US, 18 and over.
+            </>,
+            <>
+              In Gemini CLI:{" "}
+              <code className="font-mono">gemini mcp add --transport http simpledash {url}</code>,
+              then <code className="font-mono">/mcp auth simpledash</code>.
+            </>,
+          ]}
+        />
+      ),
+    },
+    {
+      value: "perplexity",
+      label: "Perplexity",
+      content: (
+        <Steps
+          items={[
+            <>
+              Open <strong>Plugins</strong>, choose <strong>Add custom → Add MCP connector</strong>,
+              then <strong>Remote</strong>.
+            </>,
+            <>
+              Name it SimpleDash, paste the link as the <strong>MCP server URL</strong>, and under{" "}
+              <strong>Advanced</strong> choose <strong>OAuth</strong>.
+            </>,
+            <>
+              Tick the box, choose <strong>Add</strong>, then select the SimpleDash card to sign in.
             </>,
           ]}
         />

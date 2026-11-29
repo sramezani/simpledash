@@ -1,0 +1,101 @@
+---
+title: "How to connect Google Search Console to Claude"
+menuTitle: "Search Console in Claude"
+seoTitle: "Connect Google Search Console to Claude: 2 ways"
+description: "Connect Google Search Console to Claude with one hosted link or a local MCP server, then ask about your searches, clicks, positions and indexing in plain words."
+updated: 2026-11-29
+---
+
+Claude reads Search Console through MCP, the standard way it talks to other tools. The quick way is a hosted connector: paste one link in **Customize → Connectors**, sign in with Google, and ask. The other way is an open-source server that runs on your own computer.
+
+## Before you start
+
+- A Search Console property for your site. If you don't have one yet, [add your site to Search Console](/guides/add-site-to-search-console) first.
+- A Claude account. Claude's free plan allows one custom connector; paid plans allow more.
+- With SimpleDash, Search Console is switched on per site: **Settings → your site → Google Search Console**. The assistant only sees the sites where it's on.
+
+## The quick way: one link
+
+<Steps>
+<Step>
+
+In Claude, open **Customize → Connectors**, choose **+ Add**, then **Add custom connector**.
+
+</Step>
+<Step>
+
+Name it SimpleDash and paste `https://simpledash.app/mcp` as the address. Choose **Continue**, then **Add**.
+
+</Step>
+<Step>
+
+Claude opens a SimpleDash window. Sign in with the Google account that owns your Search Console property, and choose **Allow**.
+
+</Step>
+</Steps>
+
+<ImageSlot
+  id="claude-add-custom-connector"
+  alt="Claude's Add custom connector dialog, with the name SimpleDash and the address simpledash.app/mcp filled in"
+>
+  In Claude on the web: Customize → Connectors → + Add → Add custom connector, with "SimpleDash" as
+  the name and https://simpledash.app/mcp as the URL, just before pressing Add. 1440 px wide, light
+  theme.
+</ImageSlot>
+
+Claude on your phone uses the connectors you added on the web or the desktop app. In **Claude Code**, it's one command: `claude mcp add --transport http simpledash https://simpledash.app/mcp`, then `/mcp` to sign in ([more on Claude Code](/guides/google-analytics-claude-code)).
+
+## The local way: a server on your computer
+
+If you'd rather nothing leaves your machine, an open-source server such as [mcp-gsc](https://github.com/AminForou/mcp-gsc) runs on your computer with your own Google Cloud credentials. Its README says the local version only works in the Claude Desktop app, not in Claude on the web or your phone. Its README has the setup steps.
+
+|          | Hosted link                                    | Local server                                  |
+| -------- | ---------------------------------------------- | --------------------------------------------- |
+| Setup    | Paste a link, sign in                          | Python, a Google Cloud project, a config file |
+| Works in | Claude on the web, desktop, phone, Claude Code | Claude Desktop, Claude Code                   |
+| Updates  | Nothing to do                                  | You update it yourself                        |
+
+## Check it worked
+
+Start a new chat and ask: "Use SimpleDash to list my sites, and say which ones have Search Console." Claude should list your sites and mark the ones with Search Console on. If a site shows without it, switch it on in SimpleDash's settings and ask again.
+
+## What to ask
+
+These questions work well, and each one uses Search Console's own numbers:
+
+| You ask                                                        | What Claude looks at                                                              |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| "Which searches am I almost on page one for?"                  | Searches at average position 4 to 20, most seen first                             |
+| "Which pages are seen a lot but rarely clicked?"               | Pages clicked less than your other pages at the same position                     |
+| "Do two of my pages compete for the same search?"              | Searches where two or more of your pages each get a real share of the impressions |
+| "Which pages have lost Google clicks month after month?"       | Pages whose clicks fell in each of four 28-day blocks                             |
+| "Are my 20 most visited pages in Google?"                      | Google's index, page by page                                                      |
+| "Clicks from Germany on mobile, this month against last month" | Any breakdown of Search Console you ask for                                       |
+| "Which pages bring signups from Google?"                       | Search Console next to Google Analytics, per page                                 |
+
+For a longer session, the [SEO audit with Claude](/guides/seo-audit-with-claude) walks through all of them in order.
+
+## Common problems
+
+- **"Search Console isn't connected for this site."** Switch it on in SimpleDash under **Settings → your site → Google Search Console**.
+- **The numbers stop two or three days ago.** That's Search Console itself: Google adds each day's searches 2 to 3 days late. Claude is told which days it's looking at.
+- **The searches add up to fewer clicks than the total.** Google leaves out very rare searches for privacy. The total is right; the list of searches is shorter.
+- **No room for another connector.** On Claude's free plan, remove a custom connector before adding a new one.
+
+<InSimpleDash title="Search Console and GA4 in Claude, with one link">
+  SimpleDash's connector reads Search Console and Google Analytics together, read-only: your
+  searches, clicks and positions, the quick wins, whether your pages are in Google, and which pages
+  bring visitors from Google who sign up. [Connect an AI assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [How to connect Google Analytics to Claude](/guides/connect-google-analytics-to-claude)
+- [Google Search Console MCP server: local or hosted](/guides/google-search-console-mcp-server)
+- [Prompts for Google Analytics and Search Console](/guides/google-analytics-prompts)
+
+## Sources
+
+- Claude Help Center: [Getting started with custom connectors](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)
+- mcp-gsc on GitHub: [README](https://github.com/AminForou/mcp-gsc) (read Nov 28, 2026)
+- Google Search Console Help: [Performance report](https://support.google.com/webmasters/answer/7576553) and [why the tables leave out rare searches](https://support.google.com/webmasters/answer/17010575)

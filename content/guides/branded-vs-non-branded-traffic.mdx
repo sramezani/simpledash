@@ -3,7 +3,7 @@ title: "Branded vs non-branded traffic: who's finding you on Google?"
 menuTitle: "Your name vs new people"
 seoTitle: Branded vs non-branded search traffic, explained
 description: Separate Google clicks from people searching your name from clicks from new people, with a regex filter in Search Console, and why the two don't add up.
-updated: 2026-10-16
+updated: 2026-11-29
 ---
 
 Branded searches contain your site's name ("simpledash login"); non-branded ones don't ("simple ga4 dashboard"). Branded clicks show people who already know you; non-branded clicks show new people finding you, which is what SEO is meant to grow. In Search Console, split them with a **query filter** that uses a regex of your name.
@@ -51,6 +51,12 @@ Google leaves out searches made by very few people ("anonymized queries") from a
 - **Branded growing**: more people know your name, often after a launch or press.
 - **Branded falling** while non-branded holds: fewer people looking for you directly.
 
+## Ask your AI assistant
+
+With Search Console connected to an assistant, you can split it without regex:
+
+> Use SimpleDash's explore_search with the breakdown search for the last 3 months, once with a filter search contains my name and once with search does not contain it. Compare clicks and impressions for the two.
+
 <InSimpleDash>
   SimpleDash's **Your name vs others** view does the split over time, with your name worked out from
   your domain. Add other spellings in your site's settings. It also says plainly that the two don't
@@ -60,6 +66,7 @@ Google leaves out searches made by very few people ("anonymized queries") from a
 ## Related
 
 - [Use Search Console to grow Google traffic](/guides/google-search-console)
+- [Prompts for Google Analytics and Search Console](/guides/google-analytics-prompts)
 
 ## Sources
 

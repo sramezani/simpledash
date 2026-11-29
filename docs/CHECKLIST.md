@@ -443,6 +443,9 @@ What's done and what's next, in plain words.
 - [x] Checked on a local database: registration, sign-in, consent, token, tools, usage count, Disconnect and the ended trial (28 Nov)
 - [x] More powerful tools: `explore_analytics` and `explore_search` (any GA4 or Search Console report from a plain-named menu, `list_fields`), `site: "all"`, `search_opportunities`, `pages_in_google`, `list_sitemaps`, `page_report` (Google search to signups per page), `list_notes`, five more prompts, limits of 300 calls and 120 fresh Google questions an hour; unit tested (28 Nov)
 - [ ] Try the new tools against a real GA4 property and Search Console after the deploy
+- [x] Guides for every assistant that can connect: Search Console in Claude and ChatGPT, GA4 in Gemini, Perplexity and Cursor, Claude Code and Codex, the Search Console MCP server, an SEO audit with Claude, 35 prompts; Search Console guides on keyword cannibalization, pages not indexed and Google search to signups; an "Ask your AI assistant" part in five SEO guides; Grok and Muse noted as not able yet (29 Nov)
+- [x] Images: the Settings → AI assistants screenshot and a how-it-works drawing; Settings shows steps for 7 apps (29 Nov)
+- [ ] Siamak: after the deploy, connect for real in each app (Claude, ChatGPT, Gemini, Perplexity, Cursor, Claude Code, Codex) and take the screenshots listed in `docs/CONTENT-IMAGES.md` (claude-add-custom-connector, chatgpt-add-mcp-server, gemini-add-custom-app, perplexity-add-mcp-connector, cursor-mcp-connected, search-console-query-pages, search-console-page-indexing). The steps come from each app's own help pages, not a real run
 
 ### Checks
 

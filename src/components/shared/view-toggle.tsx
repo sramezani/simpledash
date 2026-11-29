@@ -12,14 +12,17 @@ type View = {
 
 /**
  * Which view shows for each checked tab: the first unless another is checked.
- * Static classes, so Tailwind sees them (up to 5 views).
+ * Static classes, so Tailwind sees them (up to 8 views).
  */
 const SHOWN = [
-  "flex group-has-[[data-option-index='1']:checked]/views:hidden group-has-[[data-option-index='2']:checked]/views:hidden group-has-[[data-option-index='3']:checked]/views:hidden group-has-[[data-option-index='4']:checked]/views:hidden",
+  "flex group-has-[[data-option-index='1']:checked]/views:hidden group-has-[[data-option-index='2']:checked]/views:hidden group-has-[[data-option-index='3']:checked]/views:hidden group-has-[[data-option-index='4']:checked]/views:hidden group-has-[[data-option-index='5']:checked]/views:hidden group-has-[[data-option-index='6']:checked]/views:hidden group-has-[[data-option-index='7']:checked]/views:hidden",
   "hidden group-has-[[data-option-index='1']:checked]/views:flex",
   "hidden group-has-[[data-option-index='2']:checked]/views:flex",
   "hidden group-has-[[data-option-index='3']:checked]/views:flex",
   "hidden group-has-[[data-option-index='4']:checked]/views:flex",
+  "hidden group-has-[[data-option-index='5']:checked]/views:flex",
+  "hidden group-has-[[data-option-index='6']:checked]/views:flex",
+  "hidden group-has-[[data-option-index='7']:checked]/views:flex",
 ];
 
 /**

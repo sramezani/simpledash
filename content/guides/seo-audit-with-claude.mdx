@@ -1,0 +1,83 @@
+---
+title: "How to do an SEO audit with Claude, from your own Search Console data"
+menuTitle: "SEO audit with Claude"
+seoTitle: "SEO audit with Claude, from your Search Console data"
+description: "A step-by-step SEO audit in Claude with your real Search Console and GA4 numbers: index problems, quick wins, competing pages, falling pages and signups."
+updated: 2026-11-29
+---
+
+Claude can do a useful SEO audit if it can see your real numbers. Without them, it can only give general advice. Connect Search Console (and ideally Google Analytics), then work through five questions in order, from "is Google seeing my pages?" to "which pages bring customers?". Each step below has a prompt you can paste.
+
+## Before you start
+
+Connect your data to Claude first: [Search Console in Claude](/guides/connect-google-search-console-to-claude) takes a minute with a hosted link. The prompts below name SimpleDash's tools so Claude picks the right one; with another server, drop the tool names.
+
+Give the audit a fixed period. The last 3 months is a good start: long enough to see patterns, recent enough to act on.
+
+## 1. Is Google seeing my pages?
+
+Nothing else matters if the pages aren't in Google.
+
+> Use SimpleDash. Check my sitemaps with list_sitemaps, then check my 20 most visited pages with pages_in_google. List every page that isn't in Google with Google's own reason, and any sitemap with errors or not read in the last month.
+
+Typical findings: pages "Crawled - currently not indexed", a sitemap Google stopped reading, or a page where Google chose a different canonical than yours. [Why pages aren't indexed](/guides/pages-not-indexed) explains each reason.
+
+## 2. Where am I close?
+
+Searches at positions 4 to 20 with plenty of impressions are the cheapest wins: Google already thinks the page is relevant.
+
+> Use search_opportunities with section close_to_page_one for the last 3 months. Group the searches by page. For each page, say which searches it ranks for and what the page would need to answer them better. Base it only on the searches, not on guesses about the page.
+
+## 3. Which pages are seen but not clicked?
+
+A page clicked much less than your other pages at the same position usually has a title or description that doesn't match the search.
+
+> Use search_opportunities with section low_click_rate. For each page, show its click rate next to my site's usual rate at that position, then write a new title (under 60 characters) and description (under 155) from the searches that show it.
+
+## 4. Are my pages competing with each other?
+
+When two of your pages split the impressions for one search, Google keeps switching between them and neither ranks well.
+
+> Use search_opportunities with section competing_pages. For each search, show both pages with their impressions, clicks and position. Suggest whether to merge them, link one to the other, or make them clearly about different things.
+
+More on this in [keyword cannibalization](/guides/keyword-cannibalization).
+
+## 5. What's falling, and what's bringing customers?
+
+Two last checks: pages losing clicks month after month, and whether your Google traffic turns into signups.
+
+> Use search_opportunities with section losing_pages, then page_report for the last 3 months sorted by signups. Which pages bring signups from Google, which rank well but bring none, and which are losing clicks?
+
+The second part needs Google Analytics with a signup event chosen. It's where SEO meets the business: a page at position 9 that brings signups is worth more than a page at position 2 that brings none.
+
+## Turn it into a plan
+
+End the session by asking Claude to rank everything:
+
+> From everything above, list the 5 changes most worth making this month, each with the page, the numbers behind it, and what to change. Don't include anything the numbers don't support.
+
+Run the same audit in a month on the same period length, and ask Claude to compare.
+
+## Good to know
+
+- Search Console is 2 to 3 days behind, so "the last 3 months" ends a few days ago.
+- Position is Google's average over the period; a page at 8.4 is sometimes on page one and sometimes not.
+- Claude can draft titles and content, but test changes one page at a time so you can see what worked.
+
+<InSimpleDash title="The audit's tools, in one link">
+  SimpleDash's connector has every tool used here, read-only, for every site: search opportunities,
+  pages in Google, sitemaps, and the page report joining Google search with signups. In Claude, the
+  ready prompt **Find my SEO quick wins** runs most of it. [Connect an AI
+  assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [Searches close to page 1](/guides/keywords-close-to-page-1)
+- [Pages seen on Google but not clicked](/guides/low-click-rate-pages)
+- [Prompts for Google Analytics and Search Console](/guides/google-analytics-prompts)
+
+## Sources
+
+- Google Search Central: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
+- Google Search Console Help: [Performance report](https://support.google.com/webmasters/answer/7576553)

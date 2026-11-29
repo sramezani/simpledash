@@ -11,7 +11,15 @@ A page shows its screenshot as soon as the file exists; until then the slot rend
 
 Screens of SimpleDash itself (the ones whose instructions start with "From /ui-kit") are retaken in one go from the dev previews: start `npm run dev`, then run `npm run content:screenshots` (or `npm run content:screenshots -- <id>` for one). Do it whenever one of those screens changes.
 
-**12 of 31 added.**
+**14 of 40 added.**
+
+## Ask Claude, ChatGPT or Gemini about your numbers
+
+Page: `/docs/ai-assistants`
+
+- [x] `ai-assistants-settings` → `public/content/ai-assistants-settings.webp`
+  - **Shows:** SimpleDash's Settings → AI assistants page with the link to copy and the steps for each assistant
+  - **Capture:** Taken by npm run content:screenshots from /ui-kit/settings?state=pro&page=assistants.
 
 ## The SimpleDash dashboard, card by card
 
@@ -200,6 +208,46 @@ Page: `/guides/add-site-to-search-console`
   - **Shows:** Search Console's 'Select property type' dialog with Domain and URL prefix options
   - **Capture:** In Google Search Console, choose Add property and capture the "Select property type" dialog with the Domain and URL prefix options. Use an example domain.
 
+## How to use Google Analytics and Search Console in Cursor
+
+Page: `/guides/connect-google-analytics-to-cursor`
+
+- [ ] `cursor-mcp-connected` → `public/content/cursor-mcp-connected.webp`
+  - **Shows:** Cursor's MCP list showing the SimpleDash server connected, with its tools listed
+  - **Capture:** In Cursor: Customize, showing the simpledash server switched on and connected, with its tools listed. 1440 px wide, light theme.
+
+## How to connect Google Analytics and Search Console to Gemini
+
+Page: `/guides/connect-google-analytics-to-gemini`
+
+- [ ] `gemini-add-custom-app` → `public/content/gemini-add-custom-app.webp`
+  - **Shows:** Gemini's Connected apps settings with the Add a custom app form and the simpledash.app/mcp address
+  - **Capture:** On gemini.google.com: Settings → Connected apps → Add a custom app, with https://simpledash.app/mcp pasted, before pressing Next. 1440 px wide, light theme.
+
+## How to connect Google Analytics and Search Console to Perplexity
+
+Page: `/guides/connect-google-analytics-to-perplexity`
+
+- [ ] `perplexity-add-mcp-connector` → `public/content/perplexity-add-mcp-connector.webp`
+  - **Shows:** Perplexity's Add MCP connector form with SimpleDash, the simpledash.app/mcp address and OAuth chosen under Advanced
+  - **Capture:** In Perplexity: Plugins → Add custom → Add MCP connector → Remote, with "SimpleDash", the URL https://simpledash.app/mcp and Advanced open showing OAuth and Streamable HTTP. 1440 px wide, light theme.
+
+## How to connect Google Search Console to ChatGPT
+
+Page: `/guides/connect-google-search-console-to-chatgpt`
+
+- [ ] `chatgpt-add-mcp-server` → `public/content/chatgpt-add-mcp-server.webp`
+  - **Shows:** ChatGPT's Add custom MCP server form, with SimpleDash as the name, simpledash.app/mcp as the server URL and OAuth selected
+  - **Capture:** On chatgpt.com: Plugins → + → Add custom MCP server, with "SimpleDash", the URL https://simpledash.app/mcp and OAuth chosen, just before Create as a plugin. 1440 px wide, light theme.
+
+## How to connect Google Search Console to Claude
+
+Page: `/guides/connect-google-search-console-to-claude`
+
+- [ ] `claude-add-custom-connector` → `public/content/claude-add-custom-connector.webp`
+  - **Shows:** Claude's Add custom connector dialog, with the name SimpleDash and the address simpledash.app/mcp filled in
+  - **Capture:** In Claude on the web: Customize → Connectors → + Add → Add custom connector, with "SimpleDash" as the name and https://simpledash.app/mcp as the URL, just before pressing Add. 1440 px wide, light theme.
+
 ## How to exclude your own visits from Google Analytics 4
 
 Page: `/guides/exclude-internal-traffic-ga4`
@@ -232,6 +280,22 @@ Page: `/guides/ga4-unwanted-referrals-stripe`
   - **Shows:** GA4's 'List unwanted referrals' settings with a 'Referral domain contains checkout.stripe.com' condition
   - **Capture:** In GA4: Admin → Data streams → web stream → Configure tag settings → List unwanted referrals. Add "Referral domain contains" checkout.stripe.com (and paypal.com) and capture the screen before saving.
 
+## Google Search Console MCP server: local or hosted?
+
+Page: `/guides/google-search-console-mcp-server`
+
+- [x] `ai-assistant-flow` → `public/content/ai-assistant-flow.webp`
+  - **Shows:** How a hosted MCP server works: you ask your assistant, SimpleDash answers in plain words with read-only access, reading Google Analytics 4 and Search Console
+  - **Capture:** A diagram: your assistant → SimpleDash (one link, read-only, totals only, cached) → Google Analytics 4 and Search Console. Made from an HTML drawing with headless Chrome.
+
+## Keyword cannibalization: what it is and how to find it in Search Console
+
+Page: `/guides/keyword-cannibalization`
+
+- [ ] `search-console-query-pages` → `public/content/search-console-query-pages.webp`
+  - **Shows:** Search Console's Performance report filtered to one search, with the Pages tab showing two pages sharing its impressions
+  - **Capture:** In Search Console: Performance → Search results, last 3 months, filtered to one query (the +New → Query filter), with the Pages tab open showing two pages and their impressions, clicks and position. 1440 px wide.
+
 ## How to find searches you're almost on page 1 for
 
 Page: `/guides/keywords-close-to-page-1`
@@ -239,6 +303,14 @@ Page: `/guides/keywords-close-to-page-1`
 - [ ] `search-console-position-filter` → `public/content/search-console-position-filter.webp`
   - **Shows:** Search Console's queries table filtered to average position between 7.5 and 15.5, sorted by impressions
   - **Capture:** In Search Console's Performance report, add the two position filters on the Queries table and sort by impressions. Capture the table (blur queries if they're private).
+
+## Why are my pages not indexed by Google?
+
+Page: `/guides/pages-not-indexed`
+
+- [ ] `search-console-page-indexing` → `public/content/search-console-page-indexing.webp`
+  - **Shows:** Search Console's Page indexing report with the Why pages aren't indexed table listing reasons and page counts
+  - **Capture:** In Search Console: Indexing → Pages, showing the chart and the "Why pages aren't indexed" table with a few reasons (such as Crawled - currently not indexed, Page with redirect, Not found (404)). 1440 px wide.
 
 ## How to share your Google Analytics stats publicly
 

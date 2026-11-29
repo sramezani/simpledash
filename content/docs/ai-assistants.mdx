@@ -1,21 +1,38 @@
 ---
-title: "Ask Claude or ChatGPT about your numbers"
+title: "Ask Claude, ChatGPT or Gemini about your numbers"
 menuTitle: "AI assistants"
-description: "Paste one link into Claude, ChatGPT, Claude Code, Codex or Cursor and ask about your Google Analytics and Search Console. Read-only, for every site."
-updated: 2026-11-28
+description: "Paste one link into Claude, ChatGPT, Gemini, Perplexity, Cursor or Claude Code and ask about your Google Analytics and Search Console. Read-only."
+updated: 2026-11-29
 ---
 
-SimpleDash works as a connector for AI assistants (an MCP server). Paste **simpledash.app/mcp** into Claude, ChatGPT, Claude Code, Codex or Cursor, sign in once, and ask about your sites in the chat you already use: "How did my sites do last week?", "Which pages rank on Google but bring no signups?", "Which searches am I almost on page one for?". The assistant can read your Google Analytics and Search Console through SimpleDash, build its own reports from them, and it can't change anything.
+SimpleDash works as a connector for AI assistants (an MCP server). Paste **simpledash.app/mcp** into Claude, ChatGPT, Gemini, Perplexity, Cursor, Claude Code or Codex, sign in once, and ask about your sites in the chat you already use: "How did my sites do last week?", "Which pages rank on Google but bring no signups?", "Which searches am I almost on page one for?". The assistant can read your Google Analytics and Search Console through SimpleDash, build its own reports from them, and it can't change anything.
 
 ## Connect your assistant
 
 Your link is in Settings → **AI assistants**, with the steps for each app.
 
 - **Claude**: **Customize → Connectors**, then **+ Add** → **Add custom connector**. Name it SimpleDash, paste the link, then **Continue** and **Add**. Claude's free plan allows one custom connector.
-- **ChatGPT** (on the web): open **Plugins**, choose **+** → **Add custom MCP server**, paste the link as the **Server URL**, choose **OAuth**, then **Create as a plugin**.
+- **ChatGPT** (on the web; Business, Enterprise, Edu, or Pro): open **Plugins**, choose **+** → **Add custom MCP server**, paste the link under **Connection**, choose **OAuth**, tick the box, then **Create as a plugin**.
 - **Claude Code**: `claude mcp add --transport http simpledash https://simpledash.app/mcp`, then `/mcp` to sign in.
 - **Codex**: `codex mcp add simpledash --url https://simpledash.app/mcp`, then `codex mcp login simpledash`.
-- **Cursor**: add `"simpledash": { "url": "https://simpledash.app/mcp" }` under `mcpServers` in `~/.cursor/mcp.json`.
+- **Cursor**: add `"simpledash": { "url": "https://simpledash.app/mcp" }` under `mcpServers` in `~/.cursor/mcp.json` ([guide](/guides/connect-google-analytics-to-cursor)).
+- **Gemini** (on the web; personal accounts in the US, 18 and over): **Settings → Connected apps → Add a custom app**, paste the link, then **Next** ([guide](/guides/connect-google-analytics-to-gemini)).
+- **Gemini CLI**: `gemini mcp add --transport http simpledash https://simpledash.app/mcp`, then `/mcp auth simpledash`.
+- **Perplexity**: **Plugins → Add custom → Add MCP connector → Remote**, paste the link, choose **OAuth** under **Advanced** ([guide](/guides/connect-google-analytics-to-perplexity)).
+
+<ImageSlot
+  id="ai-assistants-settings"
+  alt="SimpleDash's Settings → AI assistants page with the link to copy and the steps for each assistant"
+>
+  Taken by npm run content:screenshots from /ui-kit/settings?state=pro&page=assistants.
+</ImageSlot>
+
+### Assistants that can't connect yet
+
+- **Grok**: xAI's documents only describe remote MCP servers for developers using its API, with a fixed key instead of a sign-in. There's no way to add one in the Grok app that we could find (checked Nov 29, 2026).
+- **Meta's Muse**: its connectors are Meta's own partners (such as Gmail and Spotify); it doesn't let you add your own server.
+
+We'll add them here when they can.
 
 The first time, SimpleDash asks you to sign in with Google (the same account as your dashboard) and then shows one question: may this assistant read your SimpleDash numbers? Choose **Allow**.
 

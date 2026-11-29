@@ -1,0 +1,95 @@
+---
+title: "How to connect Google Analytics and Search Console to Gemini"
+menuTitle: "GA4 in Gemini"
+seoTitle: "Connect Google Analytics to Gemini (app and CLI)"
+description: "Add Google Analytics 4 and Search Console to Gemini as a custom app, or to Gemini CLI with one command, then ask about visitors, searches and signups."
+updated: 2026-11-29
+---
+
+Gemini doesn't read your Google Analytics on its own, even though both are Google's. You connect them through an MCP server: in the Gemini app as a **custom app**, or in Gemini CLI with one command. Both ask you to sign in with Google once.
+
+## In the Gemini app
+
+Custom apps are new, and Google limits who can add them. You need:
+
+- a personal Google account (not a work or school one)
+- to be 18 or over and in the US
+- Gemini in English, with your Gemini activity (history) on
+
+Then:
+
+<Steps>
+<Step>
+
+On gemini.google.com, open **Settings → Connected apps**.
+
+</Step>
+<Step>
+
+Under **Custom apps**, choose **Add a custom app** and paste `https://simpledash.app/mcp`.
+
+</Step>
+<Step>
+
+Choose **Next** and follow the steps: sign in with the Google account that has your Analytics, and choose **Allow** when SimpleDash asks.
+
+</Step>
+<Step>
+
+In a chat, type **@** and pick SimpleDash, then ask your question.
+
+</Step>
+</Steps>
+
+<ImageSlot
+  id="gemini-add-custom-app"
+  alt="Gemini's Connected apps settings with the Add a custom app form and the simpledash.app/mcp address"
+>
+  On gemini.google.com: Settings → Connected apps → Add a custom app, with
+  https://simpledash.app/mcp pasted, before pressing Next. 1440 px wide, light theme.
+</ImageSlot>
+
+You can only add a custom app on the web. Once it's added, it works in the Gemini app on your phone too.
+
+## In Gemini CLI
+
+Gemini CLI supports remote MCP servers with Google sign-in. In a terminal:
+
+```bash
+gemini mcp add --transport http simpledash https://simpledash.app/mcp
+```
+
+Start Gemini CLI and run `/mcp auth simpledash`. Your browser opens to sign in; afterwards the CLI keeps the sign-in for you. Add `--scope user` to the first command to have SimpleDash in every project, not just the folder you're in.
+
+Google's page notes that for free and Google One users, Gemini CLI was replaced by Antigravity CLI on June 18, 2026. If that's you, follow Antigravity's own steps for remote MCP servers.
+
+## What to ask Gemini
+
+- "@SimpleDash How many visitors did my site have this week, and which sources sent them?"
+- "@SimpleDash Which Google searches am I almost on page one for?"
+- "@SimpleDash Did my signups go up after the 12th? Show the days."
+- "@SimpleDash Make a table of visitors by country and device for last month."
+
+## Common problems
+
+- **No Custom apps section.** Check the requirements above: it's US-only, personal accounts only, for now.
+- **Gemini doesn't use SimpleDash.** Pick it with **@** first, so Gemini knows which app to ask.
+- **The CLI says it needs sign-in.** Run `/mcp auth simpledash` again; tokens expire after a while.
+- **It runs on a server with no browser.** Gemini CLI's sign-in opens a browser, so do it on your own computer.
+
+<InSimpleDash title="GA4 and Search Console in Gemini, read-only">
+  One link gives Gemini your visitors, sources, events, signups and Google searches for every site,
+  in plain words. It can't change anything in your Google account. [Connect an AI
+  assistant](/docs/ai-assistants).
+</InSimpleDash>
+
+## Related
+
+- [How to connect Google Analytics to Claude](/guides/connect-google-analytics-to-claude)
+- [How to connect Google Analytics to ChatGPT](/guides/connect-google-analytics-to-chatgpt)
+- [Google Analytics MCP server: local or hosted](/guides/google-analytics-mcp-server)
+
+## Sources
+
+- Gemini Apps Help: [Connect custom apps to Gemini](https://support.google.com/gemini/answer/17209137) (read Nov 28, 2026)
+- Gemini CLI docs: [MCP servers with Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) (last updated Oct 6, 2026)
