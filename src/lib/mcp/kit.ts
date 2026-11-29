@@ -41,6 +41,20 @@ export const fail = (message: string): ToolResult => ({
 export const ENDED =
   "This SimpleDash account's free trial has ended, so its numbers are paused. Subscribe at https://simpledash.app/settings/billing to see them again; nothing was deleted.";
 
+// ── Tool settings ───────────────────────────────────────────────────────
+
+/**
+ * A read-only tool's title and annotations (docs/mcp.md, "Tools"). The title goes in both
+ * places: assistants show the top-level one, and directories (Claude's among them) read
+ * `annotations.title`. `openWorld` marks the tools that ask Google about live pages.
+ */
+export function readOnlyTool(title: string, { openWorld = false }: { openWorld?: boolean } = {}) {
+  return {
+    title,
+    annotations: { title, readOnlyHint: true, destructiveHint: false, openWorldHint: openWorld },
+  };
+}
+
 // ── Inputs ──────────────────────────────────────────────────────────────
 
 export const site = z
@@ -48,7 +62,7 @@ export const site = z
   .max(200)
   .optional()
   .describe(
-    "Which site: its id or address from list_sites. Leave it out for the site the dashboard opens with.",
+    "Which site: its id or address in this SimpleDash account. Leave it out for the site the dashboard opens with.",
   );
 /** The same, where "all" asks every site at once. */
 export const siteOrAll = z
@@ -56,7 +70,7 @@ export const siteOrAll = z
   .max(200)
   .optional()
   .describe(
-    'Which site: its id or address from list_sites, or "all" for every site at once. Leave it out for the site the dashboard opens with.',
+    'Which site: its id or address in this SimpleDash account, or "all" for every site at once. Leave it out for the site the dashboard opens with.',
   );
 export const range = z
   .enum(RANGE_NAMES)

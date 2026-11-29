@@ -31,6 +31,7 @@ import {
   ok,
   period,
   periodInput,
+  readOnlyTool,
   prepare,
   prepareEach,
   problemNote,
@@ -109,16 +110,13 @@ async function overviewFor(
 // ── The tools ───────────────────────────────────────────────────────────
 
 export function registerTools(server: McpServer, user: McpUser, ended: boolean) {
-  const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
-
   server.registerTool(
     "list_sites",
     {
-      title: "List sites",
+      ...readOnlyTool("List sites"),
       description:
-        "The Google Analytics sites in this SimpleDash account, with their id, address, time zone, and what counts as their signup and sale. Call this first when the person has several sites.",
+        "The Google Analytics sites in this SimpleDash account, with their id, address, time zone, and what counts as their signup and sale.",
       inputSchema: z.object({}),
-      annotations: readOnly,
     },
     async () => {
       if (ended) return fail(ENDED);
@@ -155,11 +153,10 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
   server.registerTool(
     "get_overview",
     {
-      title: "Overview",
+      ...readOnlyTool("Overview"),
       description:
-        'A site\'s main numbers for a period, each against the period before: visitors (GA4 active users), page views, average time per visitor, signups and sales (when chosen), visitors over time, and how many people are on the site right now. Start here for "how is my site doing?". With site "all", every site at once.',
+        'A site\'s main numbers for a period, each against the period before: visitors (GA4 active users), page views, average time per visitor, signups and sales (when chosen), visitors over time, and how many people are on the site right now. With site "all", every site at once.',
       inputSchema: z.object({ ...periodInput, site: siteOrAll }),
-      annotations: readOnly,
     },
     async (input) => {
       if (input.site?.trim().toLowerCase() === "all") {
@@ -184,7 +181,7 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
   server.registerTool(
     "get_sources",
     {
-      title: "Sources",
+      ...readOnlyTool("Sources"),
       description:
         "Where visitors came from, against the period before: by source (google, chatgpt.com, Direct…), by channel (GA4's default channel group), or AI assistants only.",
       inputSchema: z.object({
@@ -195,7 +192,6 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
           .describe("source (default), channel or ai."),
         limit,
       }),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, input);
@@ -241,7 +237,7 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
   server.registerTool(
     "get_pages",
     {
-      title: "Pages",
+      ...readOnlyTool("Pages"),
       description:
         "The most viewed pages (views and visitors), or the landing pages where visits started (visitors).",
       inputSchema: z.object({
@@ -249,7 +245,6 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
         by: z.enum(["viewed", "landing"]).optional().describe("viewed (default) or landing."),
         limit,
       }),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, input);
@@ -275,7 +270,7 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
   server.registerTool(
     "get_audience",
     {
-      title: "Audience",
+      ...readOnlyTool("Audience"),
       description: "Visitors by country, city, device type, browser or operating system.",
       inputSchema: z.object({
         ...periodInput,
@@ -285,7 +280,6 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
           .describe("country (default), city, device, browser or system."),
         limit,
       }),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, input);
@@ -322,7 +316,7 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
   server.registerTool(
     "get_actions",
     {
-      title: "Actions (events)",
+      ...readOnlyTool("Actions (events)"),
       description:
         "Every event Google Analytics recorded, in plain words: how many times, by how many people (and their share of visitors), the change against the period before, key events, and which events count as the signup and sale. With `event`, one event's detail: per day, the pages where it happened, where those visits came from and its own breakdown (e.g. the sites outbound clicks went to).",
       inputSchema: z.object({
@@ -333,7 +327,6 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
           .optional()
           .describe("A GA4 event name for its detail, e.g. form_submit."),
       }),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, input);
@@ -415,11 +408,10 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
   server.registerTool(
     "what_changed",
     {
-      title: "What changed",
+      ...readOnlyTool("What changed"),
       description:
         "Which sources moved visitors, signups and sales against the period before, and the landing pages behind each move, plus the Google searches whose clicks moved (when Search Console is connected). Counts only: it never says why.",
       inputSchema: z.object(periodInput),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, input);
@@ -487,11 +479,10 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
   server.registerTool(
     "what_brings_customers",
     {
-      title: "What brings customers",
+      ...readOnlyTool("What brings customers"),
       description:
         "For signups and sales: where the people first found the site (GA4's first user source) next to the visit it happened on (session source), and the paths between the two. Needs a signup event or a sale to be chosen.",
       inputSchema: z.object(periodInput),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, input);
@@ -558,11 +549,10 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
   server.registerTool(
     "get_google_search",
     {
-      title: "Google search",
+      ...readOnlyTool("Google search"),
       description:
         "From Search Console: clicks, times seen (impressions), click rate and average position against the period before, the top searches, searches close to page 1, and pages seen often but clicked less than the site's other pages at the same position. Search Console is usually 2 to 3 days behind.",
       inputSchema: z.object({ ...periodInput, limit }),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, input);
@@ -619,7 +609,7 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
   server.registerTool(
     "check_page_in_google",
     {
-      title: "Is this page in Google?",
+      ...readOnlyTool("Is this page in Google?", { openWorld: true }),
       description:
         "Whether Google has one page of the site in its index, from Search Console's URL Inspection: Google's verdict and status in its own words, the last crawl and the page Google picked as canonical. It reports the version Google has, not a live test.",
       inputSchema: z.object({
@@ -630,7 +620,6 @@ export function registerTools(server: McpServer, user: McpUser, ended: boolean) 
           .max(2000)
           .describe("The page: a full address, or a path like /pricing."),
       }),
-      annotations: { ...readOnly, openWorldHint: true },
     },
     async (input) => {
       const ready = await prepare(user, ended, { site: input.site });

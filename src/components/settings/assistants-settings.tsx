@@ -56,7 +56,7 @@ export function AssistantLinkSettings({ url }: { url: string }) {
         <Steps
           items={[
             <>
-              On chatgpt.com, open <strong>Plugins</strong>, choose <strong>+</strong>, then{" "}
+              On chatgpt.com, open <strong>Plugins</strong>, choose <strong>Add</strong>, then{" "}
               <strong>Add custom MCP server</strong>.
             </>,
             <>
@@ -79,16 +79,16 @@ export function AssistantLinkSettings({ url }: { url: string }) {
         <Steps
           items={[
             <>
-              On gemini.google.com, open <strong>Settings → Connected apps</strong>, then{" "}
-              <strong>Add a custom app</strong>.
+              On gemini.google.com, open <strong>Customise</strong>, then{" "}
+              <strong>Connectors → + Custom</strong>.
             </>,
             <>
-              Paste the link, choose <strong>Next</strong>, sign in with Google and choose{" "}
-              <strong>Allow</strong>.
+              Paste the link as the <strong>MCP server URL</strong>, choose <strong>Next</strong>,
+              sign in with Google and choose <strong>Allow</strong>.
             </>,
             <>
-              Type <strong>@</strong> in a chat to pick SimpleDash. Custom apps are for personal
-              Google accounts in the US, 18 and over.
+              Type <strong>@</strong> in a chat to pick SimpleDash. Google limits custom connectors
+              to personal accounts, 18 and over (its help page also says the US).
             </>,
             <>
               In Gemini CLI:{" "}

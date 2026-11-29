@@ -30,6 +30,7 @@ import {
   ok,
   period,
   periodInput,
+  readOnlyTool,
   prepare,
   site,
   siteInfo,
@@ -56,7 +57,6 @@ import { joinPageReport, pageReportRequests, type PageReportPart } from "./page-
  * many pages, sitemaps, Search Console joined with GA4 per page, and the site's chart notes.
  */
 
-const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 const SEARCH_MAX_AGE = freshFor(false) / 2;
 
 /** The Search Console days for a period, or why they can't be had. */
@@ -79,7 +79,7 @@ export function registerSeoTools(server: McpServer, user: McpUser, ended: boolea
   server.registerTool(
     "search_opportunities",
     {
-      title: "Google search opportunities",
+      ...readOnlyTool("Google search opportunities"),
       description: `The SEO quick wins from Search Console, compared with the site's own numbers: close_to_page_one (searches at average position 4 to 20, most seen first), low_click_rate (pages clicked less than half as often as the site's other pages at about the same position), competing_pages (searches where two or more of the site's pages each get 10%+ of the impressions), movers (searches and pages whose clicks moved most against the period before) and losing_pages (pages whose clicks fell in each of four ${BLOCK_DAYS}-day blocks in a row). Counts only: never an estimate of clicks to gain. Default period: the last 30 days.`,
       inputSchema: z.object({
         ...periodInput,
@@ -95,7 +95,6 @@ export function registerSeoTools(server: McpServer, user: McpUser, ended: boolea
           .optional()
           .describe("Rows per section (default 10, or 50 for one section)."),
       }),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, {
@@ -187,7 +186,7 @@ export function registerSeoTools(server: McpServer, user: McpUser, ended: boolea
   server.registerTool(
     "pages_in_google",
     {
-      title: "Are these pages in Google?",
+      ...readOnlyTool("Are these pages in Google?", { openWorld: true }),
       description:
         "Checks up to 20 pages in Google's index at once (Search Console URL Inspection): the pages given, or else the site's most viewed pages in Google Analytics over the last 30 days, which finds pages people visit that Google doesn't have. Each page uses one of the day's 50 page checks unless it was checked in the last day.",
       inputSchema: z.object({
@@ -205,7 +204,6 @@ export function registerSeoTools(server: McpServer, user: McpUser, ended: boolea
           .optional()
           .describe("How many of the most viewed pages (default 10)."),
       }),
-      annotations: { ...readOnly, openWorldHint: true },
     },
     async (input) => {
       const ready = await prepare(user, ended, { site: input.site });
@@ -253,11 +251,10 @@ export function registerSeoTools(server: McpServer, user: McpUser, ended: boolea
   server.registerTool(
     "list_sitemaps",
     {
-      title: "Sitemaps",
+      ...readOnlyTool("Sitemaps"),
       description:
         "The sitemaps sent to Search Console for the site: when each was sent and last read by Google, whether it's still waiting, its errors and warnings, and how many addresses it lists. Read-only: SimpleDash never sends or removes a sitemap.",
       inputSchema: z.object({ site }),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, { site: input.site });
@@ -303,7 +300,7 @@ export function registerSeoTools(server: McpServer, user: McpUser, ended: boolea
   server.registerTool(
     "page_report",
     {
-      title: "Google search to signups, per page",
+      ...readOnlyTool("Google search to signups, per page"),
       description:
         "Search Console and Google Analytics together, per page: Google's clicks, seen (impressions), click rate and position for the page, next to the visitors who came from Google search and landed on it (GA4), how engaged those visits were, and the signups, sales and revenue in them. Shows which pages rank and bring customers, and which rank and bring none. GA4 can't tie one search to a signup, only the page. Default period: the last 30 days.",
       inputSchema: z.object({
@@ -319,7 +316,6 @@ export function registerSeoTools(server: McpServer, user: McpUser, ended: boolea
           .describe("Default clicks."),
         limit: z.number().int().min(1).max(200).optional().describe("Pages (default 30)."),
       }),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, {
@@ -398,11 +394,10 @@ export function registerSeoTools(server: McpServer, user: McpUser, ended: boolea
   server.registerTool(
     "list_notes",
     {
-      title: "Chart notes",
+      ...readOnlyTool("Chart notes"),
       description:
-        'The notes the person put on the site\'s chart in SimpleDash for a period (e.g. "Launched on Product Hunt", a price change), by day. Use them to line up numbers before and after an event. Read-only.',
+        'The notes the person put on the site\'s chart in SimpleDash for a period (e.g. "Launched on Product Hunt", a price change), by day. Read-only.',
       inputSchema: z.object(periodInput),
-      annotations: readOnly,
     },
     async (input) => {
       const ready = await prepare(user, ended, {

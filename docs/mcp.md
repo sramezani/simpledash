@@ -17,7 +17,8 @@ People paste one link, `https://simpledash.app/mcp`, into their assistant, sign 
 | `src/lib/mcp/fields.ts` | The explore menu: plain field names to GA4's and Search Console's, requests, answers | yes |
 | `src/lib/mcp/opportunities.ts`, `src/lib/mcp/page-report.ts` | The SEO quick wins, and Search Console joined with GA4 per page | yes |
 | `src/lib/mcp/explore.ts` | The cached runner every new tool uses: `report_cache`, the fresh-question budget, Google's errors | |
-| `src/lib/mcp/kit.ts` | What every tool shares: inputs, the checks, `site: "all"`, the usage count, the page-check cache | |
+| `src/lib/mcp/kit.ts` | What every tool shares: `readOnlyTool` (title and annotations), inputs, the checks, `site: "all"`, the usage count, the page-check cache | |
+| `src/lib/mcp/tool-metadata.test.ts` | Registers every tool on a fake server and checks what a directory reads: 18 tools, titles in `annotations.title`, read-only, and descriptions that name no other tool and give no advice | yes |
 | `src/lib/mcp/prompts.ts` | The ready-made prompts | |
 | `src/lib/mcp/shape.ts` | Finding the site and range from a tool's input, changes, top searches, the text answer | yes |
 | `src/lib/mcp/limits.ts` | Per-user limits, in memory | yes |
@@ -40,9 +41,13 @@ People paste one link, `https://simpledash.app/mcp`, into their assistant, sign 
 
 ## Tools
 
-Every tool is marked read-only (`readOnlyHint: true`), checks its input with Zod, and returns a short text in plain words plus `structuredContent`. Every tool except `list_sites` takes:
+Every tool is marked read-only (`readOnlyHint: true`), checks its input with Zod, and returns a short text in plain words plus `structuredContent`. Its settings come from `readOnlyTool(title)`, which puts the title both at the top level (what assistants show) and in `annotations.title` (what Claude's directory reads).
 
-- `site`: a site's ID or domain from `list_sites`; optional when there's one site
+**Descriptions only say what a tool returns** (Claude's directory policy, Nov 29, 2026): no other tool's name and no advice to the model, in the description or an input's text. Advice such as "call list_sites first", "start with get_overview" or "read list_fields before building a report" goes in `MCP_INSTRUCTIONS` (`src/lib/mcp/server.ts`). `tool-metadata.test.ts` fails otherwise. Answers (tool results) may still point to another tool.
+
+Every tool except `list_sites` takes:
+
+- `site`: a site's ID or domain (the ones `list_sites` gives); optional when there's one site
 - `range`: `today`, `yesterday`, `7d`, `30d`, `12m`, or `start` and `end` dates (at most `MAX_CUSTOM_DAYS`, never in the future)
 
 | Tool | Answers |

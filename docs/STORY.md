@@ -69,6 +69,19 @@ Siamak shared X posts from founders whose AI-written pages lost almost all Googl
 - After the deploy: finish the assistant guides end to end and set `checked` on them.
 - Siamak's call, still open: publish two or three pages a week instead of in batches.
 
+### Later still: SimpleDash in Claude's connector directory
+
+- Siamak asked to submit the connector at claude.ai/directory/manage/new/connector. Claude in Chrome can open that page (unlike Claude's Settings). Filled in, **not submitted**, in a tab that keeps the draft until it's closed:
+  - **Source:** the SimpleDash connector Siamak had added, which Claude verified (18 tools, 6 prompts, OAuth), with one URL for everyone, sign-in always required and Dynamic Client Registration.
+  - **Listing:** a one-liner, a description (1,347 of 2,000 characters), the Data & Analytics and Sales and marketing categories, author Sia (`https://x.com/siaramzee`), `/docs/ai-assistants`, `hello@simpledash.app` and `/privacy`.
+  - **Test & launch:** three use cases with example prompts, the prerequisites, and Read only.
+  - **Data handling:** "we proxy a partner's API with permission" (Google's APIs, with each user's read-only consent), no health data, no sponsored content.
+  - **Compliance:** company SimpleDash and notes for reviewers. The seven policy boxes are Siamak's to tick.
+- The form flagged every tool for a missing `annotations.title`, and one policy box says tool descriptions contain no instructions about model behaviour or other tools. Five of ours did ("Call this first…", "Start here…", "Read it before building a report", "Use it for questions…", "Use them to line up numbers…"), and the shared `site` input named `list_sites`. Fixed: `readOnlyTool(title)` in `kit.ts` sets the title and annotations for all 18 tools (replacing three `readOnly` copies), the descriptions only say what each tool returns, the advice moved to `MCP_INSTRUCTIONS`, the server version is 1.2.0, and `tool-metadata.test.ts` keeps it that way.
+- `/docs/ai-assistants` and Settings → AI assistants now give ChatGPT's **Add** button and Gemini's **Customise → Connectors → + Custom**.
+- Checks: `npm run check` passes (75 files, 605 tests); the Settings preview's ChatGPT and Gemini tabs show the new steps.
+- **Siamak:** deploy, then in the submission go back to step 1 and pick SimpleDash again (or reconnect it) so the form reads the new tool texts, read the directory guidelines, tick the seven boxes and submit.
+
 ## 2026-11-28 · Session 23 · No Stripe revenue, one plan with a trial, real events, SimpleDash in AI assistants
 
 Plan approved by Siamak: `/Users/slangroudi/.claude/plans/1-i-want-to-merry-trinket-of-fd8234ac-5fa8-4f1e-93b0-a0811e564d94.md` (four phases, one after another). Siamak's answers: the trial needs no card and starts at sign-up; when it ends unpaid everything pauses but nothing is deleted (dashboard, Monday email, assistants, public pages); nobody pays today, so existing accounts get 30 days from the migration; the events card is a grouped list; Sales takes Revenue's spot in the top numbers. The session ran over two usage limits; all four phases are done. Nothing is committed: Siamak handles git.

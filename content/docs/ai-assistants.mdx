@@ -12,11 +12,11 @@ SimpleDash works as a connector for AI assistants (an MCP server). Paste **simpl
 Your link is in Settings → **AI assistants**, with the steps for each app.
 
 - **Claude**: **Customize → Connectors**, then **+ Add** → **Add custom connector**. Name it SimpleDash, paste the link, then **Continue** and **Add**. Claude's free plan allows one custom connector.
-- **ChatGPT** (on the web; Business, Enterprise, Edu, or Pro): open **Plugins**, choose **+** → **Add custom MCP server**, paste the link under **Connection**, choose **OAuth**, tick the box, then **Create as a plugin**.
+- **ChatGPT** (on the web; Business, Enterprise, Edu, or Pro): open **Plugins**, choose **Add** → **Add custom MCP server**, paste the link under **Connection**, choose **OAuth**, tick the box, then **Create as a plugin**.
 - **Claude Code**: `claude mcp add --transport http simpledash https://simpledash.app/mcp`, then `/mcp` to sign in.
 - **Codex**: `codex mcp add simpledash --url https://simpledash.app/mcp`, then `codex mcp login simpledash`.
 - **Cursor**: add `"simpledash": { "url": "https://simpledash.app/mcp" }` under `mcpServers` in `~/.cursor/mcp.json` ([guide](/guides/connect-google-analytics-to-cursor)).
-- **Gemini** (on the web; personal accounts in the US, 18 and over): **Settings → Connected apps → Add a custom app**, paste the link, then **Next** ([guide](/guides/connect-google-analytics-to-gemini)).
+- **Gemini** (on the web; personal accounts, 18 and over, and Google's help page also says the US): **Customise → Connectors → + Custom**, paste the link as the **MCP server URL**, then **Next** ([guide](/guides/connect-google-analytics-to-gemini)).
 - **Gemini CLI**: `gemini mcp add --transport http simpledash https://simpledash.app/mcp`, then `/mcp auth simpledash`.
 - **Perplexity**: **Plugins → Add custom → Add MCP connector → Remote**, paste the link, choose **OAuth** under **Advanced** ([guide](/guides/connect-google-analytics-to-perplexity)).
 

@@ -40,6 +40,7 @@ import {
   ok,
   period,
   periodInput,
+  readOnlyTool,
   prepareEach,
   siteInfo,
   siteOrAll,
@@ -51,8 +52,6 @@ import {
  * The explore tools (docs/SPEC.md section 32.1): an assistant builds its own GA4 or Search
  * Console report from the menu in fields.ts. Answers are totals, cached like every report.
  */
-
-const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 
 /** Runs one question per site; with site "all", every site in one answer. */
 async function perSite(
@@ -102,11 +101,10 @@ export function registerExploreTools(server: McpServer, user: McpUser, ended: bo
   server.registerTool(
     "list_fields",
     {
-      title: "What can be asked",
+      ...readOnlyTool("What can be asked"),
       description:
-        "The menu for explore_analytics and explore_search: every breakdown and measure in plain words, with Google's own name, the filters and the limits. Read it before building a report.",
+        "The menu of reports that can be built from Google Analytics and Search Console: every breakdown and measure in plain words, with Google's own name, the filters and the limits.",
       inputSchema: z.object({}),
-      annotations: readOnly,
     },
     async () => {
       if (ended) return fail(ENDED);
@@ -118,8 +116,8 @@ export function registerExploreTools(server: McpServer, user: McpUser, ended: bo
   server.registerTool(
     "explore_analytics",
     {
-      title: "Explore Google Analytics",
-      description: `Build any Google Analytics 4 report from the menu (list_fields): up to ${EXPLORE_LIMITS.breakdowns} breakdowns (e.g. landing_page, channel, country, device, event, day, week), up to ${EXPLORE_LIMITS.measures} measures (visitors, sessions, engagement_rate, page_views, avg_time_seconds, events, key_events, revenue…), filters, a minimum, sort, up to ${EXPLORE_LIMITS.rows} rows, any period, and compare with the period before. Use it for questions the other tools don't answer. With site "all", every site at once. Numbers are GA4's own; nothing is estimated.`,
+      ...readOnlyTool("Explore Google Analytics"),
+      description: `Build any Google Analytics 4 report from a menu of plain-named fields: up to ${EXPLORE_LIMITS.breakdowns} breakdowns (e.g. landing_page, channel, country, device, event, day, week), up to ${EXPLORE_LIMITS.measures} measures (visitors, sessions, engagement_rate, page_views, avg_time_seconds, events, key_events, revenue…), filters, a minimum, sort, up to ${EXPLORE_LIMITS.rows} rows, any period, and compare with the period before. With site "all", every site at once. Numbers are GA4's own; nothing is estimated.`,
       inputSchema: z.object({
         ...periodInput,
         site: siteOrAll,
@@ -159,7 +157,6 @@ export function registerExploreTools(server: McpServer, user: McpUser, ended: bo
           .optional()
           .describe("Also the period before, with the change per row."),
       }),
-      annotations: readOnly,
     },
     async (input) => {
       const q: AnalyticsQuestion = {
@@ -207,7 +204,7 @@ export function registerExploreTools(server: McpServer, user: McpUser, ended: bo
   server.registerTool(
     "explore_search",
     {
-      title: "Explore Google search",
+      ...readOnlyTool("Explore Google search"),
       description: `Build any Search Console report: up to ${EXPLORE_LIMITS.breakdowns} of search, page, country, device, day and result_type, with filters (e.g. search contains "pricing", page is https://…/blog), web, image, video or news results, sorted by clicks, seen, click_rate or position, up to ${EXPLORE_LIMITS.searchRows} rows, up to 16 months, and compare with the period before. Clicks, seen (impressions), click rate and average position come with every row. Days end on Search Console's newest finished day (usually 2 to 3 days ago). With site "all", every site with Search Console.`,
       inputSchema: z.object({
         ...periodInput,
@@ -247,7 +244,6 @@ export function registerExploreTools(server: McpServer, user: McpUser, ended: bo
           .optional()
           .describe("Also the period before, with the change per row."),
       }),
-      annotations: readOnly,
     },
     async (input) => {
       const q: SearchQuestion = {
