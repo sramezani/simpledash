@@ -36,7 +36,7 @@ The optional public stats page at `/p/<slug>`, one per site. The plan is in `doc
 
 - **Paused** ("This page is paused."): the site lost Google access. `noindex`, and out of the sitemap. The Right now endpoint follows the same rule (`publicSiteOf`). Nothing pauses for being on Free: no plan limits the number of sites (since Oct 15, 2026).
 - **Removed site:** a site taken off the owner's list shows "Page not found" until it is opened again.
-- **Free owners:** the page shows "Powered by SimpleDash" at the bottom and stops at 30 days like their dashboard (12 months is left out of the menu, and an older `?range=` shows Last 30 days). Pro owners' pages have no link and every range. The landing page's demo always has both.
+- **Free owners:** the page shows "Powered by SimpleDash" at the bottom and stops at 30 days like their dashboard (12 months is left out of the menu, and an older `?range=` shows Last 30 days). Pro owners' pages have no link and every range.
 - A plan change from the Stripe webhook refreshes the owner's pages at once; removing a site refreshes its page.
 - **Off or unknown slug:** "Page not found" with `noindex`. The status is 200 because the page streams (see `docs/DECISIONS.md`).
 

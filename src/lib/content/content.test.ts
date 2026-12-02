@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { footer } from "@/config/footer";
 import { plan } from "@/config/plans";
 import { formatPrice } from "@/lib/format";
 
@@ -69,6 +70,8 @@ function anchors(text: string): Set<string> {
 const APP_ROUTES = new Set([
   "/",
   "/demo",
+  // Our own public stats page, the live example.
+  `/p/${footer.slug}`,
   "/signin",
   "/privacy",
   "/terms",

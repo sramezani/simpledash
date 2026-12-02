@@ -21,8 +21,8 @@ export const metadata: Metadata = {
 
 /**
  * The landing page (docs/SPEC.md section 17). Static; the live demo loads in its frame.
- * Every section has an id to link to: #hero, #demo, #works-with, #how-it-works, #pricing,
- * #faq and #footer.
+ * Every section has an id to link to: #hero, #demo, #ai-assistants, #works-with,
+ * #how-it-works, #pricing, #faq and #footer.
  */
 export default function HomePage() {
   return (
@@ -35,9 +35,9 @@ export default function HomePage() {
             <DemoFrame />
           </Container>
         </section>
+        <AskAssistant />
         <WorksWith />
         <HowItWorks />
-        <AskAssistant />
         <Pricing />
         <Faq />
       </main>

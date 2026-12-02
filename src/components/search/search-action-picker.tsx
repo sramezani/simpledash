@@ -15,6 +15,8 @@ export type PickView = {
 
 type State = { error?: string; done?: boolean } | null;
 
+const unchanged = async (state: State) => state;
+
 /**
  * This week's pick and the next two (docs/SPEC.md section 31.3). "Show another" only
  * changes what's shown here; "Mark as done" saves a chart note on the server.
@@ -24,10 +26,11 @@ export function SearchActionPicker({
   markDone,
 }: {
   picks: PickView[];
-  markDone: (state: State, formData: FormData) => Promise<State>;
+  /** Without it there is no "Mark as done" (the demo saves nothing). */
+  markDone?: (state: State, formData: FormData) => Promise<State>;
 }) {
   const [index, setIndex] = useState(0);
-  const [state, formAction, pending] = useActionState(markDone, null);
+  const [state, formAction, pending] = useActionState(markDone ?? unchanged, null);
   const pick = picks[index] ?? picks[0]!;
   return (
     <div className="flex flex-col gap-2">
@@ -49,13 +52,15 @@ export function SearchActionPicker({
         </a>
       </p>
       <div className="flex flex-wrap items-center gap-2 pt-1">
-        <form action={formAction}>
-          <input type="hidden" name="page" value={pick.page} />
-          <Button type="submit" disabled={pending} className="h-9 gap-1.5 pointer-coarse:h-11">
-            <CheckIcon aria-hidden="true" />
-            {pending ? "Saving…" : "Mark as done"}
-          </Button>
-        </form>
+        {markDone ? (
+          <form action={formAction}>
+            <input type="hidden" name="page" value={pick.page} />
+            <Button type="submit" disabled={pending} className="h-9 gap-1.5 pointer-coarse:h-11">
+              <CheckIcon aria-hidden="true" />
+              {pending ? "Saving…" : "Mark as done"}
+            </Button>
+          </form>
+        ) : null}
         {picks.length > 1 ? (
           <Button
             type="button"

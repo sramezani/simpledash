@@ -129,9 +129,9 @@ Revenue and sales (Sprint 7): `SalesCard` (`src/components/cards/`), `revenueMet
 
 The overview (`src/components/cards/overview-card.tsx`): the numbers in a row with short dividers and the chart underneath, used by the dashboard, public pages and the demo.
 
-Charts (`src/components/charts/`): `VisitorsChart` (Recharts, dashboard only, lazy) and `StaticLineChart` (server-rendered SVG with HTML labels and CSS-only tooltips, for public pages and the demo). Both draw the same smooth light-blue curve and use the tested data prep in `src/lib/charts/series.ts` and `src/lib/charts/path.ts`.
+Charts (`src/components/charts/`): `VisitorsChart` (Recharts, dashboard only, lazy) and `StaticLineChart` (server-rendered SVG with HTML labels and CSS-only tooltips, for public pages and the demo, where it also takes `notes`). Both draw the same smooth light-blue curve and use the tested data prep in `src/lib/charts/series.ts` and `src/lib/charts/path.ts`.
 
-Landing page parts (`src/components/marketing/`): `DemoFrame` (the browser window around `/demo`), `LazyFrame` (an iframe that loads near the screen and fades in), `HandNote` (a handwritten note with an arrow), `AccountLink` and `HeroCta` ("Sign in" or "Dashboard", from the `signed-in:` variant).
+Landing page parts (`src/components/marketing/`): `DemoFrame` (the browser window around `/demo`, which is `DashboardView` with `demo` on sample data), `LazyFrame` (an iframe that loads near the screen and fades in), `HandNote` (a handwritten note with an arrow), `AccountLink` and `HeroCta` ("Sign in" or "Dashboard", from the `signed-in:` variant).
 
 All of them are on `/ui-kit`, and `/ui-kit/dashboard?state=…` shows the dashboard in every state.
 

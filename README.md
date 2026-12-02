@@ -1,8 +1,8 @@
 # SimpleDash
 
-**Google Analytics, made simple.** A simple GA4 dashboard for all your sites.
+**GA4 and Search Console, in plain words.** A simple GA4 dashboard for all your sites.
 
-SimpleDash ([simpledash.app](https://simpledash.app)) is a simple dashboard for Google Analytics 4 (GA4). It takes the Google Analytics 4 data a site already has and turns it into:
+SimpleDash ([simpledash.app](https://simpledash.app)) is a simple dashboard for Google Analytics 4 (GA4) and Search Console. It takes the Google Analytics 4 data a site already has and turns it into:
 
 - one simple dashboard page, in plain words instead of GA jargon, that also shows what changed and where
 - every event your site sends, with plain names, and your signups and sales
@@ -67,7 +67,7 @@ Pages:
 | Page | What it is |
 | --- | --- |
 | `/` | Landing page: the live demo in a browser frame, how it works, pricing (`/#pricing`), FAQ, and a footer whose word "SimpleDash" is a chart of SimpleDash's own last 10 days (from the public page in `src/config/footer.ts`). Shows "Dashboard" instead of "Sign in" when you're signed in |
-| `/demo` | The live demo: a real public stats page, set in `src/config/demo.ts` (sample data, live globe included, if that page is off) |
+| `/demo` | The live demo: the whole dashboard on sample data, labelled so (every card, event panels, the weekly Google search pick and the live globe). `?range=` as on the dashboard; `src/config/demo.ts` has the range it opens with |
 | `/signin` | "Continue with Google" (needs `GOOGLE_CLIENT_ID` and the redirect URI on the Google client). When an AI assistant sent you, it carries on to `/connect` afterwards |
 | `/connect` | "Let Claude read your SimpleDash numbers?": the page an AI assistant opens to ask for access, with Allow and Cancel (signed in) |
 | `/dashboard` | The dashboard (signed in). `?site=<id>` names the site (default: the one opened last). `?range=today`, `yesterday`, `7d` (default), `30d`, `12m`, or a custom range like `?range=2026-09-01..2026-09-30`. |

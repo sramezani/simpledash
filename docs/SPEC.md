@@ -242,7 +242,7 @@ More features come in V2 (several sites, alerts, revenue), so the code is built 
 | Route | Purpose | Who | Rendering |
 | --- | --- | --- | --- |
 | `/` | **Landing**: headline, the live demo in a browser frame, how it works in 3 steps, pricing section (`#pricing`, section 17), FAQ, sign-in or Dashboard button, and the footer whose word is a chart | public | static, with the footer's numbers streamed in; cached about 10 minutes, plus Cloudflare |
-| `/demo` | **Live demo** (section 17): a real public stats page, framed on the landing page with `?embed=1` | public | partly prerendered, cached about 10 minutes, plus Cloudflare |
+| `/demo` | **Live demo** (section 17): the whole dashboard on sample data, framed on the landing page with `?embed=1` | public | partly prerendered, cached about 10 minutes, plus Cloudflare |
 | `/signin` | **Sign in**: one screen saying what we read (read-only), then "Continue with Google". A signed-in browser is sent to `/dashboard` (by the proxy, unless the address has a query such as `?expired=1`, so a stale cookie can't loop) | public | static |
 | `/dashboard` | **Dashboard**: the cards (section 11); `?site=<id>` names the site (section 28.1) | signed in | dynamic, streamed per card, cache-first |
 | `/settings` | **Settings → Profile**: the account, sign out, Appearance (System, Light or Dark, section 18), disconnect Google, delete account. Settings pages share one frame: a menu on the left ("Account", then "Sites"; a sideways row on phones) and the page beside it. Opening Settings adds Google Analytics sites the user has never had (section 28.1) | signed in | dynamic |
@@ -643,7 +643,7 @@ Each number shows its % change with an arrow and a word. Colour is never the onl
 ### 11.3 Visitors chart
 
 - A shadcn area chart (Recharts) drawn from the `series` points. Detail per range is in section 8.
-- **Look:** a smooth light-blue line (monotone curve, so it never dips below zero or above the highest point) over a soft blue fill that fades out, dashed grid lines, and no dots until hovered. It draws in from the left when it appears. Public pages and the demo use a server-rendered SVG that looks the same (section 15).
+- **Look:** a smooth light-blue line (monotone curve, so it never dips below zero or above the highest point) over a soft blue fill that fades out, dashed grid lines, and no dots until hovered. It draws in from the left when it appears. Public pages and the demo use a server-rendered SVG that looks the same (section 15); in the demo it also marks the sample's chart notes.
 - X-axis labels use the site's time zone: hours (00:00, 04:00, …) for Today and Yesterday. The tooltip shows the hour, day or month and the visitors.
 - The last segment is dashed and labelled "Still updating" when it is still filling up (section 8).
 - **Chart notes** (section 13) are small markers on their day; on the monthly chart, on their month. The note text shows on hover or keyboard focus.
@@ -745,7 +745,7 @@ Three tabs: **Browser | OS | Device**, each with visitors, share and an icon.
 
 Two parts (since 22 Oct 2026, Siamak): a live count, the last number of the overview, and the live view it opens. The count sat beside the date menu until 24 Oct, when Siamak moved it into the numbers row so it reads as one of them and is clearly clickable.
 
-**The live count.** "● Right now 3", the last cell of the overview's numbers row, on the dashboard, public pages (when "Right now" is on) and the demo (with sample live data when the demo shows sample data).
+**The live count.** "● Right now 3", the last cell of the overview's numbers row, on the dashboard, public pages (when "Right now" is on) and the demo (with sample live data).
 
 - Under the number, "Open the globe →" in the link colour says it opens something. The whole tile is the click area, with a soft background on hover and a focus ring; its ⓘ help still opens on its own.
 - Alone on a wide row (phones, or when the row has no room), it lies flat: the label, the number, and "Open the globe" at the right. It has its own container for this (`@container/live`); its number follows the card (`@container/overview`), so it matches the others.
@@ -814,8 +814,10 @@ There is no setup screen. Every state below is a card or banner on the dashboard
 **Sample data:**
 
 - A fixed, generated data set shaped like a small SaaS site, in `src/lib/ga4/sample/`.
-- Used for the landing demo and for the "No GA4 property" state.
+- Used for the live demo (section 17), the "No GA4 property" state and the dev preview.
 - Always labelled "Sample data".
+- **It adds up (Dec 2, 2026):** signups and sales by source, landing page, first visit, path, days and "What changed" all add up to the Signups and Sales numbers, an event's parts add up to its count (`sample/details.ts`), and the Google search totals are the sum of their rows for the same days. Tests hold it there.
+- The cards that load on their own (What changed, What brings customers, Google search) are one set of components on sample data, `components/dashboard/sample-cards.tsx`, shared by the demo and the dev preview.
 
 ## 13. Chart notes and CSV
 
@@ -978,12 +980,14 @@ Settings stays open (billing, disconnect, delete). During the trial, `TrialChip`
 
 ### Landing page (`/`), statically generated
 
-**Headline and button** (from `docs/KEYWORD-RESEARCH.md` section 4, Nov 8, 2026; they replace the roadmap's first wording):
+**Order of the sections:** hero, live demo, AI assistants (`AskAssistant`, section 32), Works with, How it works, pricing, FAQ (Siamak, Dec 2, 2026: the AI section moved up from after How it works, and the demo stays first, as the proof).
 
-- `<title>` "SimpleDash: Simple GA4 Dashboard, Free for All Your Sites" (`brand.title`), with the words people search for.
-- H1 "Google Analytics, made simple." (`brand.tagline`, also the footer line and the social image).
-- Subheadline (`brand.description`): "A simple GA4 dashboard for all your sites. See visitors, where they came from, top pages and signups on one page. No tracking script, nothing to build. Free."
-- Meta description and structured data (`brand.summary`): "SimpleDash is a simple dashboard for Google Analytics 4 (GA4). …", the same "X is a Y" sentence that opens `llms.txt`.
+**Headline and button** (the title from `docs/KEYWORD-RESEARCH.md` section 4, Nov 8, 2026; the H1 and subheadline are Siamak's, Dec 2, 2026):
+
+- `<title>` "SimpleDash: Simple GA4 & Search Console Dashboard, or Ask AI" (`brand.title`, 60 characters; Siamak, Dec 2, 2026), with the words people search for.
+- H1 "GA4 and Search Console, in plain words. On one page, or just ask Claude". The first line is `brand.tagline`, also the footer line and the social image. The name rolls through the assistants (`RollingAssistant`, section 32): at the end of the second line from `lg` (the line slides with `translate` so it stays centred, `.ai-center`), and on its own line below that.
+- Subheadline (`brand.description`): "A simple Google Analytics dashboard for all your sites: visitors, sources, signups and Google searches. Or paste one link into your AI app and ask. No tracking script, nothing to build." It and the pill ("Works with the Google Analytics 4 you already have") spell out "Google Analytics", which the H1 doesn't.
+- Meta description and structured data (`brand.summary`): "SimpleDash is a simple dashboard for Google Analytics 4 (GA4) and Search Console. …", the same "X is a Y" sentence that opens `llms.txt`.
 - Button "See my dashboard, free" → `/signin`.
 - The questions section, "Questions about SimpleDash and GA4", adds the questions people search: what SimpleDash is, whether it's a Google Analytics alternative, GA4's own dashboard, all sites in one place, a weekly email, Looker Studio, and sharing stats publicly.
 - `SoftwareApplication` data also carries `alternateName`, `sameAs` (GitHub, AlternativeTo) and an `Organization` publisher, so search engines and assistants can tell this SimpleDash from other products with the name.
@@ -992,15 +996,17 @@ Settings stays open (billing, disconnect, delete). During the trial, `TrialChip`
 
 **Live demo** (`DemoFrame`):
 
-- A real public stats page (`/demo?embed=1`) inside a browser window: three dots on the left, the page address in the middle (`simpledash.app/demo`, a link that opens `/demo` in a new tab; Siamak, Oct 27, 2026), a soft outer frame, and a handwritten "Interactive demo" note with an arrow.
-- Fixed height: the page scrolls inside the window, and its date menu, tabs and tooltips work.
+- The whole dashboard on sample data (`/demo?embed=1`) inside a browser window: three dots on the left, the page address in the middle (`simpledash.app/demo`, a link that opens `/demo` in a new tab; Siamak, Oct 27, 2026), a soft outer frame, and a handwritten "Interactive demo" note with an arrow.
+- Fixed height: the page scrolls inside the window, and its date menu, tabs, panels and tooltips work.
 - The frame starts loading only when it comes near the screen, then fades in over a placeholder of the same shape, so the landing page's first load stays light.
-- **Which page:** `src/config/demo.ts` holds the slug (now `meetline-me`) and the range the demo opens with. If that page is missing or paused, `/demo` shows sample data instead, so the landing page never breaks.
-- **The live globe in the demo:** the real page shows its live count when its owner turned on "Right now". The sample data shows it always, with a still sample (`sampleLive`: 9 visitors in 7 cities), so the globe can be tried on the landing page and on `/demo`. The live view opens inside the demo's frame.
-- **`/demo` on its own** shows the same page with a "Live demo" banner and a "Get yours, free" button. It always allows every range and shows "Powered by SimpleDash", whatever the demo owner's plan. It is `noindex` (the original is `/p/<slug>`), may be framed by our own site only (`frame-ancestors 'self'`), and is cached like a public page.
+- **Everything the dashboard has (Siamak, Dec 2, 2026):** `/demo` renders the real `DashboardView`, so a card added to the dashboard is in the demo too: the five numbers, the chart with two chart notes, What changed, Sources, Pages, Countries, Devices, AI traffic, Actions with each event's panel, What brings customers, Google search with the weekly pick, the Details windows and CSVs, and the live globe. It leaves out only what needs an account: the top bar, the pickers, adding notes, "Mark as done" and links to settings.
+- **Always sample data, always said so:** a "Sample data" badge next to the site name, and on `/demo` itself the banner says "The whole SimpleDash dashboard, on sample data." A real site's dashboard can't be public (revenue, searches and own events are private), and a public stats page has only part of the cards. Our own real numbers are at `/p/simpledash-app`. `src/config/demo.ts` holds the range it opens with (30 days: the daily chart is the clearest).
+- **The live globe in the demo** is a still sample (`sampleLive`: 9 visitors in 7 cities), so it can be tried on the landing page and on `/demo`. It opens inside the demo's frame.
+- **In the frame**, links to guides and help open in a new tab (`<base target="_blank">`, so nothing else loads inside the frame); the date menu stays in the frame.
+- **`/demo` on its own** shows the same page with a "Live demo" banner and a "Get yours, free" button. It is `noindex`, may be framed by our own site only (`frame-ancestors 'self'`), and is cached like a public page. It reads no database and calls no Google API, so it can't break.
 - **No Recharts on the landing page:** the demo uses the server-rendered chart, and its JavaScript runs inside the frame.
 
-**Works with** (`WorksWith`, `#works-with`, between the demo and How it works; Siamak, Oct 27, 2026): "Works with the tools you already use", then Google Analytics 4, Google Search Console and Stripe as names with our own plain icons, each icon in a theme colour near that tool's own (amber, blue, violet) (integrations, not customers, so never "trusted by"; Google's logos aren't ours to use), then four facts as chips: "Verified by Google" (Google approved the app's data access on Oct 27, 2026), "Read-only access", "No tracking script", "Open source".
+**Works with** (`WorksWith`, `#works-with`, between the AI section and How it works; Siamak, Oct 27, 2026): "Works with the tools you already use", then Google Analytics 4, Google Search Console and Stripe as names with our own plain icons, each icon in a theme colour near that tool's own (amber, blue, violet) (integrations, not customers, so never "trusted by"; Google's logos aren't ours to use), then four facts as chips: "Verified by Google" (Google approved the app's data access on Oct 27, 2026), "Read-only access", "No tracking script", "Open source".
 
 **How it works, in 3 steps** (`#how-it-works`; redesigned Oct 27, 2026):
 
@@ -1013,7 +1019,7 @@ Settings stays open (billing, disconnect, delete). During the trial, `TrialChip`
 - Three pastel tones from the theme's own colours (Siamak, Oct 27, 2026): violet (the brand) for step 1, mint (`chart-4`, the revenue green) for step 2, sky (`chart-1`, the visitors line) for step 3. Each drawing's panel and fading dot grid take its tone, and so do its accents (the picked site in mint). Text stays neutral; the step number has a small dot in its tone instead. A soft brand glow sits behind the cards.
 - Under the steps, one card split in three: Zero setup (violet tile), Full charts from day one (sky), A flat price (mint).
 
-**Section addresses:** every landing section has an id to link to and share: `#hero`, `#demo`, `#works-with`, `#how-it-works`, `#pricing`, `#faq`, `#footer`.
+**Section addresses:** every landing section has an id to link to and share: `#hero`, `#demo`, `#ai-assistants`, `#works-with`, `#how-it-works`, `#pricing`, `#faq`, `#footer`.
 
 **Pricing section** (`#pricing`, linked as "Pricing" from the landing page's top bar and footer). Both links glide to it (`scroll-behavior: smooth` on the page, off for reduced motion; `data-scroll-behavior="smooth"` on `<html>` so Next.js keeps changing pages instant). They are plain `<a href="/#pricing">` links: Next.js's `Link` ignores a click to the address already showing, so a second click did nothing. From the legal pages they open the landing page at its pricing. Everything on its cards comes from `src/config/plans.ts` (section 16).
 
@@ -1850,7 +1856,7 @@ A card right under the overview (`what-changed-card.tsx`, id `what-changed`, own
 
 **Settings → AI assistants** (`/settings/assistants`): the link with Copy, steps per app (Claude, ChatGPT, Gemini and Gemini CLI, Perplexity, Claude Code, Codex, Cursor, from each app's docs, Nov 28 and 29, 2026), example questions, and the connected assistants with Disconnect (the consent, access and refresh tokens are deleted). The dashboard top bar links to it ("Use in Claude", from `md`).
 
-**Landing page:** "Ask Claude about your Google Analytics. One link." (`AskAssistant`), a static chat drawing with no numbers; "Claude and ChatGPT" in the Works with band; an FAQ question; `llms.txt` lists the tools. Content: `/docs/ai-assistants` and the guides' AI assistants section (connect GA4 or Search Console to Claude, ChatGPT, Gemini, Perplexity, Cursor, Claude Code and Codex; GA4 and Search Console MCP servers; an SEO audit with Claude; prompts), plus three Search Console guides that end with the assistant way (keyword cannibalization, pages not indexed, Google search to signups). Grok and Meta's Muse can't add a custom server with sign-in (Nov 29, 2026), so they get a note on `/docs/ai-assistants`, not a page.
+**Landing page:** "Ask Claude about your Google Analytics and Search Console. One link." (`AskAssistant`; Siamak, Dec 2, 2026). The name rolls through Claude, ChatGPT, Gemini, Perplexity and Cursor, 2.4 seconds each, in CSS only (`RollingAssistant`, `.ai-names`, shared with the H1): the name has its own line so nothing moves, it pauses under the pointer, and with reduced motion it reads "Ask your AI" and stays still. The rolling names are CSS content; screen readers and search engines read one sentence with all five. Only assistants that can add our link are named. A static chat drawing with no numbers, whose questions cover Google Analytics, Search Console and both together; "Claude and ChatGPT" in the Works with band; an FAQ question; `llms.txt` lists the tools. Content: `/docs/ai-assistants` and the guides' AI assistants section (connect GA4 or Search Console to Claude, ChatGPT, Gemini, Perplexity, Cursor, Claude Code and Codex; GA4 and Search Console MCP servers; an SEO audit with Claude; prompts), plus three Search Console guides that end with the assistant way (keyword cannibalization, pages not indexed, Google search to signups). Grok and Meta's Muse can't add a custom server with sign-in (Nov 29, 2026), so they get a note on `/docs/ai-assistants`, not a page.
 
 **Tables** (migration `0010_ai_assistants.sql`): `jwks`, `oauth_client`, `oauth_resource`, `oauth_client_resource`, `oauth_refresh_token`, `oauth_access_token`, `oauth_consent`, `oauth_client_assertion` (generated with `npx auth generate`, timestamps as timestamptz) and `mcp_day`.
 

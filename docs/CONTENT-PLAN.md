@@ -29,7 +29,7 @@ Targets get set after the first four weeks of data. Before then any number would
 
 **One definition, word for word, everywhere:** the site, `llms.txt`, GitHub, Product Hunt, directories and the X bio. That way search engines and assistants learn one clear description. It is the first line of `llms.txt`:
 
-> SimpleDash (simpledash.app) is a simple dashboard for Google Analytics 4 (GA4). It turns the GA4 data a site already has into one simple dashboard page, a weekly Monday email and an optional public stats page. There is no tracking script: it reads GA4 with read-only access.
+> SimpleDash (simpledash.app) is a simple dashboard for Google Analytics 4 (GA4) and Search Console. It turns the Google data a site already has into one simple dashboard page, a weekly Monday email, an optional public stats page, and answers in AI assistants such as Claude, ChatGPT and Gemini. There is no tracking script: it reads GA4 and Search Console with read-only access.
 
 The first sentence names the category in the words people search ("simple GA4 dashboard"), and "(simpledash.app)" tells it apart from other products called SimpleDash (`docs/KEYWORD-RESEARCH.md` sections 8 and 9, Nov 8, 2026).
 
@@ -434,7 +434,7 @@ Each page gets used, not only published.
   - AlternativeTo
   - open-source lists and free SaaS directories
 - **Public stats pages:** Free pages carry "Powered by SimpleDash", so every shared page is a link to us. `/guides/public-analytics-page` encourages people to turn one on.
-- **Proof:** the live demo and simpledash.app's own public page show real numbers, not mockups.
+- **Proof:** simpledash.app's own public page (`/p/simpledash-app`) shows real numbers, and the live demo is the real dashboard on sample data, labelled so.
 
 ## 11. Measurement and upkeep
 

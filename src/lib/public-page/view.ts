@@ -41,7 +41,7 @@ export type PublicView =
       comparisonGap: string | null;
       /** Too many new custom ranges were asked for this hour: only cached numbers are shown. */
       customLimited: boolean;
-      /** "Powered by SimpleDash" at the bottom (owners on the free trial, and the demo). */
+      /** "Powered by SimpleDash" at the bottom (owners on the free trial). */
       poweredBy: boolean;
     };
 
@@ -84,12 +84,7 @@ function reportsFor(cards: CardId[]): ReportName[] {
   return REPORTS.filter((r) => need.has(r));
 }
 
-export async function getPublicView(
-  slug: string,
-  requested: RangeType,
-  /** The landing page's demo (src/config/demo.ts): every range, and the link always. */
-  demo = false,
-): Promise<PublicView> {
+export async function getPublicView(slug: string, range: RangeType): Promise<PublicView> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 600, expire: 86_400 });
   cacheTag(publicTag(slug));
@@ -103,7 +98,6 @@ export async function getPublicView(
   if (paused) return { kind: "paused", label };
 
   const cards = page.cards as CardId[];
-  const range = requested;
   // after() isn't available inside a cache scope: a stale report refreshes in the background here.
   const deps = {
     ...cacheDeps,
@@ -142,7 +136,7 @@ export async function getPublicView(
     signupEvent: cards.includes("signups") ? owned.signupEvent : null,
     comparisonGap: comparisonGap(result.window, owned.propertyCreatedAt),
     customLimited,
-    poweredBy: poweredBy || demo,
+    poweredBy,
   };
 }
 

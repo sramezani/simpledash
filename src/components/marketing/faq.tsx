@@ -13,10 +13,11 @@ const items: { q: string; a: ReactNode }[] = [
     q: "What is SimpleDash?",
     a: (
       <>
-        A simple dashboard for Google Analytics 4 (GA4). You sign in with Google, and SimpleDash
-        shows your visitors, where they came from, your top pages and your signups on one page, in
-        plain words, for all your sites. It reads the data GA4 already has, so there is nothing to
-        install and nothing to build.
+        A simple dashboard for Google Analytics 4 (GA4) and Search Console. You sign in with Google,
+        and SimpleDash shows your visitors, where they came from, your top pages, your signups and
+        your Google searches on one page, in plain words, for all your sites. You can also ask
+        Claude, ChatGPT or Gemini about them. It reads the data Google already has, so there is
+        nothing to install and nothing to build.
       </>
     ),
   },
@@ -117,9 +118,10 @@ const items: { q: string; a: ReactNode }[] = [
     q: "Can I ask Claude or ChatGPT about my Google Analytics?",
     a: (
       <>
-        Yes. Paste <strong>simpledash.app/mcp</strong> into Claude, ChatGPT, Claude Code, Codex or
-        Cursor as a custom connector, sign in once, and ask about any of your sites: visitors,
-        sources, signups, what changed and your Google searches. It&apos;s read-only. See{" "}
+        Yes, and about your Search Console too. Paste <strong>simpledash.app/mcp</strong> into
+        Claude, ChatGPT, Gemini, Perplexity, Cursor, Claude Code or Codex as a custom connector,
+        sign in once, and ask about any of your sites: visitors, sources, signups, what changed and
+        your Google searches. It&apos;s read-only. See{" "}
         <Link href={"/docs/ai-assistants" as Route}>connect an AI assistant</Link>.
       </>
     ),

@@ -474,4 +474,15 @@ What's done and what's next, in plain words.
 - [ ] After the deploy: connect `/mcp` in ChatGPT, Gemini, Claude, Perplexity and Cursor, finish each guide's steps, and set `checked` on those guides
 - [ ] Siamak's call, our own GA4: add `accounts.google.com` and `checkout.stripe.com` to unwanted referrals, define internal traffic and turn the Internal Traffic filter to Active, set event data retention to 14 months
 - [x] Claude directory submission prepared in Siamak's Chrome (steps 1 to 6 filled in, not submitted); tool titles in `annotations.title`, descriptions that only say what a tool returns (advice moved to the server's instructions, with a test), and the ChatGPT and Gemini steps fixed on `/docs/ai-assistants` and Settings → AI assistants (29 Nov)
-- [ ] Siamak: deploy, reconnect SimpleDash in step 1 of the submission so it reads the new tools, read the directory guidelines, tick the 7 policy boxes and submit
+- [x] Submitted SimpleDash to Claude's connector directory after the deploy (29 Nov). The form still showed Claude's earlier copy of the tool list even after a reconnect, so the reviewer notes say server version 1.2.0 has the titles and the new descriptions
+- [ ] Watch for the review email at the contact address on the submission (review can take a few weeks); track it at claude.ai → Submissions
+
+## Landing: the AI section (Siamak's list, 2 Dec 2026)
+
+- [x] Heading "Ask Claude about your Google Analytics and Search Console. One link.", with the name rolling through Claude, ChatGPT, Gemini, Perplexity and Cursor; a drawing question that needs both Google sources; the FAQ answer lists every assistant (2 Dec)
+- [x] Hero: Siamak's title "GA4 and Search Console, in plain words. On one page, or just ask Claude" with the name rolling, and a new subtitle; also the footer line and the social image (2 Dec)
+- [x] The AI section comes right after the demo (2 Dec)
+- [x] Page title, meta description, social image, structured data, `llms.txt` and FAQ name Search Console and AI (2 Dec)
+- [x] Live demo (landing frame and `/demo`): the whole dashboard on sample data, with Sales, chart notes, What changed, Actions and their panels, What brings customers, Google search and the live globe; the sample's numbers add up in every card (2 Dec)
+- [ ] Siamak: the new definition on GitHub, the X bio and the listings (they still say GA4 only)
+- [ ] Lighthouse on the landing page after deploy (the name rolls in CSS)

@@ -55,8 +55,8 @@ export function SearchCard({
   /** For download file names. */
   siteName: string;
   signupEvent: string | null;
-  /** Settings → Google Search Console, where the name spellings are changed. */
-  settingsHref: string;
+  /** Settings → Google Search Console, where the name spellings are changed. Null in the demo. */
+  settingsHref: string | null;
   /** Why these may be older numbers ("Search Console isn't answering…"). */
   note?: string | null;
   /** This week's one thing, above the tabs. */
@@ -390,20 +390,23 @@ function brandView(
   allClicks: number,
   comparable: boolean,
   versus: string,
-  settingsHref: string,
+  settingsHref: string | null,
 ): ListView {
   const total = brand.current.brand + brand.current.other;
   const share = total > 0 ? Math.round((brand.current.other / total) * 100) : null;
   const change = (now: number, before: number) => (comparable ? percentChange(now, before) : null);
   const missing = comparable ? undefined : "Search Console keeps 16 months";
-  const change_ = (
-    <Link
-      href={settingsHref as Route}
-      className="font-medium text-primary underline-offset-2 hover:underline"
-    >
-      change
-    </Link>
-  );
+  const settings = (label: string) =>
+    settingsHref === null ? (
+      label
+    ) : (
+      <Link
+        href={settingsHref as Route}
+        className="font-medium text-primary underline-offset-2 hover:underline"
+      >
+        {label}
+      </Link>
+    );
   return {
     value: "brand",
     label: "Your name",
@@ -413,14 +416,8 @@ function brandView(
     empty:
       brand.terms.length === 0 ? (
         <EmptyState title="We couldn't tell your site's name from its address.">
-          Add how people spell it in{" "}
-          <Link
-            href={settingsHref as Route}
-            className="font-medium text-primary underline-offset-2 hover:underline"
-          >
-            Settings
-          </Link>
-          , and we&apos;ll split your Google clicks.
+          Add how people spell it in {settings("Settings")}, and we&apos;ll split your Google
+          clicks.
         </EmptyState>
       ) : (
         <EmptyState title="No clicks from Google in this period." />
@@ -476,7 +473,8 @@ function brandView(
             {allClicks > total
               ? `Together they're less than your ${formatNumber(allClicks)} Google clicks, because Google leaves out searches made by very few people. `
               : ""}
-            Counted as your name: {brand.terms.map((t) => `“${t}”`).join(", ")} ({change_}).
+            Counted as your name: {brand.terms.map((t) => `“${t}”`).join(", ")}
+            {settingsHref === null ? "." : <> ({settings("change")}).</>}
           </Intro>
         </div>
       ) : undefined,

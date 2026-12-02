@@ -46,8 +46,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Script>
       </head>
       <body className="min-h-dvh">
+        {/* _self: the demo's frame opens its links in a new tab, but not this one. */}
         <a
           href="#main"
+          target="_self"
           className="sr-only rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
         >
           Skip to content

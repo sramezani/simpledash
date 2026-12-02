@@ -9,6 +9,7 @@ import { DevicesCard } from "@/components/cards/devices-card";
 import { OverviewCard, type OverviewMetric } from "@/components/cards/overview-card";
 import { PagesCard } from "@/components/cards/pages-card";
 import { SourcesCard } from "@/components/cards/sources-card";
+import { StaticLineChart } from "@/components/charts/static-line-chart";
 import { VisitorsChartLazy } from "@/components/charts/visitors-chart-lazy";
 import { Container } from "@/components/shared/container";
 import { CsvMenu } from "@/components/shared/csv-menu";
@@ -51,7 +52,7 @@ type DashboardViewProps = {
   /** What counts as a sale: an event or a thank-you page (the Sales number). */
   saleEvent?: string | null;
   salePage?: string | null;
-  /** The Sales picker, like the Signups one. Without it the Sales number is left out. */
+  /** The Sales picker, like the Signups one. Without it, the Sales number needs a sale chosen. */
   salePicker?: ReactNode;
   /** Where an event's detail comes from, for the Actions card. */
   eventDetail?: { endpoint: string } | { sample: Record<string, DetailWithGranularity> } | null;
@@ -65,9 +66,16 @@ type DashboardViewProps = {
   /** Set when a background refresh started: the page reloads its data once. */
   refreshToken?: string | null;
   /** Where the date menu links to. */
-  basePath?: "/dashboard" | "/ui-kit/dashboard";
-  /** Other search params the date menu keeps (dev preview). */
+  basePath?: "/dashboard" | "/ui-kit/dashboard" | "/demo";
+  /** Other search params the date menu keeps (dev preview, the demo's frame). */
   query?: Record<string, string>;
+  /** The range shown without `?range=` (the demo's differs). */
+  defaultRange?: RangeType;
+  /**
+   * The live demo: no top bar (there is no account), and the server-rendered chart, so the
+   * landing page's frame loads no chart JavaScript.
+   */
+  demo?: boolean;
   /** The site shown, kept in the date menu's links, downloads and Settings link. */
   siteId?: string;
   /** Chart notes in this range, and the panel to add and edit them. */
@@ -157,7 +165,7 @@ export function DashboardView(props: DashboardViewProps) {
           </PopoverButton>
         ),
     },
-    ...(props.salePicker
+    ...(props.salePicker || saleEvent || salePage
       ? [
           {
             id: "sale-count" as const,
@@ -165,7 +173,7 @@ export function DashboardView(props: DashboardViewProps) {
             change: stats?.sales?.change ?? null,
             action: saleEvent || salePage ? props.salePicker : undefined,
             children:
-              saleEvent || salePage ? undefined : (
+              saleEvent || salePage || !props.salePicker ? undefined : (
                 <PopoverButton
                   id="sale-pick"
                   panel={props.salePicker}
@@ -193,9 +201,11 @@ export function DashboardView(props: DashboardViewProps) {
         points={points}
         caption={points ? chartCaption(points, window.granularity, period) : ""}
         chart={
-          points ? (
+          !points ? null : props.demo ? (
+            <StaticLineChart points={points} notes={marks} />
+          ) : (
             <VisitorsChartLazy points={points} notes={marks} canAddNotes={!!props.notesPanel} />
-          ) : null
+          )
         }
         dimmed={dimmed}
         live={props.live}
@@ -265,17 +275,25 @@ export function DashboardView(props: DashboardViewProps) {
 
   return (
     <>
-      <TopBar
-        basePath={props.basePath}
-        status={props.status}
-        settingsHref={props.siteId ? (settingsRoutes.site(props.siteId) as Route) : undefined}
-      />
+      {props.demo ? null : (
+        <TopBar
+          basePath={props.basePath === "/demo" ? undefined : props.basePath}
+          status={props.status}
+          settingsHref={props.siteId ? (settingsRoutes.site(props.siteId) as Route) : undefined}
+        />
+      )}
       <main id="main" className="pb-16">
         <Container className="flex flex-col gap-4 pt-5">
           <h1 className="sr-only">Dashboard</h1>
           <OverviewToolbar
             site={props.site}
-            menu={rangeMenu(range, window, props.basePath ?? "/dashboard", query)}
+            menu={rangeMenu(
+              range,
+              window,
+              props.basePath ?? "/dashboard",
+              query,
+              props.defaultRange,
+            )}
             period={isPreset(range) ? period : null}
             note={freshnessNote(window)}
           />

@@ -2,12 +2,13 @@ import { ArrowRightIcon, LinkIcon, LockIcon, SparklesIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { Container } from "@/components/shared/container";
+import { RollingAssistant } from "./rolling-assistant";
 
 const steps = [
   { title: "Copy your link", body: "simpledash.app/mcp, from Settings → AI assistants." },
   {
     title: "Paste it into your assistant",
-    body: "Claude, ChatGPT, Claude Code, Codex or Cursor: add it as a custom connector.",
+    body: "Claude, ChatGPT, Gemini, Perplexity, Cursor, Claude Code or Codex: add it as a custom connector.",
   },
   {
     title: "Sign in once, then ask",
@@ -15,15 +16,17 @@ const steps = [
   },
 ];
 
-const questions = [
-  "How did my sites do last week?",
-  "Which sources brought signups this month?",
-  "Is my pricing page in Google?",
+/** Questions for both Google Analytics and Search Console, and the tools that answer them. */
+const questions: { text: string; tools?: string[] }[] = [
+  { text: "How did my sites do last week?", tools: ["get_overview", "what_changed"] },
+  { text: "Which sources brought signups this month?" },
+  { text: "Which pages rank on Google but bring no signups?", tools: ["page_report"] },
+  { text: "Is my pricing page in Google?" },
 ];
 
 /**
- * "Ask Claude about your Google Analytics" (docs/SPEC.md sections 17 and 32): SimpleDash as a
- * connector for AI assistants. The drawing is plain HTML with no numbers in it, like the
+ * "Ask Claude about your Google Analytics and Search Console", with the assistant's name
+ * rolling (docs/SPEC.md sections 17 and 32): SimpleDash as a connector for AI assistants. The drawing is plain HTML with no numbers in it, like the
  * other drawings on the page: it shows the shape of a chat, never made-up results.
  */
 export function AskAssistant() {
@@ -37,18 +40,23 @@ export function AskAssistant() {
         <div className="flex flex-col gap-6">
           <p className="inline-flex items-center gap-1.5 self-start rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
             <SparklesIcon className="size-3.5 text-primary" aria-hidden="true" />
-            Works in Claude and ChatGPT
+            Works in Claude, ChatGPT, Gemini and more
           </p>
           <h2
             id="ai-title"
             className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
           >
-            Ask Claude about your Google Analytics. One link.
+            {/* The name has the line to itself, so a longer one moves nothing. */}
+            <span className="-mb-[0.1em] flex gap-[0.25em] leading-[1.2]">
+              Ask <RollingAssistant />
+            </span>{" "}
+            about your Google Analytics and Search Console. One link.
           </h2>
           <p className="text-lg text-pretty text-muted-foreground">
-            Paste one link into your AI assistant and ask about your visitors, sources, signups and
-            Google searches, for every site, in the chat you already use. No setup guide, no Google
-            Cloud project, and it can&apos;t change anything.
+            Paste one link into your AI assistant and ask about your visitors, sources and signups,
+            and the searches, clicks and positions you get in Google, for every site, in the chat
+            you already use. No setup guide, no Google Cloud project, and it can&apos;t change
+            anything.
           </p>
           <ol className="flex flex-col gap-4">
             {steps.map((step, i) => (
@@ -95,15 +103,15 @@ function ChatDrawing() {
           Read-only
         </span>
       </div>
-      {questions.map((q, i) => (
-        <div key={q} className="flex flex-col gap-2">
+      {questions.map((q) => (
+        <div key={q.text} className="flex flex-col gap-2">
           <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-primary-foreground">
-            {q}
+            {q.text}
           </p>
-          {i === 0 ? (
+          {q.tools ? (
             <div className="flex max-w-[90%] flex-col gap-2 self-start rounded-2xl rounded-bl-md bg-muted px-3.5 py-3">
               <div className="flex flex-wrap gap-1.5">
-                {["get_overview", "what_changed"].map((tool) => (
+                {q.tools.map((tool) => (
                   <span
                     key={tool}
                     className="inline-flex items-center gap-1 rounded-full border bg-card px-2 py-0.5 font-mono text-xs leading-4 text-muted-foreground"

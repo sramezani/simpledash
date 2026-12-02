@@ -17,13 +17,7 @@ import { brand } from "@/config/theme";
 import { chartCaption, chartPoints, periodLabel } from "@/lib/charts/series";
 import { formatDuration, formatNumber } from "@/lib/format";
 import { deriveStats } from "@/lib/ga4/derive";
-import {
-  freshnessNote,
-  isPreset,
-  previousPeriodWords,
-  rangeMenu,
-  type RangeType,
-} from "@/lib/ga4/ranges";
+import { freshnessNote, isPreset, previousPeriodWords, rangeMenu } from "@/lib/ga4/ranges";
 import type { PublicView as View } from "@/lib/public-page/view";
 
 type LiveViewData = Extract<View, { kind: "live" }>;
@@ -33,21 +27,15 @@ export function PublicView({
   view,
   basePath = `/p/${view.slug}`,
   query,
-  defaultRange,
   live,
-  embedded = false,
 }: {
   view: LiveViewData;
-  /** Where the date menu links to (the demo and the dev preview pass their own path). */
+  /** Where the date menu links to (the dev preview passes its own path). */
   basePath?: string;
   /** Other search params the date menu keeps (dev preview). */
   query?: Record<string, string>;
-  /** The range shown without `?range=` (the demo's differs). */
-  defaultRange?: RangeType;
-  /** Replaces the live count, e.g. with sample data in the demo and the dev preview. */
+  /** Replaces the live count, e.g. with sample data in the dev preview. */
   live?: React.ReactNode;
-  /** Shown inside the landing page's browser frame: links leave the frame. */
-  embedded?: boolean;
 }) {
   const { cards, reports, window, range, signupEvent, comparisonGap } = view;
   const has = (id: string) => (cards as string[]).includes(id);
@@ -104,7 +92,7 @@ export function PublicView({
         <Container className="flex flex-col gap-4 pt-5 sm:pt-6">
           <OverviewToolbar
             site={<SiteChip as="h1" domain={view.label} label={view.label} />}
-            menu={rangeMenu(range, window, basePath, query, defaultRange)}
+            menu={rangeMenu(range, window, basePath, query)}
             period={isPreset(range) ? period : null}
             note={freshnessNote(window)}
           />
@@ -168,19 +156,18 @@ export function PublicView({
           ) : null}
         </Container>
       </main>
-      {view.poweredBy ? <PoweredBy embedded={embedded} /> : null}
+      {view.poweredBy ? <PoweredBy /> : null}
     </>
   );
 }
 
-/** The "Powered by SimpleDash" link on public pages of owners who don't pay (trial). Inside the demo frame it opens the whole page. */
-export function PoweredBy({ embedded = false }: { embedded?: boolean }) {
+/** The "Powered by SimpleDash" link on public pages of owners who don't pay (trial). */
+export function PoweredBy() {
   return (
     <footer className="border-t">
       <Container className="flex justify-center py-6">
         <Link
-          href={(embedded ? "/" : brand.url) as Route}
-          target={embedded ? "_top" : undefined}
+          href={brand.url as Route}
           className="inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground"
         >
           <LogoMark className="size-5 text-brand" />

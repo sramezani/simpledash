@@ -95,7 +95,10 @@ const SOURCES: [string, number][] = [
   ["claude.ai", 0.008],
 ];
 
-/** Signups and sales per visitor, by source, for the sample's sales by source. */
+/** What one sample sale is worth. */
+const SALE_PRICE = 19;
+
+/** Signups and sales per visitor, by source: which sources the sample's goals come from. */
 const GOALS: [string, number, number][] = [
   ["google", 0.03, 0.006],
   ["(direct)", 0.045, 0.011],
@@ -147,42 +150,78 @@ function thenFactor(source: string): number {
   return 0.85 + noise(source) * 0.3;
 }
 
-/** Splits a count into whole parts that add up to it (the last part takes the rest). */
-function wholeParts<T extends string>(total: number, shares: [T, number][]): [T, number][] {
-  let left = total;
-  return shares.map(([name, share], i) => {
-    const part = i === shares.length - 1 ? left : Math.min(left, Math.round(total * share));
-    left -= part;
-    return [name, part];
+/** Splits a count into whole parts by weight that add up to it exactly. */
+export function wholeShares(total: number, weights: number[]): number[] {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (sum <= 0) return weights.map(() => 0);
+  let used = 0;
+  let before = 0;
+  return weights.map((weight) => {
+    before += weight;
+    const upTo = Math.round((total * before) / sum);
+    const part = upTo - used;
+    used = upTo;
+    return part;
   });
+}
+
+/** The sample's signups and sales per visitor, now and the period before. */
+const GOAL_RATES = {
+  now: { signups: 0.031, sales: 0.006 },
+  then: { signups: 0.027, sales: 0.007 },
+};
+
+/**
+ * Sample signups and sales by source, now and the period before. They add up to the
+ * Signups and Sales numbers.
+ */
+function sampleGoals(visitors: number, period: "now" | "then") {
+  const rates = GOAL_RATES[period];
+  const weight = (source: string) =>
+    (SOURCES.find(([s]) => s === source)?.[1] ?? 0) * (period === "then" ? thenFactor(source) : 1);
+  const signups = wholeShares(
+    Math.round(visitors * rates.signups),
+    GOALS.map(([source, rate]) => weight(source) * rate),
+  );
+  const sales = wholeShares(
+    Math.round(visitors * rates.sales),
+    GOALS.map(([source, , rate]) => weight(source) * rate),
+  );
+  return GOALS.map(([source], i) => ({ source, signups: signups[i]!, sales: sales[i]! }));
+}
+
+/** Sample signups and sales by landing page, adding up to the same numbers. */
+function sampleLandingGoals(visitors: number) {
+  const weights = SEARCH_LANDING.map(([, share, rate]) => share * rate);
+  const signups = wholeShares(Math.round(visitors * GOAL_RATES.now.signups), weights);
+  const sales = wholeShares(Math.round(visitors * GOAL_RATES.now.sales), weights);
+  return SEARCH_LANDING.map(([path], i) => ({ path, signups: signups[i]!, sales: sales[i]! }));
 }
 
 /** Sample signups and sales per first source → last source, consistent with goals_sources. */
 function samplePaths(current: number) {
-  return GOALS.flatMap(([last, signupRate, saleRate]) => {
-    const visitors = current * (SOURCES.find(([s]) => s === last)?.[1] ?? 0);
-    const signups = Math.round(visitors * signupRate);
-    const sales = Math.round(visitors * saleRate);
+  return sampleGoals(current, "now").flatMap(({ source: last, signups, sales }) => {
     const firsts = FIRST_VISITS[last] ?? [[last, 1]];
-    const signupParts = new Map(wholeParts(signups, firsts));
-    const saleParts = new Map(wholeParts(sales, firsts));
-    return firsts.map(([first]) => ({
+    const weights = firsts.map(([, share]) => share);
+    const signupParts = wholeShares(signups, weights);
+    const saleParts = wholeShares(sales, weights);
+    return firsts.map(([first], i) => ({
       first,
       last,
-      signups: signupParts.get(first) ?? 0,
-      sales: saleParts.get(first) ?? 0,
+      signups: signupParts[i]!,
+      sales: saleParts[i]!,
     }));
   });
 }
 
 /** Sample counts grouped by days from the first visit. */
 function sampleDays(total: number) {
-  const [sameDay, week, month, later] = wholeParts(total, [
-    ["sameDay", 0.45],
-    ["week", 0.3],
-    ["month", 0.15],
-    ["later", 0.1],
-  ]).map(([, n]) => n) as [number, number, number, number];
+  const [sameDay, week, month, later] = wholeShares(total, [0.45, 0.3, 0.15, 0.1]) as [
+    number,
+    number,
+    number,
+    number,
+  ];
   return { sameDay, week, month, later, unknown: 0 };
 }
 
@@ -357,8 +396,8 @@ function samplePayload<R extends ReportName>(report: R, window: RangeWindow): Pa
         ["click", 0.08, 0.05, 0.075],
         ["form_start", 0.052, 0.045, 0.05],
         ["form_submit", 0.018, 0.016, 0.017],
-        [SAMPLE_SIGNUP_EVENT, 0.031, 0.029, 0.027],
-        [SAMPLE_SALE_EVENT, 0.006, 0.006, 0.007],
+        [SAMPLE_SIGNUP_EVENT, GOAL_RATES.now.signups, 0.029, GOAL_RATES.then.signups],
+        [SAMPLE_SALE_EVENT, GOAL_RATES.now.sales, 0.006, GOAL_RATES.then.sales],
         ["file_download", 0.012, 0.009, 0.011],
         ["view_search_results", 0.02, 0.012, 0.022],
         ["trial_started", 0.009, 0.009, 0.0],
@@ -445,40 +484,29 @@ function samplePayload<R extends ReportName>(report: R, window: RangeWindow): Pa
       })).filter((r) => r.signups > 0),
       complete: true,
     }),
-    // Signups and sales by source: [source, signups per visitor, sales per visitor].
     goals_sources: () => ({
-      rows: GOALS.map(([source, signupRate, saleRate]) => {
-        const visitors = current * (SOURCES.find(([s]) => s === source)?.[1] ?? 0);
-        return {
-          source,
-          label: sourceLabel(source),
-          events: {
-            [SAMPLE_SIGNUP_EVENT]: Math.round(visitors * signupRate),
-            [SAMPLE_SALE_EVENT]: Math.round(visitors * saleRate),
-          },
-        };
-      }),
+      rows: sampleGoals(current, "now").map(({ source, signups, sales }) => ({
+        source,
+        label: sourceLabel(source),
+        events: { [SAMPLE_SIGNUP_EVENT]: signups, [SAMPLE_SALE_EVENT]: sales },
+      })),
     }),
     goals_landing: () => ({
-      rows: SEARCH_LANDING.map(([path, share, rate]) => ({
+      rows: sampleLandingGoals(current).map(({ path, signups, sales }) => ({
         path,
-        events: {
-          [SAMPLE_SIGNUP_EVENT]: Math.round(current * share * rate * 1.6),
-          [SAMPLE_SALE_EVENT]: Math.round(current * share * rate * 0.35),
-        },
+        events: { [SAMPLE_SIGNUP_EVENT]: signups, [SAMPLE_SALE_EVENT]: sales },
       })),
     }),
     sale_page_sources: () => ({ rows: [] }),
     sale_page_landing: () => ({ rows: [] }),
     purchase_sources: () => {
-      const rows = GOALS.map(([source, , saleRate]) => {
-        const visitors = current * (SOURCES.find(([s]) => s === source)?.[1] ?? 0);
-        return {
+      const rows = sampleGoals(current, "now")
+        .map(({ source, sales }) => ({
           source,
           label: sourceLabel(source),
-          revenue: Math.round(visitors * saleRate) * 19,
-        };
-      }).filter((r) => r.revenue > 0);
+          revenue: sales * SALE_PRICE,
+        }))
+        .filter((r) => r.revenue > 0);
       return { rows, total: rows.reduce((a, r) => a + r.revenue, 0) };
     },
     first_goals: () => {
@@ -501,7 +529,7 @@ function samplePayload<R extends ReportName>(report: R, window: RangeWindow): Pa
     first_purchase: () => {
       const byFirst = new Map<string, number>();
       for (const p of samplePaths(current))
-        byFirst.set(p.first, (byFirst.get(p.first) ?? 0) + p.sales * 19);
+        byFirst.set(p.first, (byFirst.get(p.first) ?? 0) + p.sales * SALE_PRICE);
       const rows = [...byFirst]
         .filter(([, revenue]) => revenue > 0)
         .map(([source, revenue]) => ({ source, label: sourceLabel(source), revenue }))
@@ -546,34 +574,28 @@ function samplePayload<R extends ReportName>(report: R, window: RangeWindow): Pa
       complete: true,
     }),
     change_goals: () => ({
-      rows: GOALS.flatMap(([source, signupRate, saleRate]) => {
-        const share = SOURCES.find(([s]) => s === source)?.[1] ?? 0;
-        const now = current * share;
-        const then = previous * share * thenFactor(source);
-        return LANDING.map(([path, landShare]) => {
-          const thenLand = thenShare(source, path);
-          return {
-            source,
-            path,
-            now: {
-              [SAMPLE_SIGNUP_EVENT]: Math.round(now * landShare * signupRate),
-              [SAMPLE_SALE_EVENT]: Math.round(now * landShare * saleRate),
-            },
-            then: {
-              [SAMPLE_SIGNUP_EVENT]: Math.round(then * thenLand * signupRate),
-              [SAMPLE_SALE_EVENT]: Math.round(then * thenLand * saleRate),
-            },
-          };
-        });
+      rows: sampleGoals(current, "now").flatMap((now, i) => {
+        const then = sampleGoals(previous, "then")[i]!;
+        const nowWeights = LANDING.map(([, share]) => share);
+        const thenWeights = LANDING.map(([path]) => thenShare(now.source, path));
+        const signups = wholeShares(now.signups, nowWeights);
+        const sales = wholeShares(now.sales, nowWeights);
+        const thenSignups = wholeShares(then.signups, thenWeights);
+        const thenSales = wholeShares(then.sales, thenWeights);
+        return LANDING.map(([path], at) => ({
+          source: now.source,
+          path,
+          now: { [SAMPLE_SIGNUP_EVENT]: signups[at]!, [SAMPLE_SALE_EVENT]: sales[at]! },
+          then: { [SAMPLE_SIGNUP_EVENT]: thenSignups[at]!, [SAMPLE_SALE_EVENT]: thenSales[at]! },
+        }));
       }),
       complete: true,
     }),
     change_sale_page: () => ({ rows: [], complete: true }),
     purchase_landing: () => {
-      const rows = SEARCH_LANDING.map(([path, share, rate]) => ({
-        path,
-        revenue: Math.round(current * share * rate * 0.35) * 19,
-      })).filter((r) => r.revenue > 0);
+      const rows = sampleLandingGoals(current)
+        .map(({ path, sales }) => ({ path, revenue: sales * SALE_PRICE }))
+        .filter((r) => r.revenue > 0);
       return { rows, total: rows.reduce((a, r) => a + r.revenue, 0) };
     },
   };

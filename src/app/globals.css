@@ -600,3 +600,75 @@
     }
   }
 }
+
+/*
+ * "Ask Claude" (docs/SPEC.md section 32): the assistant's name rolls through five names and
+ * back to the first, which is in the list twice (components/marketing/rolling-assistant.tsx).
+ * It pauses under the pointer. The keyframes have one stop per name: 2.4 seconds each.
+ *
+ * .ai-center: a centred line that ends with the name. The name's room is as wide as the
+ * longest one, so the line slides by half of what each name leaves empty: measured in Geist
+ * semibold with tight tracking (Claude 3.22em, ChatGPT 4.07, Gemini 3.19, Perplexity 4.58,
+ * Cursor 3.07). Only `translate` moves, so there's no layout shift.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .ai-names {
+    animation: ai-names 12s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @media (width >= 64rem) {
+    .ai-center {
+      animation: ai-center 12s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+  }
+  :is(h1, h2):hover :is(.ai-names, .ai-center) {
+    animation-play-state: paused;
+  }
+}
+@keyframes ai-center {
+  0%,
+  15%,
+  100% {
+    translate: 0.68em 0;
+  }
+  20%,
+  35% {
+    translate: 0.26em 0;
+  }
+  40%,
+  55% {
+    translate: 0.7em 0;
+  }
+  60%,
+  75% {
+    translate: 0 0;
+  }
+  80%,
+  95% {
+    translate: 0.76em 0;
+  }
+}
+@keyframes ai-names {
+  0%,
+  15% {
+    translate: 0 0;
+  }
+  20%,
+  35% {
+    translate: 0 calc(-100% / 6);
+  }
+  40%,
+  55% {
+    translate: 0 calc(-200% / 6);
+  }
+  60%,
+  75% {
+    translate: 0 calc(-300% / 6);
+  }
+  80%,
+  95% {
+    translate: 0 calc(-400% / 6);
+  }
+  100% {
+    translate: 0 calc(-500% / 6);
+  }
+}

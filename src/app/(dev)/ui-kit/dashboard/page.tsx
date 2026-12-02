@@ -16,38 +16,31 @@ import {
 } from "@/components/dashboard/states";
 import { PickerChange } from "@/components/cards/signup-change";
 import { GoalPicker } from "@/components/cards/goal-picker";
-import { eventDetail } from "@/lib/ga4/event-detail";
 import { pickerEvents } from "@/lib/ga4/event-rows";
 import { ChartNotes } from "@/components/charts/chart-notes";
 import { LiveButton } from "@/components/globe/live-button";
 import { EmailNotice } from "@/components/dashboard/email-notice";
 import { ShareCard } from "@/components/dashboard/share-card";
 import { SiteSwitcher } from "@/components/dashboard/site-switcher";
-import { SearchCard } from "@/components/search/search-card";
+import { SampleChanges, SampleSales, SampleSearch } from "@/components/dashboard/sample-cards";
 import { SearchConnect, SearchProblemCard } from "@/components/search/search-states";
 import { TrialEnded } from "@/components/dashboard/trial-ended";
 import { TrialChip } from "@/components/shared/trial-chip";
-import { sampleSearchCard, sampleWeeklyPick } from "@/lib/search-console/sample";
-import { SearchActionPanel } from "@/components/search/search-action";
 import type { PropertyList } from "@/lib/ga4/property-choice";
 import { SiteChip } from "@/components/shared/site-chip";
 import { Badge } from "@/components/ui/badge";
 import { uiKitEnabled } from "@/lib/env";
-import { comparisonGap, parseRange, previousPeriodWords, rangeWindow } from "@/lib/ga4/ranges";
+import { addDays, comparisonGap, parseRange, rangeWindow } from "@/lib/ga4/ranges";
 import { REPORTS } from "@/lib/ga4/reports";
-import { addDays } from "@/lib/ga4/ranges";
+import { sampleEventDetails } from "@/lib/ga4/sample/details";
 import {
   sampleLive,
   sampleReports,
   SAMPLE_SALE_EVENT,
   SAMPLE_SIGNUP_EVENT,
 } from "@/lib/ga4/sample/sample";
-import { SalesCard } from "@/components/cards/sales-card";
-import { WhatChangedCard } from "@/components/cards/what-changed-card";
 import { SendEvents } from "@/components/dashboard/analytics-events";
 import { AUTH_PARAM, authEvent } from "@/lib/analytics/events";
-import { metricChanges } from "@/lib/changes/breakdown";
-import { formatDayRange } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Dashboard preview",
@@ -197,16 +190,6 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
   const range = parseRange(params.range);
   const window = rangeWindow(range, "Europe/Amsterdam");
   const reports = sampleReports(window, REPORTS);
-  const extra = sampleReports(window, [
-    "goals_sources",
-    "goals_landing",
-    "purchase_sources",
-    "purchase_landing",
-    "first_goals",
-    "first_purchase",
-    "goal_paths",
-    "goal_days",
-  ]);
   // A payment page among the sources, to show the owner's warning.
   if (pro) {
     reports.sources.data = {
@@ -256,28 +239,6 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
       action={noopPick}
     />
   );
-  // Each event's detail panel, from the sample reports.
-  const detailReports = sampleReports(window, [
-    "event_days",
-    "event_pages",
-    "event_sources",
-    "event_extra",
-  ]);
-  const sampleDetails = Object.fromEntries(
-    Object.keys(reports.actions.data.current).map((name) => [
-      name,
-      {
-        ...eventDetail(name, {
-          actions: reports.actions.data,
-          days: detailReports.event_days.data,
-          pages: detailReports.event_pages.data,
-          sources: detailReports.event_sources.data,
-          extra: detailReports.event_extra.data,
-        }),
-        granularity: window.granularity,
-      },
-    ]),
-  );
   const previewNotes =
     state === "normal"
       ? [
@@ -288,39 +249,14 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
           },
         ]
       : [];
-  const searchData = sampleSearchCard(window.current, { signupEvent });
-  const changeReports = sampleReports(window, ["change_paths", "change_goals"]);
   const changes =
     empty || state === "no-data" || state === "revoked" ? null : (
-      <WhatChangedCard
-        metrics={metricChanges(
-          {
-            totals: reports.totals.data,
-            sources: reports.sources.data,
-            actions: reports.actions.data,
-            paths: changeReports.change_paths.data,
-            goals: changeReports.change_goals.data,
-            salePageCells: null,
-          },
-          {
-            signupEvent,
-            saleEvent: SAMPLE_SALE_EVENT,
-            salePage: null,
-            goals: true,
-            search: pro ? searchData.insights.changed : null,
-          },
-        )}
-        versus={`vs ${previousPeriodWords(range)}`}
+      <SampleChanges
+        range={range}
+        window={window}
+        signupEvent={signupEvent}
+        search={pro}
         missing={state === "no-history" ? "Not enough history to compare" : null}
-        exportInfo={{ site: "yoursite.com", ...window.current }}
-        searchDays={
-          pro
-            ? formatDayRange(
-                searchData.insightsWindow.current.start,
-                searchData.insightsWindow.current.end,
-              )
-            : null
-        }
       />
     );
   const zero = {
@@ -358,7 +294,7 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
             picker={picker("sale")}
           />
         }
-        eventDetail={{ sample: sampleDetails }}
+        eventDetail={{ sample: sampleEventDetails(window) }}
         useAs={{ signup: noopPick, sale: noopPick }}
         comparisonGap={
           state === "no-history" ? "Not enough history to compare" : comparisonGap(window, null)
@@ -399,50 +335,20 @@ async function Preview({ searchParams }: Pick<PageProps<"/ui-kit/dashboard">, "s
         ownerTips
         sales={
           pro ? (
-            <SalesCard
-              data={{
-                sources: reports.sources.data,
-                landing: reports.landing.data,
-                goalsSources: extra.goals_sources.data,
-                goalsLanding: extra.goals_landing.data,
-                pageSources: null,
-                pageLanding: null,
-                purchaseSources: extra.purchase_sources.data,
-                purchaseLanding: extra.purchase_landing.data,
-                firstGoals: extra.first_goals.data,
-                firstPages: null,
-                firstPurchase: extra.first_purchase.data,
-                goalPaths: extra.goal_paths.data,
-                pagePaths: null,
-                goalDays: extra.goal_days.data,
-                pageDays: null,
-              }}
-              signupEvent={SAMPLE_SIGNUP_EVENT}
-              saleEvent={SAMPLE_SALE_EVENT}
-              salePage={null}
-              currency="EUR"
-              exportInfo={{ site: "yoursite.com", ...window.current }}
+            <SampleSales
+              window={window}
               settingsHref="/ui-kit/settings?state=pro&page=site#sales"
             />
           ) : null
         }
         search={
           pro ? (
-            <SearchCard
-              data={searchData}
-              action={
-                <SearchActionPanel
-                  pick={sampleWeeklyPick(window.current, {
-                    signupEvent,
-                    done: state === "search-done",
-                  })}
-                  markDone={noopDone}
-                  signupEvent={signupEvent}
-                />
-              }
-              siteName="yoursite.com"
+            <SampleSearch
+              window={window}
               signupEvent={signupEvent}
               settingsHref="/ui-kit/settings?state=pro&page=site#search"
+              markDone={noopDone}
+              done={state === "search-done"}
             />
           ) : state === "search-connect" ? (
             <SearchConnect connect={noop} />

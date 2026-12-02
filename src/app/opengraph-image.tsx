@@ -33,8 +33,8 @@ export default function OpenGraphImage() {
         <span
           style={{ fontSize: 32, color: c["muted-foreground"], lineHeight: 1.35, maxWidth: 980 }}
         >
-          A simple GA4 dashboard for all your sites: visitors, sources, top pages and signups on one
-          page. No tracking script, nothing to build.
+          On one page, or just ask Claude, ChatGPT or Gemini. For all your sites, with no tracking
+          script and nothing to build.
         </span>
       </div>
       <div

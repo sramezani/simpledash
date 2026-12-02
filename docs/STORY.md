@@ -4,6 +4,43 @@ A dated log with one entry per session. **Newest entry first.**
 
 It is written for future Claude sessions: read the latest entry before starting work. Ideas that fall outside the roadmap go here too (Working rule 5).
 
+## 2026-12-02 · Session 25 · Landing: a new title, the AI section, and a demo with the whole dashboard
+
+Siamak asked for a better landing title and subtitle, whether the AI part should say more and come before the demo, and for the AI heading to name both Google sources and not only Claude.
+
+### Done
+
+- `ask-assistant.tsx`: "Ask **Claude** about your Google Analytics and Search Console. One link." The name rolls through Claude, ChatGPT, Gemini, Perplexity and Cursor (`.ai-names` in `globals.css`, CSS only, one keyframe stop per name: change the list and the keyframes together). The paragraph names searches, clicks and positions; the drawing has "Which pages rank on Google but bring no signups?" (`page_report`, which joins both). The pill and step 2 list more assistants.
+- FAQ answer: all seven assistants, and Search Console.
+- SPEC section 32, DECISIONS, CHECKLIST.
+
+- **Hero (Siamak's title):** "GA4 and Search Console, in plain words. / On one page, or just ask **Claude**", the name rolling (`rolling-assistant.tsx`, shared with the AI section). From `lg` the name ends the second line, which slides with `translate` (`.ai-center`) so it stays centred; below that the name has its own line. `brand.tagline` is the first line, so the footer and the social image changed too. New subtitle (`brand.description`); it no longer says "30 days free." (the button and the line under it do), so `plans.test.ts` checks `brand.summary` only.
+- **Order:** the AI section moved to right after the demo (1,427 px down instead of 2,679 at 1440 px). The demo stays first: it's the proof, and the AI section is about 800 px tall.
+
+- **Search results:** title "SimpleDash: Simple GA4 & Search Console Dashboard, or Ask AI" (60 characters, was "Simple GA4 Dashboard for All Your Sites"), a new `brand.summary`, the social image's small text, and the definition in `llms.txt` (which now lists all seven assistants), CONTENT-PLAN section 3, README and the FAQ.
+
+- **Live demo (Siamak: "everything we have in the main demo"):** `/demo`, framed on the landing page and on its own, is now the real `DashboardView` on sample data with a new `demo` prop (no top bar, server-rendered chart). It gained Sales, chart notes, What changed, Actions with event panels, What brings customers, Google search with the weekly pick. New: `components/dashboard/sample-cards.tsx` (shared with the dev preview, which lost its copy) and `lib/ga4/sample/details.ts`. `StaticLineChart` takes `notes`; `SearchCard.settingsHref` can be null and `markDone` can be left out. `PublicView` and `getPublicView` lost their demo options; `lib/public-page/demo.ts` is gone.
+- **What was wrong before:** the demo was set to `/p/meetline-me`, which is off, so production showed sample data under a banner that said "A real public stats page". Now it always says "Sample data".
+- **The sample adds up:** Sales said 36 while What brings customers counted 38, landing pages counted more signups than there were, and Google search totals were 4 times their rows at some ranges. Signups and sales now split from the same totals (`sampleGoals`, `wholeShares`), with a test for 7 days, 30 days, 12 months and today.
+- **Two small fixes on the real dashboard, seen in the demo:** "What changed" clipped five-digit numbers ("11,790 → 20,584" at 12 months), and its "vs …" text sat higher than the heading. The skip link has `target="_self"`, because the frame opens links in a new tab.
+- `llms.txt`, README, SPEC sections 5, 11, 12 and 17, `docs/ui.md`, `docs/ga4.md`, `docs/public-page.md`, CONTENT-PLAN; three "live example" links now go to `/p/simpledash-app`.
+
+### Not changed (Siamak's call)
+
+- The Works with band still says "Claude and ChatGPT".
+
+### Checks
+
+- `npm run check` passes (75 files, 605 tests). Browser at 1440, 1280, 1024, 768 and 375 px: the H1 is two lines from 1024 px, its height doesn't change between names, the second line stays centred within 0.3 px for each name, and nothing scrolls sideways. Footer and social image seen with the new line.
+- Not checked: reduced motion in the browser, Lighthouse. The local database wasn't running, so the demo frame and the footer numbers showed errors locally (not from this change).
+- Demo: checked in the browser at 1440 and 375 px (frame, `/demo`, 7 days, 12 months and today, the event panel, the date menu inside the frame, the globe); nothing scrolls sideways and no Recharts or MapLibre file loads until the globe opens. `npm run check` passes (76 files, 610 tests), Prettier is clean and the production build passes (`/demo` is partly prerendered). Not checked: Lighthouse, a keyboard-only pass of the demo, and the frame on a real phone.
+- The landing now names Gemini, Perplexity and Cursor; connecting `/mcp` for real in each app is still an open task in CHECKLIST.
+
+### Learned
+
+- A hidden Browser pane stops React's streamed reveals, so `innerText` is almost empty there: read `textContent`, or show the pane.
+- CSS content (`before:content-[attr(data-name)]`) keeps rolling names out of the heading's text, so search engines read one sentence.
+
 ## 2026-11-29 · Session 24 · Content audit: are we at risk of an "AI content" drop?
 
 Siamak shared X posts from founders whose AI-written pages lost almost all Google impressions within weeks, and asked whether our content could go the same way. Read-only audit; nothing in `content/` or `src/` was changed.
@@ -80,7 +117,7 @@ Siamak shared X posts from founders whose AI-written pages lost almost all Googl
 - The form flagged every tool for a missing `annotations.title`, and one policy box says tool descriptions contain no instructions about model behaviour or other tools. Five of ours did ("Call this first…", "Start here…", "Read it before building a report", "Use it for questions…", "Use them to line up numbers…"), and the shared `site` input named `list_sites`. Fixed: `readOnlyTool(title)` in `kit.ts` sets the title and annotations for all 18 tools (replacing three `readOnly` copies), the descriptions only say what each tool returns, the advice moved to `MCP_INSTRUCTIONS`, the server version is 1.2.0, and `tool-metadata.test.ts` keeps it that way.
 - `/docs/ai-assistants` and Settings → AI assistants now give ChatGPT's **Add** button and Gemini's **Customise → Connectors → + Custom**.
 - Checks: `npm run check` passes (75 files, 605 tests); the Settings preview's ChatGPT and Gemini tabs show the new steps.
-- **Siamak:** deploy, then in the submission go back to step 1 and pick SimpleDash again (or reconnect it) so the form reads the new tool texts, read the directory guidelines, tick the seven boxes and submit.
+- **Submitted for review** after Siamak deployed `1cd09b8` (live after about 4 minutes) and reconnected SimpleDash in Claude's settings. The form still showed the old tool texts (18 missing titles, "Call this first…") even after picking the connector again, so it reads Claude's own saved copy of the tool list, not the live server; the reviewer notes say version 1.2.0 has the titles and new descriptions. All seven policy boxes were ticked on Siamak's instruction (the first was already ticked). Claude answered "Server submitted for review"; review can take a few weeks and goes to the contact email.
 
 ## 2026-11-28 · Session 23 · No Stripe revenue, one plan with a trial, real events, SimpleDash in AI assistants
 

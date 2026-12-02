@@ -25,7 +25,8 @@ export function SearchActionPanel({
   signupEvent,
 }: {
   pick: WeeklyPick;
-  markDone: MarkDone;
+  /** Without it there is no "Mark as done" (the demo). */
+  markDone?: MarkDone;
   signupEvent: string | null;
 }) {
   const picks: PickView[] = pick.actions.map((a) => ({

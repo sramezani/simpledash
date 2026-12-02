@@ -1,6 +1,6 @@
 import { useId, type CSSProperties } from "react";
 import { formatCompact, formatNumber } from "@/lib/format";
-import { niceTicks, type ChartPoint } from "@/lib/charts/series";
+import { niceTicks, type ChartNoteMark, type ChartPoint } from "@/lib/charts/series";
 import { smoothPath } from "@/lib/charts/path";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,15 @@ import { cn } from "@/lib/utils";
  * labels stay crisp HTML, and hovering a point shows its tooltip with CSS only.
  * Screen readers get the caption and the "View as table" switch instead.
  */
-export function StaticLineChart({ points }: { points: ChartPoint[] }) {
+export function StaticLineChart({
+  points,
+  notes = [],
+}: {
+  points: ChartPoint[];
+  /** Chart notes (the live demo only): a marker on their day, and their text in its tooltip. */
+  notes?: ChartNoteMark[];
+}) {
+  const noteAt = new Map(notes.map((note) => [note.key, note.text]));
   const gradient = useId();
   const ticks = niceTicks(Math.max(...points.map((p) => p.visitors), 0));
   const top = ticks.at(-1) ?? 1;
@@ -85,6 +93,18 @@ export function StaticLineChart({ points }: { points: ChartPoint[] }) {
             vectorEffect="non-scaling-stroke"
           />
         </svg>
+        {points.map((p, i) =>
+          noteAt.has(p.key) ? (
+            <span
+              key={p.key}
+              aria-hidden="true"
+              className="absolute inset-y-0 -translate-x-1/2 border-l border-dashed border-warning"
+              style={{ left: `${x(i)}%` }}
+            >
+              <span className="absolute top-0 -left-px size-2.5 -translate-x-1/2 rounded-full border-2 border-warning bg-card" />
+            </span>
+          ) : null,
+        )}
         {last ? (
           <span
             aria-hidden="true"
@@ -108,8 +128,19 @@ export function StaticLineChart({ points }: { points: ChartPoint[] }) {
             </span>
           ) : null,
         )}
-        <HoverPoints points={points} xy={xy} />
+        <HoverPoints points={points} xy={xy} noteAt={noteAt} />
       </div>
+      {notes.length > 0 ? (
+        <ul className="sr-only">
+          {points.map((p) =>
+            noteAt.has(p.key) ? (
+              <li key={p.key}>
+                Note, {p.label}: {noteAt.get(p.key)}
+              </li>
+            ) : null,
+          )}
+        </ul>
+      ) : null}
     </div>
   );
 }
@@ -118,7 +149,15 @@ export function StaticLineChart({ points }: { points: ChartPoint[] }) {
  * One invisible column per point. Hovering a column shows a guide line, a dot and
  * the point's tooltip, with CSS only.
  */
-function HoverPoints({ points, xy }: { points: ChartPoint[]; xy: { x: number; y: number }[] }) {
+function HoverPoints({
+  points,
+  xy,
+  noteAt,
+}: {
+  points: ChartPoint[];
+  xy: { x: number; y: number }[];
+  noteAt: Map<string, string>;
+}) {
   return (
     <div aria-hidden="true" className="absolute inset-0">
       {points.map((p, i) => {
@@ -164,6 +203,9 @@ function HoverPoints({ points, xy }: { points: ChartPoint[]; xy: { x: number; y:
                 {formatNumber(p.visitors)} {p.visitors === 1 ? "visitor" : "visitors"}
               </span>
               {stillUpdating ? <span className="text-warning">Still updating</span> : null}
+              {noteAt.has(p.key) ? (
+                <span className="text-foreground">{noteAt.get(p.key)}</span>
+              ) : null}
             </span>
           </div>
         );

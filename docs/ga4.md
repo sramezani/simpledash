@@ -23,7 +23,8 @@ How SimpleDash reads Google Analytics. The plan is in `docs/SPEC.md` sections 7,
 | `event-rows.ts` | The Actions card's groups and rows from the events report: plain names, people and their share, pairs ("44 started a form, 12 sent one"), the picker's list | yes |
 | `event-detail.ts` | One event's detail from the four detail reports | |
 | `picker.ts` | `loadPickerEvents`: the last 30 days' events for the signup and sale pickers | |
-| `sample/sample.ts` | Sample data shaped like a small SaaS site, for the landing demo and the "no GA4" state | yes |
+| `sample/sample.ts` | Sample data shaped like a small SaaS site, for the live demo and the "no GA4" state. Every card's signups and sales add up to the numbers | yes |
+| `sample/details.ts` | The sample's event panels and chart notes | yes |
 | `live.ts`, `realtime.ts`, `geo/` | Live data for the live count and view: parsing (tested), fetching with a 20-second cache, places to coordinates (tested) | partly |
 
 ## Reading reports

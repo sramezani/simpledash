@@ -15,7 +15,7 @@ import { searchWindow } from "./window";
 
 const SITE = "https://yoursite.com";
 
-/** [search, page, impressions, clicks, position] this period and the one before. */
+/** [search, page, impressions, clicks, position] over 28 days, and the 28 before. */
 const QUERIES: [string, string, [number, number, number], [number, number, number]][] = [
   ["yoursite", "/", [2100, 980, 1.1], [1800, 860, 1.1]],
   ["yoursite pricing", "/pricing", [420, 210, 1.3], [350, 170, 1.4]],
@@ -57,11 +57,22 @@ const QUERIES: [string, string, [number, number, number], [number, number, numbe
   ["ga4 dashboard features", "/features", [1200, 55, 5.2], [1000, 41, 5.6]],
 ];
 
+type Cells = [number, number, number];
+
+/** A row's numbers for a period of `scale` times 28 days. */
+function scaled([impressions, clicks, position]: Cells, scale: number) {
+  return {
+    impressions: Math.round(impressions * scale),
+    clicks: Math.round(clicks * scale),
+    position,
+  };
+}
+
 /** Page totals: what the page rows add up to, plus the searches Google hides (about 12%). */
-function pages(index: 1 | 2) {
+function pages(index: 1 | 2, scale: number) {
   const byPage = new Map<string, { clicks: number; impressions: number; weighted: number }>();
   for (const q of QUERIES) {
-    const [imp, clicks, pos] = q[index + 1] as [number, number, number];
+    const { impressions: imp, clicks, position: pos } = scaled(q[index + 1] as Cells, scale);
     const p = byPage.get(q[1]) ?? { clicks: 0, impressions: 0, weighted: 0 };
     p.clicks += Math.round(clicks * 1.12);
     p.impressions += Math.round(imp * 1.12);
@@ -69,7 +80,8 @@ function pages(index: 1 | 2) {
     byPage.set(q[1], p);
   }
   // A page Google shows a lot near the top that almost nobody clicks.
-  byPage.set("/docs/api", { clicks: 3, impressions: 2800, weighted: 4.4 * 2800 });
+  const api = scaled([2800, 3, 4.4], scale);
+  byPage.set("/docs/api", { ...api, weighted: api.position * api.impressions });
   return [...byPage].map(([page, p]) => ({
     keys: [`${SITE}${page}`],
     clicks: p.clicks,
@@ -78,11 +90,11 @@ function pages(index: 1 | 2) {
   }));
 }
 
-function queryRows(index: 1 | 2) {
-  return QUERIES.map((q) => {
-    const [impressions, clicks, position] = q[index + 1] as [number, number, number];
-    return { keys: [q[0], `${SITE}${q[1]}`], clicks, impressions, position };
-  });
+function queryRows(index: 1 | 2, scale: number) {
+  return QUERIES.map((q) => ({
+    keys: [q[0], `${SITE}${q[1]}`],
+    ...scaled(q[index + 1] as Cells, scale),
+  }));
 }
 
 /** The sample site's Google search card for a dashboard range ending `end`. */
@@ -103,9 +115,9 @@ export function sampleSearchCard(
     clicks: rows.reduce((a, r) => a + r.clicks, 0),
     impressions: rows.reduce((a, r) => a + r.impressions, 0),
   });
-  const now = sum(pages(1));
-  const then = sum(pages(2));
   const scale = window.days / 28;
+  const now = sum(pages(1, scale));
+  const then = sum(pages(2, scale));
   const days: ScResponse = {
     rows: Array.from({ length: window.days }, (_, i) => {
       const date = addDays(window.current.start, i);
@@ -113,52 +125,24 @@ export function sampleSearchCard(
       const quiet = weekday === 0 || weekday === 6 ? 0.7 : 1.08;
       return {
         keys: [date],
-        clicks: Math.round((now.clicks / window.days) * quiet * scale * 4),
-        impressions: Math.round((now.impressions / window.days) * quiet * scale * 4),
+        clicks: Math.round((now.clicks / window.days) * quiet),
+        impressions: Math.round((now.impressions / window.days) * quiet),
       };
     }),
   };
-  const brandNow = QUERIES.filter((q) => q[0].includes("yoursite")).reduce(
-    (a, q) => a + q[2][1],
-    0,
-  );
-  const brandThen = QUERIES.filter((q) => q[0].includes("yoursite")).reduce(
-    (a, q) => a + q[3][1],
-    0,
-  );
-  const otherNow = QUERIES.filter((q) => !q[0].includes("yoursite")).reduce(
-    (a, q) => a + q[2][1],
-    0,
-  );
-  const otherThen = QUERIES.filter((q) => !q[0].includes("yoursite")).reduce(
-    (a, q) => a + q[3][1],
-    0,
-  );
+  const clicksOf = (index: 1 | 2, branded: boolean) =>
+    sum(queryRows(index, scale).filter((r) => r.keys[0]!.includes("yoursite") === branded)).clicks;
   const perDay = (total: number, i: number) =>
-    Math.round((total / window.days) * (0.75 + ((i * 37) % 10) / 20) * scale * 4);
+    Math.round((total / window.days) * (0.75 + ((i * 37) % 10) / 20));
 
   const overview = parseSearch(
     "search_overview",
     [
       {
-        rows: [
-          {
-            ...now,
-            clicks: Math.round(now.clicks * scale * 4),
-            impressions: Math.round(now.impressions * scale * 4),
-            position: 7.4,
-          },
-        ],
+        rows: [{ ...now, position: 7.4 }],
       },
       {
-        rows: [
-          {
-            ...then,
-            clicks: Math.round(then.clicks * scale * 4),
-            impressions: Math.round(then.impressions * scale * 4),
-            position: 8.1,
-          },
-        ],
+        rows: [{ ...then, position: 8.1 }],
       },
       days,
     ],
@@ -166,7 +150,12 @@ export function sampleSearchCard(
   );
   const insights = parseSearch(
     "search_insights",
-    [{ rows: queryRows(1) }, { rows: queryRows(2) }, { rows: pages(1) }, { rows: pages(2) }],
+    [
+      { rows: queryRows(1, scale) },
+      { rows: queryRows(2, scale) },
+      { rows: pages(1, scale) },
+      { rows: pages(2, scale) },
+    ],
     ctx,
   );
   const brand = parseSearch(
@@ -175,17 +164,17 @@ export function sampleSearchCard(
       {
         rows: Array.from({ length: window.days }, (_, i) => ({
           keys: [addDays(window.current.start, i)],
-          clicks: perDay(brandNow, i),
+          clicks: perDay(clicksOf(1, true), i),
         })),
       },
       {
         rows: Array.from({ length: window.days }, (_, i) => ({
           keys: [addDays(window.current.start, i)],
-          clicks: perDay(otherNow, i + 3),
+          clicks: perDay(clicksOf(1, false), i + 3),
         })),
       },
-      { rows: [{ clicks: Math.round(brandThen * scale * 4) }] },
-      { rows: [{ clicks: Math.round(otherThen * scale * 4) }] },
+      { rows: [{ clicks: clicksOf(2, true) }] },
+      { rows: [{ clicks: clicksOf(2, false) }] },
     ],
     ctx,
   );

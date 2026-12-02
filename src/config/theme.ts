@@ -33,22 +33,22 @@ const neutral = {
 
 export const brand = {
   name: "SimpleDash",
-  /** The landing page's headline (H1), the footer line and the social image. */
-  tagline: "Google Analytics, made simple.",
+  /** The first line of the landing page's headline (H1), the footer line and the social image. */
+  tagline: "GA4 and Search Console, in plain words.",
   /**
    * The landing page's <title> after "SimpleDash: ", with the words people search for
    * (docs/KEYWORD-RESEARCH.md section 4). The headline is for people, this is for search.
    */
-  title: "Simple GA4 Dashboard for All Your Sites",
+  title: "Simple GA4 & Search Console Dashboard, or Ask AI",
   /** The landing page's subheadline. */
   description:
-    "A simple GA4 dashboard for all your sites. See visitors, where they came from, top pages and signups on one page. No tracking script, nothing to build. 30 days free.",
+    "A simple Google Analytics dashboard for all your sites: visitors, sources, signups and Google searches. Or paste one link into your AI app and ask. No tracking script, nothing to build.",
   /**
    * One "X is a Y" sentence that search results and AI assistants can quote: the meta
    * description and the structured data. Same words as the definition in llms.txt.
    */
   summary:
-    "SimpleDash is a simple dashboard for Google Analytics 4 (GA4). Sign in with Google and see visitors, sources, top pages and signups on one page. 30 days free.",
+    "SimpleDash is a simple dashboard for Google Analytics 4 (GA4) and Search Console. See all your sites on one page, or ask Claude or ChatGPT. 30 days free.",
   /** Other names people use for us, for structured data. */
   alternateName: "SimpleDash GA4 dashboard",
   url: "https://simpledash.app",

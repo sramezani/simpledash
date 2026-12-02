@@ -20,7 +20,7 @@ describe("llmsText", () => {
     expect(text).toContain("[Privacy policy](https://simpledash.app/privacy)");
     expect(text.startsWith("# SimpleDash")).toBe(true);
     expect(text).toContain(
-      "> SimpleDash (simpledash.app) is a simple dashboard for Google Analytics 4 (GA4).",
+      "> SimpleDash (simpledash.app) is a simple dashboard for Google Analytics 4 (GA4) and Search Console.",
     );
   });
 

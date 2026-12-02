@@ -6,9 +6,9 @@ import { HandNote } from "./hand-note";
 import { LazyFrame } from "./lazy-frame";
 
 /**
- * The landing page's live demo (docs/SPEC.md section 17): a real public stats page
- * (/demo) inside a browser window, with a fixed height. The page scrolls inside the
- * window and its date menu and tabs work. The address bar shows /demo and opens it in a
+ * The landing page's live demo (docs/SPEC.md section 17): the whole dashboard on sample
+ * data (/demo) inside a browser window, with a fixed height. The page scrolls inside the
+ * window and its date menu, tabs and panels work. The address bar shows /demo and opens it in a
  * new tab.
  */
 export function DemoFrame() {
@@ -51,7 +51,7 @@ export function DemoFrame() {
           <div className="h-[34rem] bg-background sm:h-[42rem] lg:h-[46rem]">
             <LazyFrame
               src="/demo?embed=1"
-              title={`${brand.name} live demo: a real public stats page`}
+              title={`${brand.name} live demo: the whole dashboard on sample data`}
             >
               <DemoPlaceholder />
             </LazyFrame>
@@ -72,9 +72,9 @@ function DemoPlaceholder() {
       </div>
       <Skeleton className="h-6 w-2/3 max-w-md" />
       <div className="rounded-2xl border bg-card p-4">
-        {/* The four numbers and the live count. */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-          {Array.from({ length: 5 }, (_, i) => (
+        {/* The five numbers and the live count. */}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="flex flex-col gap-2">
               <Skeleton className="h-4 w-16" />
               <Skeleton className="h-8 w-20" />

@@ -106,8 +106,8 @@ export function WhatChangedCard({
       className="group/changes @container flex min-w-0 flex-col gap-3 rounded-2xl border bg-card px-3 pt-3 pb-2 text-card-foreground shadow-xs @sm:px-4 @sm:pt-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-baseline gap-2">
-          <div className="flex items-center gap-1 self-center">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <h2 id="what-changed-title" className="text-sm font-semibold">
               {card.title}
             </h2>
@@ -264,7 +264,7 @@ function MoverRow({
       </span>
       <NewBadge line={mover} />
       <Change delta={mover.delta} className="text-sm" />
-      <ThenNow line={mover} className="w-20 text-right" />
+      <ThenNow line={mover} className="min-w-24 shrink-0 text-right" />
     </>
   );
   const rowClass = "flex min-h-9 items-center gap-2 rounded-lg px-2 py-1.5 pointer-coarse:min-h-11";
@@ -293,7 +293,7 @@ function MoverRow({
             </span>
             <NewBadge line={page} />
             <Change delta={page.delta} className="text-xs" />
-            <ThenNow line={page} className="w-20 text-right" />
+            <ThenNow line={page} className="min-w-24 shrink-0 text-right" />
           </div>
         ))}
         {google ? <GoogleLines page={google} searchDays={searchDays} /> : null}

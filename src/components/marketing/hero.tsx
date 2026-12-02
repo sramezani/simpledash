@@ -3,10 +3,11 @@ import { HeroCta } from "./account-link";
 import { brand } from "@/config/theme";
 import { plan, TRIAL_DAYS } from "@/config/plans";
 import { formatPrice } from "@/lib/format";
+import { RollingAssistant } from "./rolling-assistant";
 
 /**
- * The headline and button. The headline and subheadline come from docs/KEYWORD-RESEARCH.md
- * section 4 (Nov 8, 2026), replacing the roadmap's first wording.
+ * The headline and button (docs/SPEC.md section 17; Siamak's headline, Dec 2, 2026). The pill
+ * and the subheadline spell out "Google Analytics", which people search for.
  */
 export function Hero() {
   return (
@@ -17,11 +18,15 @@ export function Hero() {
         </p>
         <h1
           id="hero-title"
-          className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl"
+          className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl xl:text-6xl"
         >
-          {brand.tagline}
+          <span className="block">{brand.tagline}</span>{" "}
+          {/* The name sits under the line on small screens, and at its end on wide ones. */}
+          <span className="ai-center flex flex-col items-center leading-[1.2] lg:flex-row lg:justify-center lg:gap-x-[0.25em] lg:text-left">
+            On one page, or just ask <RollingAssistant />
+          </span>
         </h1>
-        <p className="max-w-2xl text-lg text-pretty text-muted-foreground">{brand.description}</p>
+        <p className="max-w-3xl text-lg text-pretty text-muted-foreground">{brand.description}</p>
         <div className="flex flex-col items-center gap-2">
           <HeroCta startLabel={`Try it free for ${TRIAL_DAYS} days`} />
           <p className="text-xs text-muted-foreground signed-in:hidden">

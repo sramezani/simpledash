@@ -8,8 +8,7 @@ describe("plans", () => {
     expect(plan.features.length).toBeGreaterThan(0);
   });
 
-  it("matches the trial length typed in the brand lines (theme.ts has no imports)", () => {
-    expect(brand.description).toContain(`${TRIAL_DAYS} days free.`);
+  it("matches the trial length typed in the brand summary (theme.ts has no imports)", () => {
     expect(brand.summary).toContain(`${TRIAL_DAYS} days free.`);
     expect(`${brand.title} ${brand.description} ${brand.summary}`).not.toMatch(/\bFree\.$/);
   });
